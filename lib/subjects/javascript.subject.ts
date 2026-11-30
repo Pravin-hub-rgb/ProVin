@@ -238,6 +238,11 @@ export const javascriptSubject: Subject = {
         },
         {
           id: "js-lec35",
+          title: "5.7 Project - Form Submission",
+          path: "docs/coding/JS/Phase 5 - DOM & Browser/5.7 Project - Form Submission.md",
+        },
+        {
+          id: "js-lec35",
           title: "5.9 Project - Card Stack",
           path: "docs/coding/JS/Phase 5 - DOM & Browser/5.9 Project - Card Stack.md",
         }
