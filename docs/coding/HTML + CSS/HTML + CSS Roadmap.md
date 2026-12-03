@@ -65,13 +65,14 @@ Project: a complete form
 
 ## CSS Basics
 
-- Introduction, syntax, selectors, how to, comments
-- Colors, backgrounds, borders, margins, padding, height/width, box model, outline
-- Text, fonts, icons, links, lists, tables, display, max-width
-- Position, z-index, overflow, float, inline-block, align
-- Combinators, pseudo-classes, pseudo-elements, opacity
-- Navigation bar, dropdowns, image gallery, attribute selectors
-- Forms, website layout, units, specificity, !important
+- Introduction & history, applying CSS, syntax, selectors, specificity (intro)
+- Colors, backgrounds, comments, box model, margins & padding, borders, outline & rounded corners
+- Display, text, fonts, icons, links, lists, tables
+- Position, z-index & stacking contexts, overflow, float & clear
+- Combinators, pseudo-classes, pseudo-elements, opacity, attribute selectors
+- Forms, CSS units, max/min width & height, align & centering
+- Navigation bar, dropdowns, image gallery, website layout
+- Specificity in full & !important
 
 ## CSS Advanced
 

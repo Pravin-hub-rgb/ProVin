@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react"
 export type SidebarLecture = {
   id: string
   title: string
+  tier?: 1 | 2
 }
 
 export type SidebarPhase = {
@@ -152,6 +153,17 @@ export function CourseSidebar({
                    >
                           <FileText className="w-3.5 h-3.5" />
                           {lecture.title}
+                          {lecture.tier && (
+                            <span
+                              className={`ml-auto shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
+                                lecture.tier === 1
+                                  ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                  : "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                              }`}
+                            >
+                              T{lecture.tier}
+                            </span>
+                          )}
                         </button>
                       </div>
 

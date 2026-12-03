@@ -19,6 +19,7 @@ export type Lecture = {
   title: string;
   path: string;
   isComponent?: boolean;
+  tier?: 1 | 2;
 };
 
 export type Subject = {
