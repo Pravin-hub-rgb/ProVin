@@ -133,9 +133,11 @@ Multi-column board (Todo, In Progress, Done) with drag-drop cards. Zustand store
 | R2 | `createSlice` + `configureStore` (RTK's better way) | `PayloadAction<T>`, `RootState`/`AppDispatch` | Same Counter in **RTK in 15 lines** — Immer makes `state.count++` safe |
 | S2 | `Provider` + Typed Hooks `useAppSelector/useAppDispatch` | `withTypes<RootState>` | **CounterRTK** — wrap with `Provider` + typed selectors |
 | T2 | `createAsyncThunk` — Async Pending/Fulfilled/Rejected | `createAsyncThunk`, `extraReducers` | **Categories fetch** — `fetchCategories` thunk, `status`/`error` |
-| U2 | **Expense Tracker — 5-Part Series** | `Expense` type, `PayloadAction<Expense>` | **Planning (6.7.5.1) → Hardcoded UI (6.7.5.2) → Data Layer (6.7.5.3) → Dynamic (6.7.5.4) → States+Testing+Persist (6.7.5.5)** |
+| T3 | **Selectors — Store Ka Read Side** (write vs read, named selectors, `createSelector`) | `(state: RootState) => T`, memoized derived selectors | Pure theory — inline-arrow pain → `selectors.ts` → `createSelector` (Expense Tracker applies it next) |
+| T4 | **Normalization + `createEntityAdapter`** (array → `{ids, entities}`, `setAll`/`addOne`/`removeOne`, `getSelectors()`) | `EntityState<T>`, adapter `getInitialState()` | Pure theory — O(n) array pain → manual converter → adapter climax (Expense Tracker stores expenses normalized) |
+| U2 | **Expense Tracker — 5-Part Series** | `Expense` type, `PayloadAction<Expense>`, `createEntityAdapter`, named selectors | **Planning (6.7.5.1) → Hardcoded UI (6.7.5.2) → Data Layer (6.7.5.3) → Dynamic (6.7.5.4) → States+Testing+Persist (6.7.5.5)** |
 
-**Series Pattern (Gold Standard):** `6.7.5.1 Planning → 6.7.5.2 Hardcoded UI → 6.7.5.3 Data Layer (types + expensesSlice + categoriesSlice + store) → 6.7.5.4 Dynamic (UI same, source is the store) → 6.7.5.5 States + Test Table + optional redux-persist + Zustand vs RTK compare` — no dumping, each part has one teaching point.
+**Series Pattern (Gold Standard):** `6.7.5.1 Planning → 6.7.5.2 Hardcoded UI → 6.7.5.3 Data Layer (types + expensesSlice adapter + selectors.ts + categoriesSlice + store) → 6.7.5.4 Dynamic (UI same, source is the store, reads via named selectors) → 6.7.5.5 States + Test Table + optional redux-persist + Zustand vs RTK compare` — no dumping, each part has one teaching point. Theory docs `6.7.4.5` (selectors) + `6.7.4.6` (normalization/adapter) land right before the project — teach first, apply later.
 
 ---
 

@@ -65,7 +65,7 @@ export const dsaSubject: Subject = {
     },
     {
       id: "module2",
-      title: "Module 2 - Hashing",
+      title: "Module 2 — Arrays & Hashing",
       openByDefault: false,
       lectures: [
         { id: "dsa-2.1", title: "2.1 Arrays & Hashing — The Pattern", path: "docs/coding/DSA/Module 2 - Hashing/2.1 Arrays & Hashing — The Pattern.md" },
@@ -103,6 +103,7 @@ export const dsaSubject: Subject = {
       openByDefault: false,
       lectures: [
         { id: "dsa-3.1", title: "3.1 Two Pointers — The Pattern", path: "docs/coding/DSA/Module 3 - Two Pointers/3.1 Two Pointers — The Pattern.md" },
+        { id: "dsa-3.1.1", title: "3.1.1 Sort Colors — The One-Pass Way (Dutch National Flag)", tier: 1, path: "docs/coding/DSA/Module 3 - Two Pointers/3.1.1 Sort Colors — The One-Pass Way (Dutch National Flag).md" },
         { id: "dsa-3.2", title: "3.2 Valid Palindrome", tier: 1, path: "docs/coding/DSA/Module 3 - Two Pointers/3.2 Valid Palindrome.md" },
         { id: "dsa-3.3", title: "3.3 Two Sum II", tier: 1, path: "docs/coding/DSA/Module 3 - Two Pointers/3.3 Two Sum II.md" },
         { id: "dsa-3.4", title: "3.4 3Sum", tier: 1, path: "docs/coding/DSA/Module 3 - Two Pointers/3.4 3Sum.md" },

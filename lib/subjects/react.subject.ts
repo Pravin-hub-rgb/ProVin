@@ -806,6 +806,16 @@ export const reactSubject: Subject = {
           path: "docs/coding/React JS/Batch 6.7 - Redux Toolkit (Enterprise)/6.7.4 Async - createAsyncThunk.md",
         },
         {
+          id: "react-6.7.4.5",
+          title: "6.7.4.5 Selectors — Store Ka Read Side",
+          path: "docs/coding/React JS/Batch 6.7 - Redux Toolkit (Enterprise)/6.7.4.5 Selectors - Store Ka Read Side.md",
+        },
+        {
+          id: "react-6.7.4.6",
+          title: "6.7.4.6 Normalization + createEntityAdapter",
+          path: "docs/coding/React JS/Batch 6.7 - Redux Toolkit (Enterprise)/6.7.4.6 Normalization + createEntityAdapter.md",
+        },
+        {
           id: "react-6.7.5.1",
           title: "6.7.5.1 Expense Tracker — Planning (Think Before Code)",
           path: "docs/coding/React JS/Batch 6.7 - Redux Toolkit (Enterprise)/6.7.5.1 Expense Tracker — Planning (Code Se Pehle Sochna).md",
