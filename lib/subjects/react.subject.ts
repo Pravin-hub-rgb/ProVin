@@ -45,18 +45,13 @@ export const reactSubject: Subject = {
         },
         {
           id: "react-0.2",
-          title: "0.2 JSX Compilation",
-          path: "docs/coding/React JS/Module 0 - React Kaise Kaam Karta Hai/0.2 JSX Compilation.md",
+           title: "0.2 Reconciliation, Diffing, and the key Prop",
+          path: "docs/coding/React JS/Module 0 - React Kaise Kaam Karta Hai/0.2 Reconciliation, Diffing aur key Prop.md",
         },
         {
           id: "react-0.3",
-           title: "0.3 Reconciliation, Diffing, and the key Prop",
-          path: "docs/coding/React JS/Module 0 - React Kaise Kaam Karta Hai/0.3 Reconciliation, Diffing aur key Prop.md",
-        },
-        {
-          id: "react-0.4",
-           title: "0.4 Fiber Architecture (Light Level)",
-          path: "docs/coding/React JS/Module 0 - React Kaise Kaam Karta Hai/0.4 Fiber Architecture (Halka Level).md",
+           title: "0.3 Fiber Architecture (Light Level)",
+          path: "docs/coding/React JS/Module 0 - React Kaise Kaam Karta Hai/0.3 Fiber Architecture (Halka Level).md",
         },
         {
           id: "react-0.5",
@@ -106,14 +101,14 @@ export const reactSubject: Subject = {
           path: "docs/coding/React JS/Module 0 - React Kaise Kaam Karta Hai/0.1 Quiz — Real DOM vs Virtual DOM.md",
         },
         {
-          id: "quiz-0.3",
-          title: "❓ 0.3 Quiz",
-          path: "docs/coding/React JS/Module 0 - React Kaise Kaam Karta Hai/0.3 Quiz — Reconciliation, Diffing aur key Prop.md",
+          id: "quiz-0.2",
+          title: "❓ 0.2 Quiz",
+          path: "docs/coding/React JS/Module 0 - React Kaise Kaam Karta Hai/0.2 Quiz - Reconciliation, Diffing aur key Prop.md",
         },
         {
-          id: "quiz-0.4",
-          title: "❓ 0.4 Quiz",
-          path: "docs/coding/React JS/Module 0 - React Kaise Kaam Karta Hai/0.4 Quiz — Fiber Architecture (Halka Level).md",
+          id: "quiz-0.3",
+          title: "❓ 0.3 Quiz",
+          path: "docs/coding/React JS/Module 0 - React Kaise Kaam Karta Hai/0.3 Quiz - Fiber Architecture (Halka Level).md",
         },
         {
           id: "quiz-0.5",
@@ -144,11 +139,6 @@ export const reactSubject: Subject = {
           id: "quiz-0.8.5",
           title: "❓ 0.8.5 Quiz",
           path: "docs/coding/React JS/Module 0 - React Kaise Kaam Karta Hai/0.8.5 Quiz — The Four Scripts.md",
-        },
-        {
-          id: "quiz-0.2",
-          title: "❓ 0.2 Quiz",
-          path: "docs/coding/React JS/Module 0 - React Kaise Kaam Karta Hai/0.2 Quiz — JSX Compilation.md",
         },
       ],
     },
@@ -808,7 +798,7 @@ export const reactSubject: Subject = {
         {
           id: "react-6.7.4.5",
           title: "6.7.4.5 Selectors — Store Ka Read Side",
-          path: "docs/coding/React JS/Batch 6.7 - Redux Toolkit (Enterprise)/6.7.4.5 Selectors - Store Ka Read Side.md",
+          path: "docs/coding/React JS/Batch 6.7 - Redux Toolkit (Enterprise)/6.7.4.5 Selectors — Store Ka Read Side.md",
         },
         {
           id: "react-6.7.4.6",

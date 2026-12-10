@@ -46,6 +46,7 @@ export type LectureGroup = {
  */
 import { pythonSubject } from "./subjects/python.subject";
 import { javascriptSubject } from "./subjects/javascript.subject";
+import { jsLearningSubject } from "./subjects/js-learning.subject";
 import { webdevSubject } from "./subjects/webdev.subject";
 import { htmlcssSubject } from "./subjects/htmlcss.subject";
 import { backendpernSubject } from "./subjects/backendpern.subject";
@@ -67,6 +68,7 @@ import { reactnativeSubject } from "./subjects/reactnative.subject";
 export const subjects: Subject[] = [
   pythonSubject,
   javascriptSubject,
+  jsLearningSubject,
   webdevSubject,
   iknowcomputersSubject,
   agenticaiProSubject,

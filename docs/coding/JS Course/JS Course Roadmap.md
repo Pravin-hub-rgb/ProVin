@@ -1,0 +1,157 @@
+# JavaScript Course Roadmap
+
+Vin's learning path for JavaScript — the full course flow, from first setup to thinking like a real engineer. One lecture at a time, in the order the course teaches it.
+
+This roadmap is the map. Lecture files land in each phase as they are written. Follow top to bottom; do not skip ahead.
+
+## The Goal
+
+Go from zero to writing real JavaScript: variables and types first, then the DOM and browser, then advanced ideas (closures, `this`, async), and finally the engineering habits that separate college code from product code.
+
+## How This Course Is Taught
+
+Every lecture follows the same shape as the CSS Module 5 notes:
+
+1. Start from something you already know (a phone, a menu, a game score).
+2. Hit a real problem with it.
+3. Try the fix together.
+4. Keep what worked; drop what did not.
+5. End with practice and the confusions students actually hit.
+
+Not cheat-sheet dumps. Not interview-only lists. Discussion first, syntax second.
+
+## Setup and Tools
+
+- **Editor:** VS Code.
+- **Files:** `index.html` + `script.js` in one folder.
+- **Run it:** Live Server (right-click the HTML → Open with Live Server).
+- **Console:** DevTools (`F12` → Console). Your black screen is normal — the course joke, not a bug.
+
+## Source of Truth
+
+This path follows the four-part course:
+
+| Part | Video focus | Our phases |
+|------|-------------|------------|
+| 1 | Foundations | Phases 1–4 |
+| 2 | DOM, events, forms, timers, storage, projects | Phases 5–6 |
+| 3 | Advanced JS (closures, `this`, OOP, async, fetch) | Phase 7 |
+| 4 | Think like an engineer (patterns, performance, event loop) | Phase 8 |
+
+If the course teaches it, it is in here. Order matches the course so notes and videos stay side by side.
+
+---
+
+## Phase 1 — Foundations Start
+
+Video 1, opening stretch. Why JavaScript exists before you write a line of it. **(Lectures written.)**
+
+- 1.1 Intro & who this is for (first-timers vs revision)
+- 1.2 Setup (VS Code, HTML + JS, Live Server, console)
+- 1.3 History (Brendan Eich, Netscape, Mocha → JavaScript, the Java name trick)
+- 1.4 ECMAScript (the community standard, ES5 vs ES6)
+- 1.5 Words vs Keywords (reserved words vs your own names)
+
+## Phase 2 — Variables & Scope
+
+Video 1, the variable block. Containers first, then the rules that trip people up. **(Lectures written.)**
+
+- 2.1 Variables mindset (game score, ATM — why memory exists)
+- 2.2 var / let / const (when each one is right)
+- 2.3 Three problems with `var` (window, function-scope, redeclare)
+- 2.4 Scope (global, block, function)
+- 2.5 Reassignment vs redeclaration
+- 2.6 TDZ & hoisting (`Cannot access before initialization`)
+- 2.7 Variable confusions (`const` objects still mutate, `var` outside blocks)
+
+## Phase 3 — Types, Operators, Control
+
+Video 1, middle. What values look like, how you compare them, how you branch and repeat. **(Lectures written.)**
+
+- 3.1 Data types (primitive vs reference)
+- 3.2 Primitives (string, number, boolean, null, undefined, Symbol, BigInt)
+- 3.3 Dynamic typing, `typeof`, coercion
+- 3.4 Truthy & falsy
+- 3.5 Operators (arithmetic, comparison, assignment, logical, unary, ternary, `++`/`--`)
+- 3.6 Control flow (if / else if / switch, break, early return)
+- 3.7 Loops (for, while, avoid infinite loops)
+
+## Phase 4 — Functions, Arrays, Objects
+
+Video 1, closing stretch. The tools you will use every day — and the object block that leads into DOM. **(Lectures written.)**
+
+- 4.1 Functions — all forms (declaration, expression, arrow, defaults, rest, templates)
+- 4.2 Arrays (create, add/remove, iterate)
+- 4.3 Objects (create, dot vs bracket, nested, dynamic keys)
+- 4.4 Destructuring & spread
+- 4.5 Shallow vs deep copy, optional chaining
+- 4.6 Objects practice & confusions (for…in, Object.entries, nested access, safe `?.`)
+
+## Phase 5 — DOM & Events
+
+Video 2, first half. The page stops being static. **(Lectures written.)**
+
+- 5.1 DOM mindset & selection (querySelector family, `console.dir`)
+- 5.2 Text / HTML / attributes
+- 5.3 Dynamic DOM & CSS from JS (`createElement`, `classList`)
+- 5.4 Events fundamentals (listener, event object, common events)
+- 5.5 Bubbling, delegation, capturing
+- 5.6 Forms, validation, regex
+- 5.7 Timers (`setTimeout`, `setInterval`, clear them)
+
+## Phase 6 — Storage & Projects
+
+Video 2, second half. Remember data, then build the two projects. **(Lectures written.)**
+
+- 6.1 localStorage / sessionStorage / cookies
+- 6.2 Theme preference (matchMedia + storage)
+- 6.3 Project — Real-time search filter
+- 6.4 Project — Call-reminder stack (cards, up/down, filters)
+- 6.5 Storage Q&A (strings only — `JSON.stringify` / `JSON.parse`)
+
+## Phase 7 — Advanced JS
+
+Video 3. The ideas interviews and real apps actually use. **(Lectures written.)**
+
+- 7.1 Scope, execution context, lexical scoping
+- 7.2 Closures
+- 7.3 Closure projects (click limiter, toast notifications)
+- 7.4 `this` keyword
+- 7.5 call / apply / bind
+- 7.6 Project — User manager
+- 7.7 OOP (constructors, prototypes, classes, inheritance)
+- 7.8 Async (callbacks → promises → async/await)
+- 7.9 Fetch + random-user project
+
+## Phase 8 — Engineer Mindset
+
+Video 4. College code vs product code. **(Lectures written.)**
+
+- 8.1 Design patterns (module, revealing module, factory, observer)
+- 8.2 Performance (debounce, throttle, lazy load, code splitting)
+- 8.3 DOM performance & memory leaks
+- 8.4 Separation of concerns & custom `map`
+- 8.5 Call stack, Web APIs, event loop
+- 8.6 Interview prep & site performance wrap-up
+
+---
+
+## What This Path Is NOT
+
+- Not the old interview-first phase list (that lives under **JavaScript** until it is removed).
+- Not a React or backend course — those are separate subjects.
+- Not optional deep-dives the four-part course never taught (currying, WeakMap, generators, etc.). Those can come later as extras if needed.
+
+## What Carries Over
+
+Everything here feeds React, Next.js, and any backend that runs JavaScript. Variables and types never go out of date. DOM skills make frameworks feel smaller. Closures, `this`, and async are the same ideas with different syntax later. The engineering phase (performance, event loop, patterns) is what senior code reviews care about.
+
+## How to Use This Roadmap
+
+1. Open **Phase 1**, lecture 1.1, and go in order.
+2. Watch the matching course segment, then read the lecture (or the other way around — same order either way).
+3. Do the practice and confusion blocks at the end of each lecture before moving on.
+4. Projects in Phases 6 and 7 are not optional — build them.
+5. When a phase is empty in the sidebar, that file is not written yet — the roadmap above is still the plan.
+
+*End of roadmap.*
