@@ -4,7 +4,7 @@ Vin's personal roadmap for learning HTML and CSS, one topic per lecture, ending 
 
 ## The Goal
 
-Learn HTML structure and CSS styling well enough to build and style real web pages, then combine both into a responsive landing page.
+Learn HTML structure and CSS styling well enough to build and style real web pages — pages that remember, move, and fetch data through browser APIs — then combine both into a responsive landing page.
 
 ## Setup and Tools
 
@@ -41,6 +41,7 @@ Project: small semantic pages for each topic
 - Head element: title, meta (charset, viewport), favicon, link
 - Iframes
 - Semantic HTML
+- SEO basics
 - HTML entities, symbols, emojis
 - URL encoding
 - HTML vs XHTML
@@ -59,9 +60,15 @@ Project: a complete form
 - Canvas
 - SVG
 
-## HTML Media
+## HTML Media & APIs
 
 - Media, video, audio, plug-ins, YouTube embedding
+- What APIs are (browser extras vs core JavaScript)
+- Web Storage: localStorage and sessionStorage
+- Drag and Drop API
+- Geolocation and Clipboard APIs
+- History API
+- Fetch API
 
 ## CSS Basics
 
@@ -76,10 +83,10 @@ Project: a complete form
 
 ## CSS Advanced
 
-- Rounded corners, border images, backgrounds, colors, gradients, shadows
+- Rounded corners, border images, shadows, gradients, colors, backgrounds
 - Text effects, custom fonts, 2D/3D transforms, transitions, animations
-- Tooltips, image styling, image modal, object-fit, object-position, masking
-- Buttons, pagination, multiple columns, user interface, media queries
+- Object-fit, object-position, image styling, image modal, masking, buttons
+- Tooltips, pagination, multiple columns, user interface, media queries
 
 ## CSS Flexbox
 

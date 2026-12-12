@@ -1938,7 +1938,7 @@
       "type": "text",
       "x": 4456.468253968314,
       "y": 296.2222222222233,
-      "width": 265.21588134765625,
+      "width": 208.7399139404297,
       "height": 35,
       "angle": 0,
       "strokeColor": "#1e1e1e",
@@ -1953,20 +1953,20 @@
       "index": "ao",
       "roundness": null,
       "seed": 984204528,
-      "version": 479,
-      "versionNonce": 480474352,
+      "version": 480,
+      "versionNonce": 390036758,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1796896265384,
+      "updated": 1796959538411,
       "link": null,
       "locked": false,
-      "text": "Sorting & Intervals",
+      "text": "Strings & Math",
       "fontSize": 28,
       "fontFamily": 5,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
-      "originalText": "Sorting & Intervals",
+      "originalText": "Strings & Math",
       "autoResize": true,
       "lineHeight": 1.25
     },
@@ -2102,11 +2102,13 @@
       "shown": false,
       "data": null
     },
-    "previousSelectedElementIds": {},
+    "previousSelectedElementIds": {
+      "YFsyz4oAYL7tpqct-o1Q6": true
+    },
     "resizingElement": null,
     "scrolledOutside": false,
-    "scrollX": -391.0515873016461,
-    "scrollY": 1016.277777777777,
+    "scrollX": -3348.829365079425,
+    "scrollY": -170.38888888888974,
     "selectedElementIds": {},
     "hoveredElementIds": {},
     "selectedGroupIds": {},
@@ -2132,7 +2134,7 @@
     "viewBackgroundColor": "#ffffff",
     "zenModeEnabled": false,
     "zoom": {
-      "value": 0.3
+      "value": 0.9
     },
     "viewModeEnabled": false,
     "pendingImageElementId": null,
@@ -2146,10 +2148,10 @@
     "isCropping": false,
     "croppingElementId": null,
     "searchMatches": [],
-    "offsetLeft": 32,
-    "offsetTop": 132,
-    "width": 466,
-    "height": 391
+    "offsetLeft": 332,
+    "offsetTop": 104,
+    "width": 1541,
+    "height": 808.34375
   },
   "files": {}
 }
