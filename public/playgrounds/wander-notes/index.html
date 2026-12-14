@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wander Notes</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <!-- HEADER: Flexbox (logo + nav) -->
+      <header class="header">
+        <a class="logo" href="#">Wander Notes</a>
+        <nav class="nav">
+          <a href="#">Home</a>
+          <a href="#">Destinations</a>
+          <a href="#">Guides</a>
+          <a href="#">Contact</a>
+        </nav>
+      </header>
+
+      <!-- MAIN: 12-column Grid of post cards -->
+      <main class="main">
+        <article class="card featured">
+          <div class="card-img">Featured photo</div>
+          <h2>Ten days on the Konkan coast</h2>
+          <p>
+            Fishing villages, empty beaches and the best fish thali we have ever
+            had. Here is the full route, with costs and where we stayed.
+          </p>
+          <a class="btn" href="#">Read more</a>
+        </article>
+
+        <article class="card">
+          <div class="card-img">Photo</div>
+          <h2>Sunrise at Hampi</h2>
+          <p>Why you should climb Matanga Hill before 6 a.m., and what to carry.</p>
+          <a class="btn" href="#">Read more</a>
+        </article>
+
+        <article class="card">
+          <div class="card-img">Photo</div>
+          <h2>A weekend in Pondicherry</h2>
+          <p>Cafes, cycling through the French Quarter, and a quiet beach north of town.</p>
+          <a class="btn" href="#">Read more</a>
+        </article>
+
+        <article class="card">
+          <div class="card-img">Photo</div>
+          <h2>Budget trains in Kerala</h2>
+          <p>
+            How we crossed the state for under 1,500 rupees, with timings and
+            seat tips for every leg.
+          </p>
+          <a class="btn" href="#">Read more</a>
+        </article>
+
+        <article class="card">
+          <div class="card-img">Photo</div>
+          <h2>Spiti in October</h2>
+          <p>Cold, clear and nearly empty. Our packing list and altitude notes.</p>
+          <a class="btn" href="#">Read more</a>
+        </article>
+
+        <article class="card">
+          <div class="card-img">Photo</div>
+          <h2>Street food in Kolkata</h2>
+          <p>Eight stops, one afternoon, and the rolls you must not skip.</p>
+          <a class="btn" href="#">Read more</a>
+        </article>
+      </main>
+
+      <!-- SIDEBAR: Flexbox column -->
+      <aside class="sidebar">
+        <section class="box">
+          <h3>About me</h3>
+          <p>
+            I am Asha, a slow traveller who writes about small places and cheap
+            trains. New post every Sunday.
+          </p>
+        </section>
+
+        <section class="box">
+          <h3>Popular posts</h3>
+          <ul>
+            <li><a href="#">Packing light for 30 days</a></li>
+            <li><a href="#">Best time to visit Ladakh</a></li>
+            <li><a href="#">Solo travel safety tips</a></li>
+          </ul>
+        </section>
+
+        <section class="box newsletter">
+          <h3>Newsletter</h3>
+          <p>One email a week. No spam.</p>
+          <input type="email" id="email" placeholder="you@example.com" aria-label="Email address" />
+          <button type="button" class="btn">Subscribe</button>
+        </section>
+      </aside>
+
+      <!-- FOOTER: Flexbox with wrap (no media query) -->
+      <footer class="footer">
+        <div class="footer-block">
+          <h4>About</h4>
+          <p>Wander Notes is a small travel blog about slow, low-budget trips.</p>
+        </div>
+        <div class="footer-block">
+          <h4>Links</h4>
+          <p><a href="#">Destinations</a> · <a href="#">Guides</a> · <a href="#">Privacy</a></p>
+        </div>
+        <div class="footer-block">
+          <h4>Contact</h4>
+          <p>hello@wandernotes.example</p>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

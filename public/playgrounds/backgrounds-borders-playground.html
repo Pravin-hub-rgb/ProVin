@@ -1,0 +1,175 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Backgrounds & Borders playground</title>
+<meta name="claude:search" content="Interactive CSS backgrounds and borders playground. Background color, gradient, size, position; border style, width, radius, outline.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root { --bg:#f4f5f8; --surface:#fff; --surface-2:#eceef4; --fg:#1b2033; --muted:#5b6380; --line:#d5d9e6; --accent:#3a56d4; --accent-fg:#fff; --accent-soft:#dfe5ff; --font-display:"Space Grotesk","Inter",system-ui,sans-serif; --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace; }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12141d;--surface:#1a1d2a;--surface-2:#232738;--fg:#e7eaf5;--muted:#9aa3c2;--line:#2e3350;--accent:#7f98ff;--accent-fg:#10142a;--accent-soft:#2a3166;color-scheme:dark;}}
+  :root[data-theme="dark"]{--bg:#12141d;--surface:#1a1d2a;--surface-2:#232738;--fg:#e7eaf5;--muted:#9aa3c2;--line:#2e3350;--accent:#7f98ff;--accent-fg:#10142a;--accent-soft:#2a3166;color-scheme:dark;}
+  *{box-sizing:border-box;}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+  .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:20px;}
+  h1{font-family:var(--font-display);font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em;}
+  .lede{color:var(--muted);margin:6px 0 0;max-width:62ch;}
+  h2{font-family:var(--font-display);font-size:1rem;margin:0;}
+  .eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0;}
+  .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  .main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0;}
+  .stick{position:sticky;top:16px;}
+  @media (max-width:760px){.main{grid-template-columns:minmax(0,1fr);}.stick{position:static;}}
+  .stage{background:var(--surface-2);border-radius:8px;padding:24px;min-height:200px;display:flex;align-items:center;justify-content:center;}
+  .box{width:240px;height:140px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:14px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);}
+  .slider-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;}
+  .slider-row input[type=range]{flex:1 1 120px;width:auto;min-width:0;accent-color:var(--accent);}
+  .slider-row input[type=color]{width:40px;height:30px;border:1px solid var(--line);border-radius:6px;padding:2px;background:var(--surface);}
+  .val{font-family:var(--font-mono);color:var(--fg);min-width:4ch;display:inline-block;}
+  .group{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line);}
+  .group:last-child{border-bottom:0;padding-bottom:0;}
+  .group-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .group-top code{font-family:var(--font-mono);font-size:13px;font-weight:500;}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;}
+  .seg button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 9px;font-family:var(--font-mono);font-size:12px;}
+  .seg button:hover{border-color:var(--accent);}
+  .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:13px;color:var(--muted);}
+  .field input,.field select{font:inherit;font-family:var(--font-mono);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);}
+  pre.code{margin:0;background:#1b2033;color:#dfe5ff;border-radius:8px;padding:14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;overflow-x:auto;white-space:pre;}
+  .copy{align-self:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:500;}
+  .copy:hover{border-color:var(--accent);}
+  .hint{font-size:13px;color:var(--muted);margin:0;}
+  .note{font-size:12px;color:var(--muted);}
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Module 5 · CSS Basics</div>
+    <h1>Backgrounds & Borders playground</h1>
+    <p class="lede">Pick a background color or gradient, adjust size/position, then add a border, radius, and outline. The CSS below updates live.</p>
+  </header>
+  <div class="main">
+    <div class="col stick">
+      <section class="panel">
+        <div class="panel-head"><h2>Live preview</h2></div>
+        <div class="stage"><div class="box" id="box">Hello</div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Generated CSS</h2><button class="copy" id="copy">Copy CSS</button></div>
+        <pre class="code" id="code"></pre>
+      </section>
+    </div>
+    <div class="col">
+      <section class="panel">
+        <div class="panel-head"><h2>Background</h2></section>
+        <div class="group">
+          <div class="group-top"><code>background-color</code></div>
+          <div class="slider-row"><input type="color" id="bgc" value="#3a56d4"><span class="val" id="bgcval">#3a56d4</span></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>background (gradient)</code></div>
+          <div class="seg" id="grad">
+            <button data-v="none" aria-pressed="true">none</button>
+            <button data-v="linear" aria-pressed="false">linear</button>
+            <button data-v="radial" aria-pressed="false">radial</button>
+          </div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>background-size</code></div>
+          <div class="seg" id="bsize">
+            <button data-v="auto" aria-pressed="true">auto</button>
+            <button data-v="cover" aria-pressed="false">cover</button>
+            <button data-v="contain" aria-pressed="false">contain</button>
+          </div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>background-position</code></div>
+          <div class="seg" id="bpos">
+            <button data-v="center" aria-pressed="true">center</button>
+            <button data-v="top left" aria-pressed="false">top left</button>
+            <button data-v="bottom right" aria-pressed="false">bottom right</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Border & Outline</h2></section>
+        <div class="group">
+          <div class="group-top"><code>border-width</code></div>
+          <div class="slider-row"><input type="range" id="bw" min="0" max="12" value="2"><span class="val" id="bwval">2px</span></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>border-style</code></div>
+          <div class="seg" id="bstyle">
+            <button data-v="solid" aria-pressed="true">solid</button>
+            <button data-v="dashed" aria-pressed="false">dashed</button>
+            <button data-v="dotted" aria-pressed="false">dotted</button>
+            <button data-v="double" aria-pressed="false">double</button>
+          </div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>border-color</code></div>
+          <div class="slider-row"><input type="color" id="bc" value="#1b2033"><span class="val" id="bcval">#1b2033</span></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>border-radius</code></div>
+          <div class="slider-row"><input type="range" id="br" min="0" max="70" value="8"><span class="val" id="brval">8px</span></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>outline</code></div>
+          <div class="seg" id="outline">
+            <button data-v="none" aria-pressed="true">none</button>
+            <button data-v="2px solid #e74c3c" aria-pressed="false">red outline</button>
+            <button data-v="3px dashed #f1c40f" aria-pressed="false">yellow dashed</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id);};
+  var S = { bgc:'#3a56d4', grad:'none', bsize:'auto', bpos:'center', bw:2, bstyle:'solid', bc:'#1b2033', br:8, outline:'none' };
+  function render(){
+    var box = $('box');
+    var bg = S.bgc;
+    if (S.grad==='linear') bg = 'linear-gradient(135deg, ' + S.bgc + ', #e74c3c)';
+    if (S.grad==='radial') bg = 'radial-gradient(circle, ' + S.bgc + ', #1b2033)';
+    box.style.background = bg;
+    box.style.backgroundSize = S.bsize;
+    box.style.backgroundPosition = S.bpos;
+    box.style.border = S.bw + 'px ' + S.bstyle + ' ' + S.bc;
+    box.style.borderRadius = S.br + 'px';
+    box.style.outline = S.outline;
+    box.style.outlineOffset = S.outline==='none' ? '0' : '3px';
+    $('bgc').value = S.bgc; $('bgcval').textContent = S.bgc;
+    $('bc').value = S.bc; $('bcval').textContent = S.bc;
+    $('bw').value = S.bw; $('bwval').textContent = S.bw + 'px';
+    $('br').value = S.br; $('brval').textContent = S.br + 'px';
+    function markSeg(id, val){ Array.prototype.forEach.call($(id).children, function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v')===val?'true':'false'); }); }
+    markSeg('grad', S.grad); markSeg('bsize', S.bsize); markSeg('bpos', S.bpos); markSeg('bstyle', S.bstyle); markSeg('outline', S.outline);
+    $('code').textContent = '.box {\n  background-color: ' + S.bgc + ';\n' +
+      (S.grad!=='none' ? '  background-image: ' + (S.grad==='linear'?'linear-gradient(135deg, '+S.bgc+', #e74c3c)':'radial-gradient(circle, '+S.bgc+', #1b2033)') + ';\n' : '') +
+      '  background-size: ' + S.bsize + ';\n' +
+      '  background-position: ' + S.bpos + ';\n' +
+      '  border: ' + S.bw + 'px ' + S.bstyle + ' ' + S.bc + ';\n' +
+      '  border-radius: ' + S.br + 'px;\n' +
+      '  outline: ' + S.outline + ';\n}';
+  }
+  $('bgc').addEventListener('input', function(e){ S.bgc = e.target.value; render(); });
+  $('bc').addEventListener('input', function(e){ S.bc = e.target.value; render(); });
+  $('bw').addEventListener('input', function(e){ S.bw = +e.target.value; render(); });
+  $('br').addEventListener('input', function(e){ S.br = +e.target.value; render(); });
+  function wireSeg(id, key){ Array.prototype.forEach.call($(id).children, function(b){ b.addEventListener('click', function(){ S[key]=b.getAttribute('data-v'); render(); }); }); }
+  wireSeg('grad','grad'); wireSeg('bsize','bsize'); wireSeg('bpos','bpos'); wireSeg('bstyle','bstyle'); wireSeg('outline','outline');
+  $('copy').addEventListener('click', function(){
+    var btn=$('copy'), text=$('code').textContent;
+    var done=function(m){btn.textContent=m;setTimeout(function(){btn.textContent='Copy CSS';},1500);};
+    try{navigator.clipboard.writeText(text).then(function(){done('Copied');},function(){sel();});}catch(e){sel();}
+    function sel(){var r=document.createRange();r.selectNodeContents($('code'));var s=window.getSelection();s.removeAllRanges();s.addRange(r);done('Selected, press copy');}
+  });
+  render();
+})();
+</script>
+</body></html>
+C:\Users\Pravin\Desktop\main\ProVin\public\playgrounds\backgrounds-borders-playground.html

@@ -239,7 +239,8 @@
     "dsa-8.1": true,
     "dsa-8.2": true,
     "dsa-8.3": true,
-    "dsa-8.4": true
+    "dsa-8.4": true,
+    "dsa-8.5": true
   },
   "nextjs": {
     "next-0.0": false,
@@ -397,5 +398,13 @@
   "systemdesign": {
     "sd-1.1": true,
     "sd-1.2": true
+  },
+  "jslearning": {
+    "jslearn-1-1": true,
+    "jslearn-1-2": true,
+    "jslearn-1-3": true,
+    "jslearn-1-4": true,
+    "jslearn-1-5": true,
+    "jslearn-1-6": true
   }
 }

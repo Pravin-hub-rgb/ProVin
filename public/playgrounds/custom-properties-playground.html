@@ -1,0 +1,124 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>CSS Custom Properties playground</title>
+<meta name="claude:search" content="Interactive CSS custom properties (variables) playground. Define --vars, use var(), cascade and fallback.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root { --bg:#f4f5f8; --surface:#fff; --surface-2:#eceef4; --fg:#1b2033; --muted:#5b6380; --line:#d5d9e6; --accent:#3a56d4; --accent-fg:#fff; --accent-soft:#dfe5ff; --font-display:"Space Grotesk","Inter",system-ui,sans-serif; --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace; }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12141d;--surface:#1a1d2a;--surface-2:#232738;--fg:#e7eaf5;--muted:#9aa3c2;--line:#2e3350;--accent:#7f98ff;--accent-fg:#10142a;--accent-soft:#2a3166;color-scheme:dark;}}
+  :root[data-theme="dark"]{--bg:#12141d;--surface:#1a1d2a;--surface-2:#232738;--fg:#e7eaf5;--muted:#9aa3c2;--line:#2e3350;--accent:#7f98ff;--accent-fg:#10142a;--accent-soft:#2a3166;color-scheme:dark;}
+  *{box-sizing:border-box;}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+  .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:20px;}
+  h1{font-family:var(--font-display);font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em;}
+  .lede{color:var(--muted);margin:6px 0 0;max-width:62ch;}
+  h2{font-family:var(--font-display);font-size:1rem;margin:0;}
+  .eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0;}
+  .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  .main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0;}
+  .stick{position:sticky;top:16px;}
+  @media (max-width:760px){.main{grid-template-columns:minmax(0,1fr);}.stick{position:static;}}
+  .stage{background:var(--surface-2);border-radius:8px;padding:24px;min-height:200px;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;}
+  .box{width:120px;height:80px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:14px;color:#fff;background:var(--accent);border:2px solid var(--accent);}
+  .child{width:90px;height:60px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:12px;color:#fff;background:var(--accent);opacity:.9;}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:13px;color:var(--muted);}
+  .field input{font:inherit;font-family:var(--font-mono);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);}
+  .slider-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;}
+  .slider-row input[type=range]{flex:1 1 120px;width:auto;min-width:0;accent-color:var(--accent);}
+  .val{font-family:var(--font-mono);color:var(--fg);min-width:4ch;display:inline-block;}
+  .hint{font-size:13px;color:var(--muted);margin:0;min-height:2.6em;}
+  pre.code{margin:0;background:#1b2033;color:#dfe5ff;border-radius:8px;padding:14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;overflow-x:auto;white-space:pre;}
+  .copy{align-self:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:500;}
+  .copy:hover{border-color:var(--accent);}
+  .note{font-size:12px;color:var(--muted);}
+  .group{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line);}
+  .group:last-child{border-bottom:0;padding-bottom:0;}
+  .group-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .group-top code{font-family:var(--font-mono);font-size:13px;font-weight:500;}
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Module 5 · CSS Basics</div>
+    <h1>CSS Custom Properties playground</h1>
+    <p class="lede">Define --variables on :root, use them with var(), and change a value to see the cascade update every box that references it. Toggle inheritance and fallback.</p>
+  </header>
+  <div class="main">
+    <div class="col stick">
+      <section class="panel">
+        <div class="panel-head"><h2>Live preview</h2><span class="note">parent (blue) and child (inherits --accent)</span></div>
+        <div class="stage">
+          <div class="box" id="parent">parent</div>
+          <div class="child" id="child">child</div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Generated CSS</h2><button class="copy" id="copy">Copy CSS</button></div>
+        <pre class="code" id="code"></pre>
+      </section>
+    </div>
+    <div class="col">
+      <section class="panel">
+        <div class="panel-head"><h2>Variables</h2></section>
+        <div class="group">
+          <div class="group-top"><code>--accent</code></div>
+          <div class="slider-row"><input type="color" id="accent" value="#3a56d4"><span class="val" id="accentval">#3a56d4</span></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>--radius</code></div>
+          <div class="slider-row"><input type="range" id="radius" min="0" max="24" value="8"><span class="val" id="radiusval">8px</span></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>--gap</code></div>
+          <div class="slider-row"><input type="range" id="gap" min="0" max="24" value="12"><span class="val" id="gapval">12px</span></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>Inherit on child?</code></div>
+          <div class="seg" id="inherit">
+            <button data-v="yes" aria-pressed="true">inherit</button>
+            <button data-v="no" aria-pressed="false">override</button>
+          </div>
+          <p class="hint">When "inherit", the child uses var(--accent) from :root. When "override", the child sets its own --accent (red) and stops inheriting.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id);};
+  var S = { accent:'#3a56d4', radius:8, gap:12, inherit:'yes' };
+  function render(){
+    var root = document.documentElement;
+    root.style.setProperty('--demo-accent', S.accent);
+    root.style.setProperty('--demo-radius', S.radius + 'px');
+    root.style.setProperty('--demo-gap', S.gap + 'px');
+    var parent = $('parent'), child = $('child');
+    parent.style.background = 'var(--demo-accent)';
+    parent.style.borderRadius = 'var(--demo-radius)';
+    parent.style.margin = '0 var(--demo-gap)';
+    if (S.inherit==='yes') { child.style.background = 'var(--demo-accent)'; child.style.opacity = '.85'; }
+    else { child.style.background = '#e74c3c'; child.style.opacity = '1'; }
+    child.style.borderRadius = 'var(--demo-radius)';
+    $('accent').value = S.accent; $('accentval').textContent = S.accent;
+    $('radius').value = S.radius; $('radiusval').textContent = S.radius + 'px';
+    $('gap').value = S.gap; $('gapval').textContent = S.gap + 'px';
+    Array.prototype.forEach.call($('inherit').children, function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v')===S.inherit?'true':'false'); });
+    $('code').textContent = ':root {\n  --accent: ' + S.accent + ';\n  --radius: ' + S.radius + 'px;\n  --gap: ' + S.gap + 'px;\n}\n\n.parent {\n  background: var(--accent);\n  border-radius: var(--radius);\n  margin: 0 var(--gap);\n}\n\n.child {\n  background: ' + (S.inherit==='yes' ? 'var(--accent)' : '#e74c3c /* override */') + ';\n  border-radius: var(--radius);\n}';
+  }
+  $('accent').addEventListener('input', function(e){ S.accent = e.target.value; render(); });
+  $('radius').addEventListener('input', function(e){ S.radius = +e.target.value; render(); });
+  $('gap').addEventListener('input', function(e){ S.gap = +e.target.value; render(); });
+  Array.prototype.forEach.call($('inherit').children, function(b){ b.addEventListener('click', function(){ S.inherit = b.getAttribute('data-v'); render(); }); });
+  $('copy').addEventListener('click', function(){
+    var btn=$('copy'), text=$('code').textContent;
+    var done=function(m){btn.textContent=m;setTimeout(function(){btn.textContent='Copy CSS';},1500);};
+    try{navigator.clipboard.writeText(text).then(function(){done('Copied');},function(){sel();});}catch(e){sel();}
+    function sel(){var r=document.createRange();r.selectNodeContents($('code'));var s=window.getSelection();s.removeAllRanges();s.addRange(r);done('Selected, press copy');}
+  });
+  render();
+})();
+</script>
+</body></html>
+C:\Users\Pravin\Desktop\main\ProVin\public\playgrounds\custom-properties-playground.html

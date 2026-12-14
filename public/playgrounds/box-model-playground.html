@@ -1,0 +1,196 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Box Model playground</title>
+<meta name="claude:search" content="Interactive CSS box model playground. Sliders for padding, border, margin; toggle content-box vs border-box; live preview and generated CSS.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --bg: #f4f5f8; --surface: #ffffff; --surface-2: #eceef4; --fg: #1b2033; --muted: #5b6380; --line: #d5d9e6;
+    --accent: #3a56d4; --accent-fg: #ffffff; --accent-soft: #dfe5ff; --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12141d; --surface: #1a1d2a; --surface-2: #232738; --fg: #e7eaf5; --muted: #9aa3c2; --line: #2e3350;
+      --accent: #7f98ff; --accent-fg: #10142a; --accent-soft: #2a3166; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] { --bg: #12141d; --surface: #1a1d2a; --surface-2: #232738; --fg: #e7eaf5; --muted: #9aa3c2; --line: #2e3350; --accent: #7f98ff; --accent-fg: #10142a; --accent-soft: #2a3166; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; padding-block: 24px 48px; padding-left: max(16px, env(safe-area-inset-left,0px)); padding-right: max(16px, env(safe-area-inset-right,0px)); }
+  .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  h1 { font-family: var(--font-display); font-size: clamp(1.5rem,4vw,2rem); line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+  .lede { color: var(--muted); margin: 6px 0 0; max-width: 62ch; }
+  h2 { font-family: var(--font-display); font-size: 1rem; margin: 0; }
+  .eyebrow { font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 500; }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .main { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 20px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .stick { position: sticky; top: 16px; }
+  @media (max-width: 760px) { .main { grid-template-columns: minmax(0,1fr); } .stick { position: static; } }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .stage { background: var(--surface-2); border-radius: 8px; padding: 24px; display: flex; align-items: center; justify-content: center; min-height: 260px; }
+  .boxwrap { position: relative; }
+  .box {
+    background: #3a56d4; color: #fff; font-family: var(--font-display); font-weight: 600; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    transition: none;
+  }
+  .margin { background: repeating-linear-gradient(45deg, rgba(255,180,0,.35), rgba(255,180,0,.35) 6px, rgba(255,180,0,.15) 6px, rgba(255,180,0,.15) 12px); }
+  .border { background: #1b2033; }
+  .padding { background: repeating-linear-gradient(45deg, rgba(60,200,120,.35), rgba(60,200,120,.35) 6px, rgba(60,200,120,.15) 6px, rgba(60,200,120,.15) 12px); }
+  .content { background: #3a56d4; color: #fff; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; font-size: 12px; color: var(--muted); margin-top: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .slider-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+  .slider-row input[type=range] { flex: 1 1 140px; width: auto; min-width: 0; accent-color: var(--accent); }
+  .val { font-family: var(--font-mono); color: var(--fg); min-width: 4ch; display: inline-block; }
+  .group { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .group:last-child { border-bottom: 0; padding-bottom: 0; }
+  .group-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .group-top code { font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 5px 9px; font-family: var(--font-mono); font-size: 12px; }
+  .seg button:hover { border-color: var(--accent); }
+  .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  pre.code { margin: 0; background: var(--code-bg, #1b2033); color: #dfe5ff; border-radius: 8px; padding: 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; overflow-x: auto; white-space: pre; }
+  :root[data-theme="dark"] pre.code, @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) pre.code { background: #0c0e16; } }
+  .copy { align-self: flex-start; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 500; }
+  .copy:hover { border-color: var(--accent); }
+  .hint { font-size: 13px; color: var(--muted); margin: 0; }
+  .note { font-size: 12px; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Module 5 · CSS Basics</div>
+    <h1>Box Model playground</h1>
+    <p class="lede">Drag the sliders to change padding, border, and margin. Toggle content-box vs border-box and watch the total size change. The CSS below updates as you go.</p>
+  </header>
+
+  <div class="main">
+    <div class="col stick">
+      <section class="panel" aria-label="Live preview">
+        <div class="panel-head"><h2>Live preview</h2><span class="note">margin (orange) · border (dark) · padding (green) · content (blue)</span></div>
+        <div class="stage">
+          <div class="margin" id="margin">
+            <div class="border" id="border">
+              <div class="padding" id="padding">
+                <div class="content" id="content">content</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i style="background:#3a56d4"></i> content</span>
+          <span><i style="background:rgba(60,200,120,.6)"></i> padding</span>
+          <span><i style="background:#1b2033"></i> border</span>
+          <span><i style="background:rgba(255,180,0,.6)"></i> margin</span>
+        </div>
+      </section>
+      <section class="panel" aria-label="Generated CSS">
+        <div class="panel-head"><h2>Generated CSS</h2><button class="copy" id="copy">Copy CSS</button></div>
+        <pre class="code" id="code"></pre>
+      </section>
+    </div>
+    <div class="col">
+      <section class="panel" aria-label="Controls">
+        <div class="panel-head"><h2>Box properties</h2><button class="chip" id="reset">Reset</button></div>
+        <div class="group">
+          <div class="group-top"><code>width (content)</code><span class="note">content width</span></div>
+          <div class="slider-row"><input type="range" id="w" min="40" max="240" value="120" aria-label="content width"><span class="val" id="wval">120px</span></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>height (content)</code><span class="note">content height</span></div>
+          <div class="slider-row"><input type="range" id="h" min="40" max="160" value="80" aria-label="content height"><span class="val" id="hval">80px</span></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>padding</code><span class="note">all sides</span></div>
+          <div class="slider-row"><input type="range" id="p" min="0" max="40" value="12" aria-label="padding"><span class="val" id="pval">12px</span></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>border-width</code><span class="note">all sides</span></div>
+          <div class="slider-row"><input type="range" id="b" min="0" max="20" value="4" aria-label="border width"><span class="val" id="bval">4px</span></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>margin</code><span class="note">all sides</span></div>
+          <div class="slider-row"><input type="range" id="m" min="0" max="40" value="8" aria-label="margin"><span class="val" id="mval">8px</span></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>box-sizing</code><span class="note">which parts count toward width/height</span></div>
+          <div class="seg" id="seg-box">
+            <button data-v="content-box" aria-pressed="true">content-box</button>
+            <button data-v="border-box" aria-pressed="false">border-box</button>
+          </div>
+          <p class="hint" id="hint-box">content-box: width/height = content only; padding + border are added on top. border-box: width/height includes padding + border.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var S = { w: 120, h: 80, p: 12, b: 4, m: 8, box: 'content-box' };
+  var $ = function (id) { return document.getElementById(id); };
+  var margin = $('margin'), border = $('border'), padding = $('padding'), content = $('content');
+  function render() {
+    content.style.width = S.w + 'px';
+    content.style.height = S.h + 'px';
+    padding.style.padding = S.p + 'px';
+    border.style.border = S.b + 'px solid #1b2033';
+    margin.style.margin = S.m + 'px';
+    margin.style.boxSizing = S.box;
+    border.style.boxSizing = S.box;
+    padding.style.boxSizing = S.box;
+    content.style.boxSizing = S.box;
+    // apply box-sizing to the outer wrapper so total size reflects it
+    margin.style.boxSizing = S.box;
+    $('wval').textContent = S.w + 'px';
+    $('hval').textContent = S.h + 'px';
+    $('pval').textContent = S.p + 'px';
+    $('bval').textContent = S.b + 'px';
+    $('mval').textContent = S.m + 'px';
+    ['w','h','p','b','m'].forEach(function (k) { $(k).value = S[k]; });
+    Array.prototype.forEach.call($('seg-box').children, function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-v') === S.box ? 'true' : 'false');
+    });
+    $('hint-box').textContent = S.box === 'content-box'
+      ? 'content-box: width/height = content only; padding + border are added on top. Total width = ' + (S.w + 2*S.p + 2*S.b + 2*S.m) + 'px.'
+      : 'border-box: width/height includes padding + border. Total width = ' + (S.w + 2*S.m) + 'px.';
+    $('code').textContent = buildCode();
+  }
+  function buildCode() {
+    return '.box {\n' +
+      '  width: ' + S.w + 'px;\n' +
+      '  height: ' + S.h + 'px;\n' +
+      '  padding: ' + S.p + 'px;\n' +
+      '  border: ' + S.b + 'px solid #1b2033;\n' +
+      '  margin: ' + S.m + 'px;\n' +
+      '  box-sizing: ' + S.box + ';\n' +
+      '}';
+  }
+  ['w','h','p','b','m'].forEach(function (k) {
+    $(k).addEventListener('input', function (e) { S[k] = +e.target.value; render(); });
+  });
+  Array.prototype.forEach.call($('seg-box').children, function (btn) {
+    btn.addEventListener('click', function () { S.box = btn.getAttribute('data-v'); render(); });
+  });
+  $('reset').addEventListener('click', function () { S = { w:120, h:80, p:12, b:4, m:8, box:'content-box' }; render(); });
+  $('copy').addEventListener('click', function () {
+    var btn = $('copy'), text = $('code').textContent;
+    var done = function (m) { btn.textContent = m; setTimeout(function(){ btn.textContent='Copy CSS'; }, 1500); };
+    try { navigator.clipboard.writeText(text).then(function(){done('Copied');}, function(){sel();}); }
+    catch(e){ sel(); }
+    function sel(){ var r=document.createRange(); r.selectNodeContents($('code')); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); done('Selected, press copy'); }
+  });
+  render();
+})();
+</script>
+</body></html>
+C:\Users\Pravin\Desktop\main\ProVin\public\playgrounds\box-model-playground.html

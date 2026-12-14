@@ -1,0 +1,265 @@
+/* ---------- Reset and base ---------- */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  color: #1f2933;
+  background: #f4f1ea;
+}
+
+a {
+  color: inherit;
+}
+
+h2,
+h3,
+h4 {
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+.btn {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #0f766e;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* ---------- PAGE SKELETON: Grid + grid-template-areas ---------- */
+/* Phone (default, mobile first): one column.
+   Order on screen: header, main, sidebar, footer. */
+.page {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "header"
+    "main"
+    "sidebar"
+    "footer";
+  gap: 16px;
+  padding: 16px;
+}
+
+.header { grid-area: header; }
+.main { grid-area: main; }
+.sidebar { grid-area: sidebar; }
+.footer { grid-area: footer; }
+
+/* ---------- HEADER: Flexbox ---------- */
+.header {
+  display: flex;
+  flex-direction: column; /* phone: logo above the links */
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.logo {
+  font-size: 24px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #0f766e;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.nav a {
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.nav a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- MAIN: 12-column Grid ---------- */
+.main {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+  align-content: start;
+}
+
+/* Phone: every card takes all 12 columns */
+.card {
+  grid-column: span 12;
+}
+
+/* ---------- CARD: Flexbox column ---------- */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: #fff;
+  border-radius: 8px;
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+.card-img {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 140px;
+  border-radius: 6px;
+  background: #cfe8e4;
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.card p {
+  color: #52606d;
+}
+
+/* Push the button to the bottom so all cards in a row line up */
+.card .btn {
+  margin-top: auto;
+}
+
+/* The first card is featured: always 12 columns, taller image */
+.featured {
+  grid-column: span 12;
+}
+
+.featured .card-img {
+  height: 200px;
+  background: #f6d9b8;
+  color: #9a4d0a;
+}
+
+/* ---------- SIDEBAR: Flexbox column ---------- */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.box ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* Newsletter sticks to the bottom of the sidebar */
+.newsletter {
+  margin-top: auto;
+}
+
+.newsletter input {
+  padding: 8px 10px;
+  border: 1px solid #c4ccd4;
+  border-radius: 6px;
+  font: inherit;
+}
+
+/* ---------- FOOTER: Flexbox wrap, no media query ---------- */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px;
+  background: #1f2933;
+  color: #e4e7eb;
+  border-radius: 8px;
+}
+
+.footer-block {
+  flex: 1 1 200px; /* grow 1, shrink 1, start at 200px */
+}
+
+.footer-block h4 {
+  margin-bottom: 6px;
+}
+
+/* ---------- TABLET: min-width 768px ---------- */
+@media (min-width: 768px) {
+  .page {
+    grid-template-columns: 220px 1fr;
+    grid-template-areas:
+      "header  header"
+      "sidebar main"
+      "footer  footer";
+  }
+
+  .header {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  /* Two cards per row */
+  .card {
+    grid-column: span 6;
+  }
+
+  .featured {
+    grid-column: span 12;
+  }
+}
+
+/* ---------- DESKTOP: min-width 1100px ---------- */
+@media (min-width: 1100px) {
+  .page {
+    grid-template-columns: 280px 1fr;
+    max-width: 1200px;
+    margin: 0 auto; /* center the page */
+  }
+
+  /* Three cards per row */
+  .card {
+    grid-column: span 4;
+  }
+
+  .featured {
+    grid-column: span 12;
+  }
+
+  .featured .card-img {
+    height: 280px;
+  }
+}
+
+/* ---------- BONUS IDEAS (uncomment to try) ---------- */
+/* 1. order: put the sidebar above main on phones only.
+.sidebar { order: -1; }
+   (it will not change grid-template-areas placement, so try it
+   after you switch the phone layout to flex or remove the areas) */
+
+/* 2. align-self: center one button inside a card.
+.card:nth-child(3) .btn { align-self: center; } */
+
+/* 3. Auto-fit cards instead of spans:
+.main { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.card { grid-column: auto; } */

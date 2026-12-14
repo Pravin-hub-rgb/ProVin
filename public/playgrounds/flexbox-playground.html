@@ -1,0 +1,440 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Flexbox playground</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="An interactive Flexbox playground. Change flex-direction, justify-content, align-items, flex-wrap, align-content and gap on a live container, then select a box to tune flex-grow, flex-shrink, flex-basis, align-self and order. The CSS updates as you click. Works like a CSS flexbox cheat sheet or flexbox froggy style practice tool.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout concept: live preview pinned on the left, property controls on the right, generated CSS under the preview. */
+  :root {
+    --bg: #f4f5f8;
+    --surface: #ffffff;
+    --surface-2: #eceef4;
+    --fg: #1b2033;
+    --muted: #5b6380;
+    --line: #d5d9e6;
+    --accent: #3a56d4;
+    --accent-fg: #ffffff;
+    --accent-soft: #dfe5ff;
+    --box-l: 86%;
+    --box-fg: #1b2033;
+    --code-bg: #1b2033;
+    --code-fg: #dfe5ff;
+    --code-key: #8fb0ff;
+    --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12141d;
+      --surface: #1a1d2a;
+      --surface-2: #232738;
+      --fg: #e7eaf5;
+      --muted: #9aa3c2;
+      --line: #2e3350;
+      --accent: #7f98ff;
+      --accent-fg: #10142a;
+      --accent-soft: #2a3166;
+      --box-l: 30%;
+      --box-fg: #f0f2fb;
+      --code-bg: #0c0e16;
+      --code-fg: #dfe5ff;
+      --code-key: #8fb0ff;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12141d;
+    --surface: #1a1d2a;
+    --surface-2: #232738;
+    --fg: #e7eaf5;
+    --muted: #9aa3c2;
+    --line: #2e3350;
+    --accent: #7f98ff;
+    --accent-fg: #10142a;
+    --accent-soft: #2a3166;
+    --box-l: 30%;
+    --box-fg: #f0f2fb;
+    --code-bg: #0c0e16;
+    --code-fg: #dfe5ff;
+    --code-key: #8fb0ff;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    padding-block: 24px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  h1 { font-family: var(--font-display); font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+  .lede { color: var(--muted); margin: 6px 0 0; max-width: 62ch; }
+  h2 { font-family: var(--font-display); font-size: 1rem; margin: 0; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .presets .eyebrow { margin-right: 4px; }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+    padding: 6px 12px; font-size: 13px; font-weight: 500;
+  }
+  .chip:hover { border-color: var(--accent); }
+
+  .main { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .stick { position: sticky; top: 16px; }
+  @media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr); } .stick { position: static; } }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .axes { font-size: 13px; color: var(--muted); }
+  .axes b { color: var(--fg); font-weight: 600; }
+
+  .stage { background: var(--surface-2); border-radius: 8px; padding: 12px; overflow-x: auto; }
+  #preview {
+    display: flex; border: 2px dashed var(--accent); border-radius: 6px; background: var(--surface);
+    margin: 0; transition: width .15s ease;
+  }
+  .box {
+    border: 2px solid; border-radius: 6px; padding: 8px 10px; font-weight: 600; font-family: var(--font-display);
+    background: hsl(var(--h) 65% var(--box-l)); border-color: hsl(var(--h) 55% 48%); color: var(--box-fg);
+    cursor: pointer; overflow: hidden; min-width: 0; text-align: left; font-size: 18px; line-height: 1.2;
+  }
+  .box small { display: block; font-family: var(--font-mono); font-size: 10px; font-weight: 400; opacity: .75; margin-top: 4px; }
+  .box.sel { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 13px; color: var(--muted); }
+  .tools label { display: flex; align-items: center; gap: 8px; }
+  input[type=range] { accent-color: var(--accent); width: 130px; }
+  input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+  .stepper { display: inline-flex; align-items: center; gap: 6px; }
+  .stepper button { width: 28px; height: 28px; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; font-weight: 600; }
+  .stepper button:hover { border-color: var(--accent); }
+  .mono { font-family: var(--font-mono); }
+  .val { font-family: var(--font-mono); color: var(--fg); min-width: 4ch; display: inline-block; }
+
+  pre.code { margin: 0; background: var(--code-bg); color: var(--code-fg); border-radius: 8px; padding: 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; overflow-x: auto; white-space: pre; }
+  .copy { align-self: flex-start; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 500; }
+  .copy:hover { border-color: var(--accent); }
+
+  .group { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .group:last-child { border-bottom: 0; padding-bottom: 0; }
+  .group-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .group-top code { font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 5px 9px; font-family: var(--font-mono); font-size: 12px; }
+  .seg button:hover { border-color: var(--accent); }
+  .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .hint { font-size: 13px; color: var(--muted); margin: 0; min-height: 2.9em; }
+  .note { font-size: 12px; color: var(--muted); }
+  .picker { display: flex; flex-wrap: wrap; gap: 6px; }
+  .picker button { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 4px 10px; font-size: 13px; font-weight: 600; }
+  .picker button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  .slider-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+  .slider-row input[type=range] { flex: 1 1 140px; width: auto; min-width: 0; }
+  @media (prefers-reduced-motion: reduce) { #preview { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Module 7 · CSS Flexbox</div>
+    <h1>Flexbox playground</h1>
+    <p class="lede">Click the buttons and watch the dashed container change. Click any box to select it, then tune that one box with the item controls. The CSS below the preview updates as you go.</p>
+  </header>
+
+  <div class="presets" id="presets"><span class="eyebrow">Try a setup</span></div>
+
+  <div class="main">
+    <div class="col stick">
+      <section class="panel" aria-label="Live preview">
+        <div class="panel-head">
+          <h2>Live preview</h2>
+          <div class="axes" id="axes"></div>
+        </div>
+        <div class="stage"><div id="preview"></div></div>
+        <div class="tools">
+          <span class="stepper" aria-label="Number of boxes"><button id="minus" aria-label="Remove a box">−</button><span><span class="val" id="nval">3</span> boxes</span><button id="plus" aria-label="Add a box">+</button></span>
+          <label>Container width <input type="range" id="w" min="30" max="100" value="100"><span class="val" id="wval">100%</span></label>
+          <label>Container height <input type="range" id="h" min="140" max="420" value="300"><span class="val" id="hval">300px</span></label>
+          <label><input type="checkbox" id="mix"> Mix box sizes</label>
+        </div>
+      </section>
+      <section class="panel" aria-label="Generated CSS">
+        <div class="panel-head"><h2>Generated CSS</h2><button class="copy" id="copy">Copy CSS</button></div>
+        <pre class="code" id="code"></pre>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel" aria-label="Container controls">
+        <div class="panel-head"><h2>Container <span class="note">(set on the parent)</span></h2><button class="chip" id="reset">Reset</button></div>
+        <div id="cgroups"></div>
+      </section>
+      <section class="panel" aria-label="Item controls">
+        <div class="panel-head"><h2>Selected box <span class="note">(set on one child)</span></h2></div>
+        <div class="picker" id="picker"></div>
+        <div id="igroups"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var DEF = { dir: 'row', jc: 'flex-start', ai: 'stretch', wrap: 'nowrap', ac: 'stretch', gap: 12, w: 100, h: 300, mix: false, n: 3, sel: 0 };
+  var IDEF = { grow: 0, shrink: 1, basis: 120, self: 'auto', order: 0 };
+  var S, items;
+
+  function fresh() {
+    S = JSON.parse(JSON.stringify(DEF));
+    items = [];
+    for (var i = 0; i < 8; i++) items.push(JSON.parse(JSON.stringify(IDEF)));
+  }
+  fresh();
+
+  var HINTS = {
+    dir: {
+      'row': 'Boxes flow left to right. The main axis is horizontal.',
+      'row-reverse': 'Boxes flow right to left. 1 sits on the right, and flex-start now means the right side.',
+      'column': 'Boxes stack top to bottom. The main axis is now vertical, so justify and align swap roles.',
+      'column-reverse': 'Boxes stack bottom to top. Box 1 sits at the bottom.'
+    },
+    jc: {
+      'flex-start': 'Boxes pack at the start of the main axis.',
+      'center': 'Boxes stay together in the middle. Spare space is split evenly on both ends.',
+      'flex-end': 'Boxes pack at the end of the main axis.',
+      'space-between': 'First and last box touch the edges. Spare space goes between the boxes.',
+      'space-around': 'Each box gets equal space on both sides, so gaps between boxes are double the edge gaps.',
+      'space-evenly': 'Every gap is identical, including the two at the edges.'
+    },
+    ai: {
+      'stretch': 'Boxes fill the cross axis. Only works when the box has no fixed size in that direction.',
+      'flex-start': 'Boxes sit at the start of the cross axis (the top in a row).',
+      'center': 'Boxes sit in the middle of the cross axis.',
+      'flex-end': 'Boxes sit at the end of the cross axis (the bottom in a row).',
+      'baseline': 'The text inside the boxes lines up on a shared line. Turn on "Mix box sizes" to see it.'
+    },
+    wrap: {
+      'nowrap': 'Everything stays on one line. Boxes shrink to fit, and may overflow if they cannot.',
+      'wrap': 'Boxes drop to the next line when they run out of room. Drag the width slider narrower.',
+      'wrap-reverse': 'Like wrap, but new lines stack upward instead of downward.'
+    },
+    ac: {
+      'stretch': 'Default. Rows share the extra cross-axis space equally.',
+      'flex-start': 'Rows pack at the start of the cross axis.',
+      'center': 'Rows bunch together in the middle.',
+      'flex-end': 'Rows pack at the end of the cross axis.',
+      'space-between': 'First row touches the start, last row touches the end, space goes between rows.',
+      'space-around': 'Each row gets equal space around it.',
+      'space-evenly': 'Equal space between rows and at both edges.'
+    },
+    self: {
+      'auto': 'Follows the container\'s align-items.',
+      'flex-start': 'This box alone goes to the start of the cross axis.',
+      'center': 'This box alone centers on the cross axis.',
+      'flex-end': 'This box alone goes to the end of the cross axis.',
+      'stretch': 'This box alone stretches (needs no fixed size on the cross axis).',
+      'baseline': 'This box lines its text up with other baseline-aligned boxes.'
+    }
+  };
+
+  var CGROUPS = [
+    { key: 'dir', prop: 'flex-direction', opts: ['row', 'row-reverse', 'column', 'column-reverse'] },
+    { key: 'jc', prop: 'justify-content', opts: ['flex-start', 'center', 'flex-end', 'space-between', 'space-around', 'space-evenly'], tag: 'main axis' },
+    { key: 'ai', prop: 'align-items', opts: ['stretch', 'flex-start', 'center', 'flex-end', 'baseline'], tag: 'cross axis' },
+    { key: 'wrap', prop: 'flex-wrap', opts: ['nowrap', 'wrap', 'wrap-reverse'] },
+    { key: 'ac', prop: 'align-content', opts: ['stretch', 'flex-start', 'center', 'flex-end', 'space-between', 'space-around', 'space-evenly'], tag: 'needs wrap + 2 rows' }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* Build container controls */
+  var cg = $('cgroups');
+  CGROUPS.forEach(function (g) {
+    var div = document.createElement('div');
+    div.className = 'group';
+    div.innerHTML = '<div class="group-top"><code>' + g.prop + '</code><span class="note">' + (g.tag || '') + '</span></div>' +
+      '<div class="seg" id="seg-' + g.key + '"></div><p class="hint" id="hint-' + g.key + '"></p>';
+    cg.appendChild(div);
+    var seg = div.querySelector('.seg');
+    g.opts.forEach(function (o) {
+      var b = document.createElement('button');
+      b.textContent = o; b.setAttribute('data-v', o);
+      b.addEventListener('click', function () { S[g.key] = o; render(); });
+      seg.appendChild(b);
+    });
+  });
+  var gapG = document.createElement('div');
+  gapG.className = 'group';
+  gapG.innerHTML = '<div class="group-top"><code>gap</code><span class="note">space between boxes only</span></div>' +
+    '<div class="slider-row"><input type="range" id="gap" min="0" max="48" value="12" aria-label="gap"><span class="val" id="gapval">12px</span></div>' +
+    '<p class="hint">Adds space between neighbours, never around the outer edge. Margin on each box would also push away from the container edge.</p>';
+  cg.appendChild(gapG);
+  $('gap').addEventListener('input', function (e) { S.gap = +e.target.value; render(); });
+
+  /* Build item controls */
+  var ig = $('igroups');
+  function sliderGroup(id, prop, min, max, tip) {
+    var d = document.createElement('div');
+    d.className = 'group';
+    d.innerHTML = '<div class="group-top"><code>' + prop + '</code></div>' +
+      '<div class="slider-row"><input type="range" id="' + id + '" min="' + min + '" max="' + max + '" aria-label="' + prop + '"><span class="val" id="' + id + 'val"></span></div>' +
+      '<p class="hint">' + tip + '</p>';
+    ig.appendChild(d);
+  }
+  sliderGroup('grow', 'flex-grow', 0, 5, 'Share of the leftover space this box takes, as a ratio. 0 means do not grow. Give two boxes 1 and 2 and the second gets double the extra.');
+  sliderGroup('shrink', 'flex-shrink', 0, 5, 'Share of the shortage this box gives up when space is tight. 0 means refuse to shrink. Make the container narrow to see it.');
+  sliderGroup('basis', 'flex-basis', 40, 320, 'The starting size along the main axis, before growing or shrinking. In a row it acts like width, in a column like height.');
+  sliderGroup('order', 'order', -3, 5, 'Visual position. Lower numbers come first, default is 0. The HTML order does not change.');
+  var sg = document.createElement('div');
+  sg.className = 'group';
+  sg.innerHTML = '<div class="group-top"><code>align-self</code><span class="note">overrides align-items</span></div><div class="seg" id="seg-self"></div><p class="hint" id="hint-self"></p>';
+  ig.appendChild(sg);
+  ['auto', 'flex-start', 'center', 'flex-end', 'stretch', 'baseline'].forEach(function (o) {
+    var b = document.createElement('button');
+    b.textContent = o; b.setAttribute('data-v', o);
+    b.addEventListener('click', function () { items[S.sel].self = o; render(); });
+    sg.querySelector('.seg').appendChild(b);
+  });
+  ['grow', 'shrink', 'basis', 'order'].forEach(function (k) {
+    $(k).addEventListener('input', function (e) { items[S.sel][k] = +e.target.value; render(); });
+  });
+
+  /* Other controls */
+  $('minus').addEventListener('click', function () { if (S.n > 1) { S.n--; if (S.sel >= S.n) S.sel = S.n - 1; render(); } });
+  $('plus').addEventListener('click', function () { if (S.n < 8) { S.n++; render(); } });
+  $('w').addEventListener('input', function (e) { S.w = +e.target.value; render(); });
+  $('h').addEventListener('input', function (e) { S.h = +e.target.value; render(); });
+  $('mix').addEventListener('change', function (e) { S.mix = e.target.checked; render(); });
+  $('reset').addEventListener('click', function () { fresh(); render(); });
+  $('copy').addEventListener('click', function () {
+    var btn = $('copy'), text = $('code').textContent;
+    var done = function (m) { btn.textContent = m; setTimeout(function () { btn.textContent = 'Copy CSS'; }, 1500); };
+    try {
+      navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { sel(); });
+    } catch (err) { sel(); }
+    function sel() {
+      var r = document.createRange(); r.selectNodeContents($('code'));
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); done('Selected, press copy');
+    }
+  });
+
+  /* Presets */
+  var PRESETS = [
+    { name: 'Center both ways', apply: function () { S.jc = 'center'; S.ai = 'center'; } },
+    { name: 'Navbar', apply: function () { S.n = 3; S.jc = 'space-between'; S.ai = 'center'; S.h = 140; } },
+    { name: 'Wrapping cards', apply: function () { S.n = 7; S.wrap = 'wrap'; S.w = 70; S.h = 340; S.ac = 'flex-start'; } },
+    { name: 'Grow 1 : 2 : 1', apply: function () { items[0].grow = 1; items[1].grow = 2; items[2].grow = 1; items[0].basis = items[1].basis = items[2].basis = 80; } },
+    { name: 'Vertical stack', apply: function () { S.dir = 'column'; S.ai = 'center'; S.jc = 'space-evenly'; S.h = 380; } }
+  ];
+  PRESETS.forEach(function (p) {
+    var b = document.createElement('button');
+    b.className = 'chip'; b.textContent = p.name;
+    b.addEventListener('click', function () { fresh(); p.apply(); render(); });
+    $('presets').appendChild(b);
+  });
+
+  var HEIGHTS = [60, 110, 80, 130, 70, 100, 90, 120];
+  var FONTS = [16, 30, 20, 34, 18, 26, 22, 28];
+
+  function render() {
+    var pv = $('preview');
+    pv.style.flexDirection = S.dir;
+    pv.style.justifyContent = S.jc;
+    pv.style.alignItems = S.ai;
+    pv.style.flexWrap = S.wrap;
+    pv.style.alignContent = S.ac;
+    pv.style.gap = S.gap + 'px';
+    pv.style.width = S.w + '%';
+    pv.style.height = S.h + 'px';
+
+    pv.innerHTML = '';
+    for (var i = 0; i < S.n; i++) {
+      var it = items[i];
+      var b = document.createElement('button');
+      b.className = 'box' + (i === S.sel ? ' sel' : '');
+      b.style.setProperty('--h', (210 + i * 47) % 360);
+      b.style.flex = it.grow + ' ' + it.shrink + ' ' + it.basis + 'px';
+      b.style.alignSelf = it.self;
+      b.style.order = it.order;
+      if (S.mix) { b.style.fontSize = FONTS[i] + 'px'; if (S.dir.indexOf('row') === 0) b.style.height = HEIGHTS[i] + 'px'; else b.style.width = Math.round(HEIGHTS[i] * 1.4) + 'px'; }
+      b.innerHTML = (i + 1) + '<small>' + it.grow + ' ' + it.shrink + ' ' + it.basis + 'px</small>';
+      b.setAttribute('aria-label', 'Box ' + (i + 1) + ', select');
+      (function (idx) { b.addEventListener('click', function () { S.sel = idx; render(); }); })(i);
+      pv.appendChild(b);
+    }
+
+    $('nval').textContent = S.n;
+    $('wval').textContent = S.w + '%';
+    $('hval').textContent = S.h + 'px';
+    $('gapval').textContent = S.gap + 'px';
+    $('gap').value = S.gap; $('w').value = S.w; $('h').value = S.h; $('mix').checked = S.mix;
+
+    var isRow = S.dir.indexOf('row') === 0;
+    var rev = S.dir.indexOf('reverse') > -1;
+    $('axes').innerHTML = '<b>Main axis:</b> ' + (isRow ? (rev ? 'horizontal ←' : 'horizontal →') : (rev ? 'vertical ↑' : 'vertical ↓')) +
+      ' · <b>Cross axis:</b> ' + (isRow ? 'vertical' : 'horizontal');
+
+    CGROUPS.forEach(function (g) {
+      var seg = $('seg-' + g.key);
+      Array.prototype.forEach.call(seg.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === S[g.key] ? 'true' : 'false'); });
+      var h = HINTS[g.key][S[g.key]];
+      if (g.key === 'jc') h += ' (Works along the ' + (isRow ? 'horizontal' : 'vertical') + ' direction right now.)';
+      if (g.key === 'ai') h += ' (Works along the ' + (isRow ? 'vertical' : 'horizontal') + ' direction right now.)';
+      if (g.key === 'ac' && S.wrap === 'nowrap') h = 'No effect yet. Turn flex-wrap on and make the container narrow so at least two rows form. ' + h;
+      $('hint-' + g.key).textContent = h;
+    });
+
+    var picker = $('picker');
+    picker.innerHTML = '';
+    for (var j = 0; j < S.n; j++) {
+      var pb = document.createElement('button');
+      pb.textContent = 'Box ' + (j + 1);
+      pb.setAttribute('aria-pressed', j === S.sel ? 'true' : 'false');
+      (function (idx) { pb.addEventListener('click', function () { S.sel = idx; render(); }); })(j);
+      picker.appendChild(pb);
+    }
+    var cur = items[S.sel];
+    ['grow', 'shrink', 'basis', 'order'].forEach(function (k) {
+      $(k).value = cur[k];
+      $(k + 'val').textContent = k === 'basis' ? cur[k] + 'px' : cur[k];
+    });
+    Array.prototype.forEach.call($('seg-self').children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === cur.self ? 'true' : 'false'); });
+    $('hint-self').textContent = HINTS.self[cur.self];
+
+    $('code').textContent = buildCode();
+  }
+
+  function buildCode() {
+    var c = ['.parent {', '  display: flex;'];
+    if (S.dir !== DEF.dir) c.push('  flex-direction: ' + S.dir + ';');
+    if (S.wrap !== DEF.wrap) c.push('  flex-wrap: ' + S.wrap + ';');
+    if (S.jc !== DEF.jc) c.push('  justify-content: ' + S.jc + ';');
+    if (S.ai !== DEF.ai) c.push('  align-items: ' + S.ai + ';');
+    if (S.ac !== DEF.ac) c.push('  align-content: ' + S.ac + ';');
+    if (S.gap) c.push('  gap: ' + S.gap + 'px;');
+    c.push('  height: ' + S.h + 'px;');
+    c.push('}', '', '.child {', '  flex: 0 1 120px;', '}');
+    for (var i = 0; i < S.n; i++) {
+      var it = items[i], lines = [];
+      if (it.grow !== IDEF.grow || it.shrink !== IDEF.shrink || it.basis !== IDEF.basis) lines.push('  flex: ' + it.grow + ' ' + it.shrink + ' ' + it.basis + 'px;');
+      if (it.self !== IDEF.self) lines.push('  align-self: ' + it.self + ';');
+      if (it.order !== IDEF.order) lines.push('  order: ' + it.order + ';');
+      if (lines.length) { c.push('', '.child:nth-child(' + (i + 1) + ') {'); Array.prototype.push.apply(c, lines); c.push('}'); }
+    }
+    return c.join('\n');
+  }
+
+  render();
+})();
+</script>
+
+</body></html>

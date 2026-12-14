@@ -1,0 +1,152 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Colors playground</title>
+<meta name="claude:search" content="Interactive CSS colors playground. Type a color in hex, rgb, hsl or keyword; see all representations and contrast.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root { --bg:#f4f5f8; --surface:#fff; --surface-2:#eceef4; --fg:#1b2033; --muted:#5b6380; --line:#d5d9e6; --accent:#3a56d4; --accent-fg:#fff; --accent-soft:#dfe5ff; --font-display:"Space Grotesk","Inter",system-ui,sans-serif; --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace; }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12141d;--surface:#1a1d2a;--surface-2:#232738;--fg:#e7eaf5;--muted:#9aa3c2;--line:#2e3350;--accent:#7f98ff;--accent-fg:#10142a;--accent-soft:#2a3166;color-scheme:dark;}}
+  :root[data-theme="dark"]{--bg:#12141d;--surface:#1a1d2a;--surface-2:#232738;--fg:#e7eaf5;--muted:#9aa3c2;--line:#2e3350;--accent:#7f98ff;--accent-fg:#10142a;--accent-soft:#2a3166;color-scheme:dark;}
+  *{box-sizing:border-box;}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+  .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:20px;}
+  h1{font-family:var(--font-display);font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em;}
+  .lede{color:var(--muted);margin:6px 0 0;max-width:62ch;}
+  h2{font-family:var(--font-display);font-size:1rem;margin:0;}
+  .eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0;}
+  .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  .main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0;}
+  .stick{position:sticky;top:16px;}
+  @media (max-width:760px){.main{grid-template-columns:minmax(0,1fr);}.stick{position:static;}}
+  .stage{border-radius:8px;min-height:180px;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:600;font-size:1.4rem;padding:24px;transition:background .15s,color .15s;}
+  .swatch{width:100%;height:140px;border-radius:8px;border:1px solid var(--line);}
+  .row{display:flex;gap:10px;flex-wrap:wrap;}
+  .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:500;cursor:pointer;}
+  .chip:hover{border-color:var(--accent);}
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);}
+  .field{display:flex;flex-direction:column;gap:6px;}
+  .field label{font-size:13px;color:var(--muted);}
+  .field input{font:inherit;font-family:var(--font-mono);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-family:var(--font-mono);font-size:13px;}
+  .kv dt{color:var(--muted);}
+  .kv dd{margin:0;}
+  .contrast{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .contrast div{border-radius:8px;padding:16px;text-align:center;font-weight:600;font-family:var(--font-display);}
+  .hint{font-size:13px;color:var(--muted);margin:0;}
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Module 5 · CSS Basics</div>
+    <h1>Colors playground</h1>
+    <p class="lede">Type a color in any common format — hex, rgb, hsl, or a keyword — and see how CSS represents it, plus contrast against black and white.</p>
+  </header>
+  <div class="main">
+    <div class="col stick">
+      <section class="panel">
+        <div class="panel-head"><h2>Preview</h2></section>
+        <div class="swatch" id="swatch"></div>
+        <div class="stage" id="stage">Sample text</div>
+        <div class="contrast">
+          <div id="onblack">on black</div>
+          <div id="onwhite">on white</div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Representations</h2></div>
+        <dl class="kv" id="kv"></dl>
+      </section>
+    </div>
+    <div class="col">
+      <section class="panel">
+        <div class="panel-head"><h2>Input</h2></section>
+        <div class="field"><label for="inp">Color value</label><input id="inp" value="#3a56d4" placeholder="#3a56d4 / rgb(58,86,212) / hsl(228,65%,53%) / red"></div>
+        <p class="hint" id="hint">Try: <code>#3a56d4</code>, <code>rgb(58 86 212)</code>, <code>hsl(228 65% 53%)</code>, <code>coral</code>, <code>transparent</code>.</p>
+        <div class="row" id="presets"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Quick picks</h2></section>
+        <div class="row" id="quick"></div>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id);};
+  var inp = $('inp'), swatch = $('swatch'), stage = $('stage'), kv = $('kv'), hint = $('hint');
+  var presets = ['red','coral','gold','#3a56d4','rgb(58,86,212)','hsl(228 65% 53%)','transparent','rebeccapurple'];
+  var quick = ['#e74c3c','#f39c12','#2ecc71','#3498db','#9b59b6','#1abc9c','#34495e','#ecf0f1'];
+  function buildChips(container, vals){
+    vals.forEach(function(v){ var b=document.createElement('button'); b.className='chip'; b.textContent=v; b.addEventListener('click',function(){inp.value=v; render();}); container.appendChild(b); });
+  }
+  buildChips($('presets'), presets); buildChips($('quick'), quick);
+
+  function parseColor(v){
+    var c = document.createElement('canvas').getContext('2d');
+    c.fillStyle = '#000000'; c.fillStyle = v; var out = c.fillStyle;
+    // canvas returns hex or rgba; detect invalid (stays #000000 for bad input unless input was black)
+    if (v.trim().toLowerCase() !== 'black' && v.trim() !== '#000' && v.trim() !== '#000000' && out === '#000000') { /* maybe invalid; try rgb */ }
+    return out;
+  }
+  function toRgb(v){
+    var c = document.createElement('canvas').getContext('2d');
+    c.fillStyle = '#000'; c.fillStyle = v;
+    var s = c.fillStyle;
+    // convert hex to rgb
+    if (s.charAt(0)==='#'){ var h=s.slice(1); if(h.length===3) h=h.split('').map(function(x){return x+x;}).join(''); var n=parseInt(h,16); return {r:(n>>16)&255,g:(n>>8)&255,b:n&255}; }
+    var m = s.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/); if(m) return {r:+m[1],g:+m[2],b:+m[3]};
+    return null;
+  }
+  function toHsl(r,g,b){
+    r/=255;g/=255;b/=255;
+    var max=Math.max(r,g,b),min=Math.min(r,g,b),h,s,l=(max+min)/2;
+    if(max===min){h=s=0;}else{var d=max-min; s=l>.5?d/(2-max-min):d/(max+min); switch(max){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;case b:h=(r-g)/d+4;} h*=60;}
+    return {h:Math.round(h),s:Math.round(s*100),l:Math.round(l*100)};
+  }
+  function luminance(r,g,b){ var a=[r,g,b].map(function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4);}); return .2126*a[0]+.7152*a[1]+.0722*a[2]; }
+  function contrast(r,g,b,bg){ var L1=luminance(r,g,b), L2=luminance(bg[0],bg[1],bg[2]); var hi=Math.max(L1,L2), lo=Math.min(L1,L2); return (hi+.05)/(lo+.05); }
+  function render(){
+    var raw = inp.value.trim();
+    var ctx = document.createElement('canvas').getContext('2d');
+    ctx.fillStyle = '#000'; ctx.fillStyle = raw;
+    var norm = ctx.fillStyle;
+    // validity: if canvas didn't accept, norm stays #000 and raw wasn't black-ish
+    var ok = !(raw.toLowerCase()!=='black' && raw!=='#000' && raw!=='#000000' && raw!=='rgb(0,0,0)' && norm==='#000000');
+    // more robust: test via a known invalid
+    var t = document.createElement('canvas').getContext('2d'); t.fillStyle='notacolor'; var invalid = t.fillStyle;
+    if (norm === invalid && raw.toLowerCase()!=='notacolor') ok = false;
+    var rgb = toRgb(raw);
+    if (!rgb) ok = false;
+    swatch.style.background = ok ? raw : 'transparent';
+    stage.style.background = ok ? raw : 'transparent';
+    stage.style.color = ok ? (luminance(rgb.r,rgb.g,rgb.b) > .5 ? '#000' : '#fff') : 'var(--fg)';
+    $('onblack').style.background = ok ? raw : 'transparent';
+    $('onblack').style.color = '#fff';
+    $('onwhite').style.background = ok ? raw : 'transparent';
+    $('onwhite').style.color = '#000';
+    if (ok) {
+      var hsl = toHsl(rgb.r,rgb.g,rgb.b);
+      var hex = '#' + [rgb.r,rgb.g,rgb.b].map(function(x){return x.toString(16).padStart(2,'0');}).join('');
+      kv.innerHTML = '';
+      var rows = [
+        ['hex', hex],
+        ['rgb', 'rgb(' + rgb.r + ', ' + rgb.g + ', ' + rgb.b + ')'],
+        ['hsl', 'hsl(' + hsl.h + ', ' + hsl.s + '%, ' + hsl.l + '%)'],
+        ['canvas normalized', norm],
+        ['contrast vs black', contrast(rgb.r,rgb.g,rgb.b,[0,0,0]).toFixed(2) + ':1'],
+        ['contrast vs white', contrast(rgb.r,rgb.g,rgb.b,[255,255,255]).toFixed(2) + ':1'],
+      ];
+      rows.forEach(function(r){ var dt=document.createElement('dt'); dt.textContent=r[0]; var dd=document.createElement('dd'); dd.textContent=r[1]; kv.appendChild(dt); kv.appendChild(dd); });
+      hint.textContent = 'Valid color. Hex ' + hex + ' · rgb(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ') · hsl(' + hsl.h + ',' + hsl.s + '%,' + hsl.l + '%).';
+    } else {
+      kv.innerHTML = '<dt>status</dt><dd>invalid color</dd>';
+      hint.textContent = 'That value is not a valid CSS color. Try hex, rgb(), hsl(), or a keyword like coral.';
+    }
+  }
+  inp.addEventListener('input', render);
+  render();
+})();
+</script>
+</body></html>
+C:\Users\Pravin\Desktop\main\ProVin\public\playgrounds\colors-playground.html

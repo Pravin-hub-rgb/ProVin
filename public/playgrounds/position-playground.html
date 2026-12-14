@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Position playground</title>
+<meta name="claude:search" content="Interactive CSS position playground. Toggle static, relative, absolute, fixed, sticky with offsets.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root { --bg:#f4f5f8; --surface:#fff; --surface-2:#eceef4; --fg:#1b2033; --muted:#5b6380; --line:#d5d9e6; --accent:#3a56d4; --accent-fg:#fff; --accent-soft:#dfe5ff; --font-display:"Space Grotesk","Inter",system-ui,sans-serif; --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace; }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12141d;--surface:#1a1d2a;--surface-2:#232738;--fg:#e7eaf5;--muted:#9aa3c2;--line:#2e3350;--accent:#7f98ff;--accent-fg:#10142a;--accent-soft:#2a3166;color-scheme:dark;}}
+  :root[data-theme="dark"]{--bg:#12141d;--surface:#1a1d2a;--surface-2:#232738;--fg:#e7eaf5;--muted:#9aa3c2;--line:#2e3350;--accent:#7f98ff;--accent-fg:#10142a;--accent-soft:#2a3166;color-scheme:dark;}
+  *{box-sizing:border-box;}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+  .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:20px;}
+  h1{font-family:var(--font-display);font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em;}
+  .lede{color:var(--muted);margin:6px 0 0;max-width:62ch;}
+  h2{font-family:var(--font-display);font-size:1rem;margin:0;}
+  .eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0;}
+  .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  .main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0;}
+  .stick{position:sticky;top:16px;}
+  @media (max-width:760px){.main{grid-template-columns:minmax(0,1fr);}.stick{position:static;}}
+  .stage{background:var(--surface-2);border-radius:8px;padding:12px;min-height:320px;position:relative;overflow:auto;}
+  .container{position:relative;background:var(--surface);border:2px dashed var(--accent);border-radius:6px;min-height:260px;padding:12px;}
+  .box{background:var(--accent);color:var(--accent-fg);border-radius:6px;padding:10px 12px;font-family:var(--font-display);font-weight:600;font-size:14px;width:120px;height:60px;display:flex;align-items:center;justify-content:center;}
+  .sibling{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:12px;color:var(--muted);margin:6px 0;}
+  .slider-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;}
+  .slider-row input[type=range]{flex:1 1 120px;width:auto;min-width:0;accent-color:var(--accent);}
+  .val{font-family:var(--font-mono);color:var(--fg);min-width:4ch;display:inline-block;}
+  .group{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line);}
+  .group:last-child{border-bottom:0;padding-bottom:0;}
+  .group-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .group-top code{font-family:var(--font-mono);font-size:13px;font-weight:500;}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;}
+  .seg button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 9px;font-family:var(--font-mono);font-size:12px;}
+  .seg button:hover{border-color:var(--accent);}
+  .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);}
+  .hint{font-size:13px;color:var(--muted);margin:0;min-height:2.6em;}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-family:var(--font-mono);font-size:13px;}
+  .kv dt{color:var(--muted);}
+  .kv dd{margin:0;}
+  pre.code{margin:0;background:#1b2033;color:#dfe5ff;border-radius:8px;padding:14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;overflow-x:auto;white-space:pre;}
+  .copy{align-self:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:500;}
+  .copy:hover{border-color:var(--accent);}
+  .note{font-size:12px;color:var(--muted);}
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Module 5 · CSS Basics</div>
+    <h1>Position playground</h1>
+    <p class="lede">Switch the box between static, relative, absolute, fixed, and sticky. Drag the offsets and scroll the container to see each mode's behavior. The dashed container is the positioning context.</p>
+  </header>
+  <div class="main">
+    <div class="col stick">
+      <section class="panel">
+        <div class="panel-head"><h2>Live preview</h2><span class="note">scroll the box to test sticky/fixed</span></div>
+        <div class="stage" id="stage">
+          <div class="container" id="container">
+            <div class="sibling">sibling above</div>
+            <div class="box" id="box">box</div>
+            <div class="sibling">sibling below (long content to make the container scroll)</div>
+            <div class="sibling">more content</div>
+            <div class="sibling">more content</div>
+            <div class="sibling">more content</div>
+            <div class="sibling">more content</div>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Generated CSS</h2><button class="copy" id="copy">Copy CSS</button></div>
+        <pre class="code" id="code"></pre>
+      </section>
+    </div>
+    <div class="col">
+      <section class="panel">
+        <div class="panel-head"><h2>Position mode</h2></section>
+        <div class="seg" id="pos"></div>
+        <p class="hint" id="hint"></p>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Offsets</h2></section>
+        <div class="group">
+          <div class="group-top"><code>top</code></div>
+          <div class="slider-row"><input type="range" id="top" min="-40" max="80" value="0"><span class="val" id="topval">0px</span></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>left</code></div>
+          <div class="slider-row"><input type="range" id="left" min="-40" max="80" value="0"><span class="val" id="leftval">0px</span></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>z-index</code></div>
+          <div class="slider-row"><input type="range" id="z" min="0" max="10" value="1"><span class="val" id="zval">1</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id);};
+  var S = { pos:'static', top:0, left:0, z:1 };
+  var modes = ['static','relative','absolute','fixed','sticky'];
+  var hints = {
+    'static':'Default flow. Offsets (top/left) are ignored; the box stays where it normally sits.',
+    'relative':'Stays in flow, but can be shifted with top/left. Original space is kept; siblings do not move.',
+    'absolute':'Removed from flow; positioned relative to the nearest positioned ancestor (the dashed container).',
+    'fixed':'Removed from flow; positioned relative to the viewport. Stays put while scrolling.',
+    'sticky':'Acts relative until scroll passes a threshold, then sticks like fixed. Needs a top value to trigger.'
+  };
+  var posSeg = $('pos'); modes.forEach(function(m){ var b=document.createElement('button'); b.textContent=m; b.setAttribute('data-v',m); b.addEventListener('click',function(){ S.pos=m; render(); }); posSeg.appendChild(b); });
+  function render(){
+    var box = $('box');
+    box.style.position = S.pos;
+    box.style.top = S.top + 'px';
+    box.style.left = S.left + 'px';
+    box.style.zIndex = S.z;
+    $('top').value = S.top; $('left').value = S.left; $('z').value = S.z;
+    $('topval').textContent = S.top + 'px';
+    $('leftval').textContent = S.left + 'px';
+    $('zval').textContent = S.z;
+    Array.prototype.forEach.call(posSeg.children, function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v')===S.pos?'true':'false'); });
+    $('hint').textContent = hints[S.pos];
+    $('code').textContent = '.box {\n  position: ' + S.pos + ';\n  top: ' + S.top + 'px;\n  left: ' + S.left + 'px;\n  z-index: ' + S.z + ';\n}\n\n/* positioning context */\n.container { position: relative; }';
+  }
+  ['top','left','z'].forEach(function(k){ $(k).addEventListener('input', function(e){ S[k] = +e.target.value; render(); }); });
+  $('copy').addEventListener('click', function(){
+    var btn=$('copy'), text=$('code').textContent;
+    var done=function(m){btn.textContent=m;setTimeout(function(){btn.textContent='Copy CSS';},1500);};
+    try{navigator.clipboard.writeText(text).then(function(){done('Copied');},function(){sel();});}catch(e){sel();}
+    function sel(){var r=document.createRange();r.selectNodeContents($('code'));var s=window.getSelection();s.removeAllRanges();s.addRange(r);done('Selected, press copy');}
+  });
+  render();
+})();
+</script>
+</body></html>
+C:\Users\Pravin\Desktop\main\ProVin\public\playgrounds\position-playground.html

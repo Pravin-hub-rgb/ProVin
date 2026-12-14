@@ -46,11 +46,12 @@ If the course teaches it, it is in here. Order matches the course so notes and v
 
 Video 1, opening stretch. Why JavaScript exists before you write a line of it. **(Lectures written.)**
 
-- 1.1 Intro & who this is for (first-timers vs revision)
-- 1.2 Setup (VS Code, HTML + JS, Live Server, console)
-- 1.3 History (Brendan Eich, Netscape, Mocha → JavaScript, the Java name trick)
-- 1.4 ECMAScript (the community standard, ES5 vs ES6)
-- 1.5 Words vs Keywords (reserved words vs your own names)
+- 1.1 Intro & who this is for (the problem-first philosophy, the like-button opener)
+- 1.2 History (dead pages, Brendan Eich, Netscape, Mocha → JavaScript, the browser wars, the standard)
+- 1.3 ECMAScript (the rulebook, ES5 vs ES6, "don't break the web", TC39 stages)
+- 1.4 Engines & Runtimes (interpreter vs compiler, JIT, V8, Node.js, runtime = engine + tools)
+- 1.5 Words vs Keywords (identifiers vs reserved words, hard walls vs soft bumps)
+- 1.6 Setup (VS Code, three ways to write JS, script placement & defer, Live Server, console, debugging)
 
 ## Phase 2 — Variables & Scope
 

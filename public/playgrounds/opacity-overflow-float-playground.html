@@ -1,0 +1,203 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Opacity, Overflow & Float playground</title>
+<meta name="claude:search" content="Interactive CSS opacity, overflow, float and clear playground.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root { --bg:#f4f5f8; --surface:#fff; --surface-2:#eceef4; --fg:#1b2033; --muted:#5b6380; --line:#d5d9e6; --accent:#3a56d4; --accent-fg:#fff; --accent-soft:#dfe5ff; --font-display:"Space Grotesk","Inter",system-ui,sans-serif; --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace; }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12141d;--surface:#1a1d2a;--surface-2:#232738;--fg:#e7eaf5;--muted:#9aa3c2;--line:#2e3350;--accent:#7f98ff;--accent-fg:#10142a;--accent-soft:#2a3166;color-scheme:dark;}}
+  :root[data-theme="dark"]{--bg:#12141d;--surface:#1a1d2a;--surface-2:#232738;--fg:#e7eaf5;--muted:#9aa3c2;--line:#2e3350;--accent:#7f98ff;--accent-fg:#10142a;--accent-soft:#2a3166;color-scheme:dark;}
+  *{box-sizing:border-box;}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+  .wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:20px;}
+  h1{font-family:var(--font-display);font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em;}
+  .lede{color:var(--muted);margin:6px 0 0;max-width:62ch;}
+  h2{font-family:var(--font-display);font-size:1rem;margin:0;}
+  .eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0;}
+  .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  .main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0;}
+  .stick{position:sticky;top:16px;}
+  @media (max-width:760px){.main{grid-template-columns:minmax(0,1fr);}.stick{position:static;}}
+  .stage{background:var(--surface-2);border-radius:8px;padding:16px;min-height:220px;}
+  .container{background:var(--surface);border:2px dashed var(--accent);border-radius:6px;padding:12px;width:320px;height:180px;overflow:hidden;position:relative;}
+  .box{background:var(--accent);color:var(--accent-fg);border-radius:6px;padding:8px 10px;font-family:var(--font-display);font-weight:600;font-size:14px;width:120px;height:80px;display:flex;align-items:center;justify-content:center;}
+  .floatbox{background:#e74c3c;color:#fff;border-radius:6px;padding:8px;font-family:var(--font-display);font-weight:600;font-size:13px;width:100px;height:60px;display:flex;align-items:center;justify-content:center;float:left;margin:0 10px 6px 0;}
+  .text{font-size:13px;line-height:1.6;color:var(--fg);}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;}
+  .seg button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 9px;font-family:var(--font-mono);font-size:12px;}
+  .seg button:hover{border-color:var(--accent);}
+  .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);}
+  .slider-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;}
+  .slider-row input[type=range]{flex:1 1 120px;width:auto;min-width:0;accent-color:var(--accent);}
+  .val{font-family:var(--font-mono);color:var(--fg);min-width:4ch;display:inline-block;}
+  .group{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line);}
+  .group:last-child{border-bottom:0;padding-bottom:0;}
+  .group-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .group-top code{font-family:var(--font-mono);font-size:13px;font-weight:500;}
+  .hint{font-size:13px;color:var(--muted);margin:0;min-height:2.6em;}
+  pre.code{margin:0;background:#1b2033;color:#dfe5ff;border-radius:8px;padding:14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;overflow-x:auto;white-space:pre;}
+  .copy{align-self:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:500;}
+  .copy:hover{border-color:var(--accent);}
+  .note{font-size:12px;color:var(--muted);}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;}
+  .tabs button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 12px;font-size:13px;font-weight:500;}
+  .tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);}
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Module 5 · CSS Basics</div>
+    <h1>Opacity, Overflow & Float playground</h1>
+    <p class="lede">Three separate demos in one: opacity (transparency), overflow (clipping/scrolling), and float (text wrapping). Pick a tab.</p>
+  </header>
+  <div class="tabs" id="tabs">
+    <button data-t="opacity" aria-pressed="true">Opacity</button>
+    <button data-t="overflow" aria-pressed="false">Overflow</button>
+    <button data-t="float" aria-pressed="false">Float & Clear</button>
+  </div>
+
+  <div id="panel-opacity" class="main">
+    <div class="col stick">
+      <section class="panel">
+        <div class="panel-head"><h2>Live preview</h2></div>
+        <div class="stage" style="display:flex;align-items:center;justify-content:center;gap:12px;">
+          <div class="box" id="obox">box</div>
+          <div class="box" style="background:#e74c3c;">behind</div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Generated CSS</h2><button class="copy" id="copy1">Copy CSS</button></div>
+        <pre class="code" id="code1"></pre>
+      </section>
+    </div>
+    <div class="col">
+      <section class="panel">
+        <div class="group">
+          <div class="group-top"><code>opacity</code></div>
+          <div class="slider-row"><input type="range" id="op" min="0" max="100" value="100"><span class="val" id="opval">1</span></div>
+          <p class="hint">0 = fully transparent (invisible but still takes space and is clickable). 1 = fully opaque. Unlike visibility:hidden, opacity:0 keeps layout and interactions.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="panel-overflow" class="main" style="display:none;">
+    <div class="col stick">
+      <section class="panel">
+        <div class="panel-head"><h2>Live preview</h2><span class="note">box is 120×80 inside a 120×80 container</span></div>
+        <div class="stage" style="display:flex;align-items:center;justify-content:center;">
+          <div class="container" id="ovcontainer"><div class="box" style="width:180px;height:120px;">overflowing content</div></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Generated CSS</h2><button class="copy" id="copy2">Copy CSS</button></div>
+        <pre class="code" id="code2"></pre>
+      </section>
+    </div>
+    <div class="col">
+      <section class="panel">
+        <div class="group">
+          <div class="group-top"><code>overflow</code></div>
+          <div class="seg" id="ov"></div>
+          <p class="hint" id="ovhint"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="panel-float" class="main" style="display:none;">
+    <div class="col stick">
+      <section class="panel">
+        <div class="panel-head"><h2>Live preview</h2></div>
+        <div class="stage" style="display:block;">
+          <div id="floatwrap">
+            <div class="floatbox" id="floatbox">float</div>
+            <p class="text">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Generated CSS</h2><button class="copy" id="copy3">Copy CSS</button></div>
+        <pre class="code" id="code3"></pre>
+      </section>
+    </div>
+    <div class="col">
+      <section class="panel">
+        <div class="group">
+          <div class="group-top"><code>float</code></div>
+          <div class="seg" id="fl"></div>
+        </div>
+        <div class="group">
+          <div class="group-top"><code>clear (on the text)</code></div>
+          <div class="seg" id="cl"></div>
+          <p class="hint">clear forces the element below the float. none lets text wrap around.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id);};
+  // opacity
+  var op = $('op');
+  function renderOpacity(){
+    var v = +op.value/100;
+    $('obox').style.opacity = v;
+    $('opval').textContent = v.toFixed(2);
+    $('code1').textContent = '.box {\n  opacity: ' + v.toFixed(2) + ';\n}';
+  }
+  op.addEventListener('input', renderOpacity);
+
+  // overflow
+  var ovOpts = ['visible','hidden','scroll','auto'];
+  var ovHints = { 'visible':'Content spills out of the box (default).', 'hidden':'Clipped — no scrollbar, content cut off.', 'scroll':'Always shows scrollbars, even if not needed.', 'auto':'Scrollbars only when content overflows.' };
+  var ovSeg = $('ov'); ovOpts.forEach(function(o){ var b=document.createElement('button'); b.textContent=o; b.setAttribute('data-v',o); b.addEventListener('click',function(){ $('ovcontainer').style.overflow=o; renderOverflow(); }); ovSeg.appendChild(b); });
+  function renderOverflow(){
+    var cur = $('ovcontainer').style.overflow || 'visible';
+    Array.prototype.forEach.call(ovSeg.children, function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v')===cur?'true':'false'); });
+    $('ovhint').textContent = ovHints[cur];
+    $('code2').textContent = '.container {\n  overflow: ' + cur + ';\n}';
+  }
+  renderOverflow();
+
+  // float
+  var flOpts = ['none','left','right'];
+  var clOpts = ['none','left','right','both'];
+  var flSeg = $('fl'); flOpts.forEach(function(o){ var b=document.createElement('button'); b.textContent=o; b.setAttribute('data-v',o); b.addEventListener('click',function(){ $('floatbox').style.float=o; renderFloat(); }); flSeg.appendChild(b); });
+  var clSeg = $('cl'); clOpts.forEach(function(o){ var b=document.createElement('button'); b.textContent=o; b.setAttribute('data-v',o); b.addEventListener('click',function(){ var t=$('floatwrap').querySelector('.text'); t.style.clear=o; renderFloat(); }); clSeg.appendChild(b); });
+  function renderFloat(){
+    var f = $('floatbox').style.float || 'none';
+    var t = $('floatwrap').querySelector('.text');
+    var c = t.style.clear || 'none';
+    Array.prototype.forEach.call(flSeg.children, function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v')===f?'true':'false'); });
+    Array.prototype.forEach.call(clSeg.children, function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-v')===c?'true':'false'); });
+    $('code3').textContent = '.floatbox {\n  float: ' + f + ';\n}\n.text {\n  clear: ' + c + ';\n}';
+  }
+  renderFloat();
+
+  // tabs
+  $('tabs').addEventListener('click', function(e){
+    if (e.target.tagName!=='BUTTON') return;
+    var t = e.target.getAttribute('data-t');
+    ['opacity','overflow','float'].forEach(function(x){
+      $('panel-'+x).style.display = (x===t)?'' : 'none';
+      var btn = document.querySelector('#tabs button[data-t="'+x+'"]');
+      btn.setAttribute('aria-pressed', x===t?'true':'false');
+    });
+  });
+
+  // copy handlers
+  function wireCopy(btnId, codeId){ $(btnId).addEventListener('click', function(){
+    var btn=$(btnId), text=$(codeId).textContent;
+    var done=function(m){btn.textContent=m;setTimeout(function(){btn.textContent='Copy CSS';},1500);};
+    try{navigator.clipboard.writeText(text).then(function(){done('Copied');},function(){sel();});}catch(e){sel();}
+    function sel(){var r=document.createRange();r.selectNodeContents($(codeId));var s=window.getSelection();s.removeAllRanges();s.addRange(r);done('Selected, press copy');}
+  }); }
+  wireCopy('copy1','code1'); wireCopy('copy2','code2'); wireCopy('copy3','code3');
+
+  renderOpacity();
+})();
+</script>
+</body></html>
+C:\Users\Pravin\Desktop\main\ProVin\public\playgrounds\opacity-overflow-float-playground.html

@@ -806,6 +806,16 @@ export const reactSubject: Subject = {
           path: "docs/coding/React JS/Batch 6.7 - Redux Toolkit (Enterprise)/6.7.4.6 Normalization + createEntityAdapter.md",
         },
         {
+          id: "react-6.7.4.7",
+          title: "6.7.4.7 Contacts Mini Project — Part 1 (Data Layer)",
+          path: "docs/coding/React JS/Batch 6.7 - Redux Toolkit (Enterprise)/6.7.4.7 Mini Project — Contacts, Part 1 (Data Layer).md",
+        },
+        {
+          id: "react-6.7.4.8",
+          title: "6.7.4.8 Contacts Mini Project — Part 2 (Selectors + UI)",
+          path: "docs/coding/React JS/Batch 6.7 - Redux Toolkit (Enterprise)/6.7.4.8 Mini Project — Contacts, Part 2 (Selectors + UI).md",
+        },
+        {
           id: "react-6.7.5.1",
           title: "6.7.5.1 Expense Tracker — Planning (Think Before Code)",
           path: "docs/coding/React JS/Batch 6.7 - Redux Toolkit (Enterprise)/6.7.5.1 Expense Tracker — Planning (Code Se Pehle Sochna).md",
@@ -1107,8 +1117,28 @@ export const reactSubject: Subject = {
         },
         {
           id: "react-m.2",
-          title: "M.2 Walkthrough Notes (Read After Attempting)",
-          path: "docs/coding/React JS/Mock Interview - BookShelf Take-Home/M.2 Walkthrough Notes (Read After Attempting).md",
+          title: "M.2 Planning — Requirements, Flow & Wireframes",
+          path: "docs/coding/React JS/Mock Interview - BookShelf Take-Home/M.2 Planning - Requirements, Flow & Wireframes.md",
+        },
+        {
+          id: "react-m.3",
+          title: "M.3 Data Model & Decisions",
+          path: "docs/coding/React JS/Mock Interview - BookShelf Take-Home/M.3 Data Model & Decisions.md",
+        },
+        {
+          id: "react-m.4",
+          title: "M.4 Auth & Protected Routes",
+          path: "docs/coding/React JS/Mock Interview - BookShelf Take-Home/M.4 Auth & Protected Routes.md",
+        },
+        {
+          id: "react-m.5",
+          title: "M.5 Data Layer, Books, Detail & Dashboard",
+          path: "docs/coding/React JS/Mock Interview - BookShelf Take-Home/M.5 Data Layer, Books, Detail & Dashboard.md",
+        },
+        {
+          id: "react-m.6",
+          title: "M.6 Walkthrough Notes (Read After Attempting)",
+          path: "docs/coding/React JS/Mock Interview - BookShelf Take-Home/M.6 Walkthrough Notes (Read After Attempting).md",
         },
       ],
     },
