@@ -35,17 +35,25 @@
 
 ---
 
-## Batch 2 — Computer Networks (6 notes)
+## Batch 2 — Computer Networks (15 notes)
 
 | # | Topic | File |
 |---|---|---|
-| 2.0 | Overview | [2.0 CN — Kya Seekhenge.md](Batch%202%20-%20Computer%20Networks/2.0%20CN%20—%20Kya%20Seekhenge.md) |
-| 2.1 | OSI Model (7 Layers) | [2.1 OSI Model.md](Batch%202%20-%20Computer%20Networks/2.1%20OSI%20Model%20—%207%20Layers%20Ka%20Architecture.md) |
-| 2.2 | TCP vs UDP | [2.2 TCP vs UDP.md](Batch%202%20-%20Computer%20Networks/2.2%20TCP%20vs%20UDP.md) |
-| 2.3 | HTTP vs HTTPS + SSL/TLS | [2.3 HTTP vs HTTPS.md](Batch%202%20-%20Computer%20Networks/2.3%20HTTP%20vs%20HTTPS%20+%20SSL-TLS.md) |
-| 2.4 | DNS | [2.4 DNS.md](Batch%202%20-%20Computer%20Networks/2.4%20DNS%20—%20Domain%20se%20IP%20Tak%20Ka%20Safar.md) |
-| 2.5 | REST API + HTTP Methods + Status Codes | [2.5 REST API.md](Batch%202%20-%20Computer%20Networks/2.5%20REST%20API%20+%20HTTP%20Methods%20+%20Status%20Codes.md) |
-| 2.6 | WebSockets | [2.6 WebSockets.md](Batch%202%20-%20Computer%20Networks/2.6%20WebSockets%20—%20Real-Time%20Connection.md) |
+| 2.0 | Gist Flow — the whole journey at one glance | [2.0 CN — The Gist Flow.md](Batch%202%20-%20Computer%20Networks/2.0%20CN%20—%20The%20Gist%20Flow.md) |
+| 2.1 | DNS + IP Addressing | [2.1 DNS + IP Addressing.md](Batch%202%20-%20Computer%20Networks/2.1%20DNS%20+%20IP%20Addressing%20—%20Naam%20se%20Number.md) |
+| 2.2 | DHCP + ARP + NAT | [2.2 DHCP + ARP + NAT.md](Batch%202%20-%20Computer%20Networks/2.2%20DHCP%20+%20ARP%20+%20NAT.md) |
+| 2.3 | Ports | [2.3 Ports.md](Batch%202%20-%20Computer%20Networks/2.3%20Ports.md) |
+| 2.4 | Routing (Hop by Hop) | [2.4 Routing.md](Batch%202%20-%20Computer%20Networks/2.4%20Routing%20—%20Hop%20by%20Hop.md) |
+| 2.5 | Packets + TCP vs UDP | [2.5 Packets + TCP vs UDP.md](Batch%202%20-%20Computer%20Networks/2.5%20Packets%20+%20TCP%20vs%20UDP.md) |
+| 2.6 | HTTP vs HTTPS + TLS | [2.6 HTTP vs HTTPS + TLS.md](Batch%202%20-%20Computer%20Networks/2.6%20HTTP%20vs%20HTTPS%20+%20TLS.md) |
+| 2.7 | REST API + HTTP Methods + Status Codes | [2.7 REST API.md](Batch%202%20-%20Computer%20Networks/2.7%20REST%20API%20+%20HTTP%20Methods%20+%20Status%20Codes.md) |
+| 2.8 | WebSockets | [2.8 WebSockets.md](Batch%202%20-%20Computer%20Networks/2.8%20WebSockets%20—%20Real-Time%20Connection.md) |
+| 2.9 | Congestion Control | [2.9 Congestion Control.md](Batch%202%20-%20Computer%20Networks/2.9%20Congestion%20Control.md) |
+| 2.10 | Switch vs Router + Network Types | [2.10 Switch vs Router + Network Types.md](Batch%202%20-%20Computer%20Networks/2.10%20Switch%20vs%20Router%20+%20Network%20Types.md) |
+| 2.11 | Subnetting | [2.11 Subnetting.md](Batch%202%20-%20Computer%20Networks/2.11%20Subnetting.md) |
+| 2.12 | Troubleshooting (ipconfig, ping, tracert) | [2.12 Troubleshooting.md](Batch%202%20-%20Computer%20Networks/2.12%20Troubleshooting%20—%20ipconfig,%20ping,%20tracert.md) |
+| 2.13 | Layered Models (TCP/IP + OSI) | [2.13 Layered Models.md](Batch%202%20-%20Computer%20Networks/2.13%20Layered%20Models%20—%20TCP-IP%20+%20OSI.md) |
+| 2.14 | Interactive — How a Request Travels | [2.14 Interactive.md](Batch%202%20-%20Computer%20Networks/2.14%20Interactive%20—%20How%20a%20Request%20Travels.md) |
 
 ---
 

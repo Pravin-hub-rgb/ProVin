@@ -240,7 +240,9 @@
     "dsa-8.2": true,
     "dsa-8.3": true,
     "dsa-8.4": true,
-    "dsa-8.5": true
+    "dsa-8.5": true,
+    "dsa-8.6": true,
+    "dsa-8.7": true
   },
   "nextjs": {
     "next-0.0": false,

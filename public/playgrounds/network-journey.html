@@ -1,0 +1,137 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How a request travels</title>
+<meta name="description" content="An animated walkthrough of computer networking for beginners. Step through joining Wi-Fi, DNS, NAT, routing, TCP, TLS, packets, layers, subnetting and troubleshooting while packets move across a network diagram.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f8;--card:#fff;--ink:#10233f;--dim:#53657f;--line:#b8c7da;--on:#1f5fd6;--pk:#ffb000;--bad:#c92f3c;color-scheme:light dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1a2e;--card:#142642;--ink:#e8f0fb;--dim:#9fb2ce;--line:#34496b;--on:#6ea2ff;--bad:#ff7b85}}
+:root[data-theme=dark]{--bg:#0d1a2e;--card:#142642;--ink:#e8f0fb;--dim:#9fb2ce;--line:#34496b;--on:#6ea2ff;--bad:#ff7b85}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.15;margin:8px 0}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+button{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button[aria-current=true]{background:var(--on);border-color:var(--on);color:var(--card)}
+button:focus-visible{outline:3px solid var(--pk)}
+section{background:var(--card);border-radius:14px;padding:12px}
+svg{width:100%;display:block}
+svg text{fill:var(--ink);font-size:11px;text-anchor:middle}
+svg .s{fill:var(--dim);font-size:9px}
+rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+rect.hl{stroke:var(--on);stroke-width:3}
+line{stroke:var(--line);stroke-width:2}
+#cap{min-height:4.6em;margin:8px 0}
+#info{display:flex;flex-wrap:wrap;gap:6px;min-height:2em}
+#info span{border:1px solid var(--line);border-left:4px solid var(--pk);border-radius:4px;padding:2px 8px;font-size:14px}
+footer{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:12px}
+</style>
+<main>
+<h1>How a request travels</h1>
+<div>Pick a stage, then press Next. The yellow dot is your data.</div>
+<nav id="nav"></nav>
+<section>
+<h2 id="title"></h2>
+<svg id="svg" viewBox="0 0 360 230" role="img" aria-label="Network diagram"></svg>
+<p id="cap" aria-live="polite"></p>
+<div id="info"></div>
+<footer><button id="back">Back</button><span id="count"></span><button id="next">Next</button></footer>
+</section>
+</main>
+<script>
+// node: id:[x,y,name,detail]
+const home={ph:[45,50,'Phone','client'],lt:[45,180,'Laptop','client'],sw:[160,115,'Switch','inside the router'],rt:[300,115,'Router','DHCP + NAT']};
+const net={ph:[40,185,'Phone','192.168.1.5'],rt:[95,115,'Router','public 203.0.113.7'],isp:[180,185,'ISP router',''],r2:[265,115,'Router',''],sv:[315,45,'xyz.com','198.51.100.20'],dns:[120,35,'DNS server','name → IP']};
+const netL=['ph-rt','rt-isp','isp-r2','r2-sv','rt-dns'];
+const pair={ph:[60,115,'Client','phone:52000'],sv:[300,115,'Server','xyz.com:443']};
+const col=(a)=>Object.fromEntries(a.map((r,i)=>['n'+i,[i%2?270:90,25+i*(a.length>5?30:45),r[0],r[1]]]));
+const chain=n=>Array.from({length:n-1},(_,i)=>'n'+i+'-n'+(i+1));
+const stack=(a,steps)=>({n:col(a),l:chain(a.length),s:steps});
+// step: [caption, path, packet fields, highlighted]
+const C=[
+['1. Join Wi-Fi',{n:home,l:['ph-sw','lt-sw','sw-rt'],s:[
+['The phone joins with no IP address. It broadcasts a DHCP request: “I need an address.”','ph sw rt','From: MAC of phone|To: everyone','ph'],
+['DHCP (Dynamic Host Configuration Protocol), running on the router, assigns a private IP.','rt sw ph','Your IP: 192.168.1.5|Gateway: 192.168.1.1|DNS: given','rt'],
+['ARP: to send anything outside, the phone needs the router’s MAC address. It asks “Who has 192.168.1.1?”','ph sw rt','ARP request|Who has 192.168.1.1?','sw'],
+['The router replies with its MAC. The phone saves it in its ARP table.','rt sw ph','ARP reply|192.168.1.1 is at aa:bb:cc','ph'],
+['A switch reads MAC addresses and sends data only out of the right socket. A router connects different networks.','lt sw ph','Switch: MAC, inside a LAN|Router: IP, between networks','sw']]}],
+['2. DNS',{n:net,l:netL,s:[
+['You type xyz.com. Computers need an IP, so the phone asks DNS (Domain Name System).','ph rt dns','Question: IP of xyz.com?','dns'],
+['DNS answers with the server’s IP address. Now the request has a destination.','dns rt ph','Answer: 198.51.100.20','ph']]}],
+['3. NAT and routing',{n:net,l:netL,s:[
+['The packet leaves the phone with a private source IP and a port number for this app.','ph rt','From: 192.168.1.5:52000|To: 198.51.100.20:443','ph'],
+['NAT (Network Address Translation) swaps in the public IP and records the swap in its table.','rt isp','From: 203.0.113.7:40001|To: 198.51.100.20:443','rt'],
+['Routing: each router reads the destination IP, checks its routing table and picks the next hop.','isp r2 sv','Destination IP decides the next hop','isp r2'],
+['The server replies to the public IP and port. It never sees the private IP.','sv r2 isp rt','From: 198.51.100.20:443|To: 203.0.113.7:40001','sv'],
+['The router looks up its NAT table and swaps the private address back.','rt ph','To: 192.168.1.5:52000','rt ph']]}],
+['4. TCP handshake',{n:pair,l:['ph-sv'],s:[
+['TCP (Transmission Control Protocol) first sets up a connection. Client sends SYN.','ph sv','SYN: can we connect?','ph'],
+['Server answers SYN-ACK.','sv ph','SYN-ACK: yes, can you hear me?','sv'],
+['Client sends ACK. Both directions are confirmed.','ph sv','ACK: connected','ph sv']]}],
+['5. TLS handshake',{n:pair,l:['ph-sv'],s:[
+['TLS (Transport Layer Security) starts. The client says which encryption it supports and sends its key share.','ph sv','ClientHello|client key share','ph'],
+['The server sends its choice, its key share and its certificate, which holds its public key and proves its identity.','sv ph','ServerHello|server key share|certificate','sv'],
+['Both sides compute the same secret from the key shares. The secret itself never travels.','ph sv','Finished|shared key ready','ph sv']]}],
+['6. Packets and TCP',{n:pair,l:['ph-sv'],s:[
+['Data is split into packets. Header: addresses, ports, sequence number. Payload: the data.','ph sv','Seq 1|payload: part of login','ph'],
+['A packet gets lost on the way.','ph x','Seq 2|LOST','x'],
+['The server’s ACK says what it still needs.','sv ph','ACK: send me 2 next','sv'],
+['TCP retransmits it. Data arrives complete and in order.','ph sv','Seq 2 again','ph sv'],
+['Congestion control: the window starts small and grows: 1, 2, 4, 8 packets per round trip.','ph sv','Slow start|1 → 2 → 4 → 8','ph'],
+['On loss, the window is cut, then grows gently.','sv ph','Loss → window halves → +1 per round','ph'],
+['UDP (User Datagram Protocol) skips ACKs and resending. Used for calls and games, where late data is useless.','ph sv','UDP: fast, no promises','ph']]}],
+['7. HTTP and HTTPS',{n:pair,l:['ph-sv'],s:[
+['HTTP (Hypertext Transfer Protocol) writes the request.','ph sv','POST /login|email, password','ph'],
+['The server sends a response with a status code.','sv ph','200 OK|dashboard page','sv'],
+['HTTPS is HTTP inside TLS: anyone in the middle sees only scrambled bytes.','ph sv','x8#Qp!z7…|encrypted','ph sv']]}],
+['8. Layers',stack([['Application','HTTP, DNS'],['Security','TLS'],['Transport','TCP, UDP, ports'],['Network','IP, routers'],['Data link','MAC, switches'],['Physical','cable, Wi-Fi']],[
+['The application creates the request.','n0','data','n0'],
+['Sending goes down the stack. Each layer adds its own information.','n0 n1 n2','data|encrypted|+ ports, seq','n2'],
+['It continues down to the wire. The receiver unwraps in reverse.','n2 n3 n4 n5','+ IP|+ MAC|signals','n5'],
+['TCP/IP is the practical model. OSI has 7 layers: application, presentation, session, transport, network, data link, physical. TLS is usually placed around presentation.','n0','TCP/IP: practical|OSI: 7 layers','n0 n1']])],
+['9. Subnetting',{n:{pub:[180,25,'Public IP','one for the company'],rt:[180,100,'Router','rules between groups'],a:[60,190,'Accounts','192.168.1.x'],e:[180,190,'Engineering','192.168.2.x'],g:[300,190,'Guests','192.168.3.x']},l:['pub-rt','rt-a','rt-e','rt-g'],s:[
+['Subnetting splits one big network into smaller address ranges.','rt e','3 subnets','a e g'],
+['Here the first three numbers name the subnet and the last names the device (a /24, about 254 devices).','a rt e','192.168.1.7 → 192.168.2.9','rt'],
+['The router or firewall can block traffic between groups.','g rt x','Guest → Accounts: blocked','rt g']]}],
+['10. Network types',stack([['PAN','phone + earbuds'],['LAN','home, office'],['MAN','a city'],['WAN','countries; internet']],[
+['Networks named by the area they cover, smallest to biggest.','n0 n1 n2 n3','PAN < LAN < MAN < WAN','n0 n1 n2 n3']])],
+['11. Troubleshooting',{n:net,l:netL,s:[
+['ipconfig: do you have an IP and a default gateway?','ph','ipconfig','ph'],
+['Ping the router. Yours answered in under 1 ms.','ph rt ph','ping 192.168.1.1','rt'],
+['Ping beyond the router.','ph rt isp rt ph','ping 8.8.8.8 (about 9 ms)','isp'],
+['Ping a name to check DNS too.','ph rt dns rt ph','ping google.com','dns'],
+['tracert shows the hops. Your run took 7; hop 3 stayed silent, which is fine.','ph rt isp r2 sv','tracert google.com|7 hops','rt isp r2 sv']]}]
+];
+const $=id=>document.getElementById(id);
+let c=0,i=0,frame;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){
+const d=C[c][1],[cap,path,info,hl]=d.s[i],N=d.n;
+$('title').textContent=C[c][0];$('cap').textContent=cap;
+$('count').textContent=`Step ${i+1} of ${d.s.length}`;
+$('info').replaceChildren(...info.split('|').map(t=>Object.assign(document.createElement('span'),{textContent:t})));
+let h=d.l.map(e=>{const[a,b]=e.split('-').map(k=>N[k]);return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`}).join('');
+for(const k in N){const[x,y,n,s]=N[k],t=N.n0&&Object.keys(N).length>5?28:36;
+h+=`<rect class="${hl.split(' ').includes(k)?'hl':''}" x="${x-52}" y="${y-t/2}" width="104" height="${t}" rx="7"/><text x="${x}" y="${y-(s?2:-4)}">${n}</text><text class="s" x="${x}" y="${y+11}">${s}</text>`}
+// The dot is drawn FIRST (behind the boxes) and travels just ABOVE them, so it never covers the labels.
+$('svg').innerHTML='<circle id="dot" r="8" style="fill:var(--pk)"/>'+h;
+const t=N.n0&&Object.keys(N).length>5?28:36,above=t/2+10;
+const keys=path.split(' '),p=keys.map((k,j)=>{if(k!='x'){const n=N[k];return[n[0],Math.max(9,n[1]-above)]}const a=N[keys[j-1]],o=N.sv||N.a;return[(a[0]+o[0])/2,Math.max(9,(a[1]+o[1])/2-above)]});
+const dot=$('dot'),lost=keys.includes('x');let start;
+cancelAnimationFrame(frame);
+function move(now){start??=now;
+const seg=p.length-1;let u=seg?(calm?seg:((now-start)/900)%(seg+.6)):0;u=Math.min(u,seg);
+const j=Math.min(Math.floor(u),Math.max(seg-1,0)),f=u-j,a=p[j],b=p[j+1]||a;
+dot.setAttribute('cx',a[0]+(b[0]-a[0])*f);dot.setAttribute('cy',a[1]+(b[1]-a[1])*f);
+dot.style.fill=lost&&u>=seg?'var(--bad)':'var(--pk)';
+if(!calm&&seg)frame=requestAnimationFrame(move)}
+move(performance.now());
+[...$('nav').children].forEach((b,j)=>b.setAttribute('aria-current',j==c));
+$('back').disabled=!c&&!i;$('next').disabled=c==C.length-1&&i==d.s.length-1;
+}
+C.forEach((x,j)=>{const b=document.createElement('button');b.textContent=x[0];b.onclick=()=>{c=j;i=0;draw()};$('nav').append(b)});
+$('next').onclick=()=>{if(++i>=C[c][1].s.length){c++;i=0}draw()};
+$('back').onclick=()=>{if(--i<0){c--;i=C[c][1].s.length-1}draw()};
+draw();
+</script>
