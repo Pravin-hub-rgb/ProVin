@@ -59,7 +59,8 @@ Video 1, the variable block. Containers first, then the rules that trip people u
 
 - 2.1 Variables mindset (game score, ATM — why memory exists)
 - 2.2 var / let / const (when each one is right)
-- 2.3 Three problems with `var` (window, function-scope, redeclare)
+- 2.3.1 Three problems with `var` (window, function-scope, redeclare)
+- 2.3.2 Naming variables (identifier rules, case styles, dot vs brackets)
 - 2.4 Scope (global, block, function)
 - 2.5 Reassignment vs redeclaration
 - 2.6 TDZ & hoisting (`Cannot access before initialization`)
@@ -69,7 +70,7 @@ Video 1, the variable block. Containers first, then the rules that trip people u
 
 Video 1, middle. What values look like, how you compare them, how you branch and repeat. **(Lectures written.)**
 
-- 3.1 Data types (primitive vs reference)
+- 3.1 Data types (literals, primitive vs reference)
 - 3.2 Primitives (string, number, boolean, null, undefined, Symbol, BigInt)
 - 3.3 Dynamic typing, `typeof`, coercion
 - 3.4 Truthy & falsy

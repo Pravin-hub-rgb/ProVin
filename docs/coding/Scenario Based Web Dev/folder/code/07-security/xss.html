@@ -1,0 +1,12 @@
+<div id="out-bad"></div>
+<div id="out-good"></div>
+
+<script>
+  const userInput = '<img src=x onerror="alert(\'XSS: attacker code is running\')">';
+
+  // BAD: the browser parses it as HTML and runs the onerror handler
+  document.getElementById("out-bad").innerHTML = userInput;
+
+  // GOOD: it is shown as plain text
+  document.getElementById("out-good").textContent = userInput;
+</script>

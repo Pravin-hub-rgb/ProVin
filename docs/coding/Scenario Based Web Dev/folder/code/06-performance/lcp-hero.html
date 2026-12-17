@@ -1,0 +1,11 @@
+<head>
+  <!-- Optional: start downloading the hero before the parser even reaches the <img> -->
+  <link rel="preload" as="image" href="hero.webp" fetchpriority="high" />
+</head>
+<body>
+  <!-- Above the fold: high priority, NOT lazy -->
+  <img src="hero.webp" alt="Our product" width="1200" height="600" fetchpriority="high" />
+
+  <!-- Below the fold: lazy -->
+  <img src="feature.webp" alt="Feature" width="600" height="400" loading="lazy" />
+</body>

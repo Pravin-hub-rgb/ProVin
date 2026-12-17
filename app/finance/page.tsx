@@ -21,10 +21,16 @@ type FinancePageProps = {
   setSelectedSubject: Dispatch<SetStateAction<string | null>>
   selectedLecture: string | null
   setSelectedLecture: Dispatch<SetStateAction<string | null>>
+  /** URL-replacing variant, used only for the lecture this page opens by itself. */
+  setLectureSilent?: Dispatch<SetStateAction<string | null>>
 }
 
-export default function FinancePage({selectedSubject, setSelectedSubject, selectedLecture, setSelectedLecture}: FinancePageProps) {
+export default function FinancePage({selectedSubject, setSelectedSubject, selectedLecture, setSelectedLecture, setLectureSilent}: FinancePageProps) {
   const { language, setHasHinglish } = useLanguage()
+
+  // What the auto-open effect below writes through: the silent (replace)
+  // variant when the host page supplied one, the plain setter otherwise.
+  const setLecture = setLectureSilent ?? setSelectedLecture
 
   const currentSubject = selectedSubject === 'cfo' ? cfoSubject : selectedSubject === 'algotrading' ? algotradingSubject : null
   
@@ -126,19 +132,22 @@ export default function FinancePage({selectedSubject, setSelectedSubject, select
     }
   }, [currentSubject, selectedLecture])
 
-  // Load first lecture by default when subject changes
+  // Open the subject's first lecture when no lecture is selected. This is not a
+  // step the reader chose, so it is written through setLecture (a URL replace)
+  // rather than the pushing setter — otherwise Back would land here and be
+  // dragged straight forward again.
   useEffect(() => {
     if (!selectedSubject) {
-      if (typeof setSelectedLecture === "function") {
-        setSelectedLecture(null)
+      if (typeof setLecture === "function") {
+        setLecture(null)
       }
       return
     }
     if (currentSubject && !selectedLecture) {
       const first = getDefaultLecture(currentSubject) as Lecture | null
-      if (first) setSelectedLecture(first.id)
+      if (first) setLecture(first.id)
     }
-  }, [selectedSubject, selectedLecture, currentSubject, setSelectedLecture])
+  }, [selectedSubject, selectedLecture, currentSubject, setLecture])
 
   // Load markdown content when lecture changes
   useEffect(() => {

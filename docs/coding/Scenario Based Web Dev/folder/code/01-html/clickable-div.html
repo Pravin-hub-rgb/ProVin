@@ -1,0 +1,15 @@
+<!-- BAD: mouse only -->
+<div class="btn" onclick="save()">Save</div>
+
+<!-- GOOD: keyboard, screen reader, and mouse all work -->
+<button type="button" onclick="save()">Save</button>
+
+<!-- Only if you really cannot use a button -->
+<div
+  role="button"
+  tabindex="0"
+  onclick="save()"
+  onkeydown="if (event.key === 'Enter' || event.key === ' ') save()"
+>
+  Save
+</div>

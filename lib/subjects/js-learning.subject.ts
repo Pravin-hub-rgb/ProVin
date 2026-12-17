@@ -73,8 +73,13 @@ export const jsLearningSubject: Subject = {
         },
         {
           id: "jslearn-2-3",
-          title: "2.3 Three problems with var",
-          path: "docs/coding/JS Course/Phase 2 - Variables and Scope/2.3 Three problems with var.md",
+          title: "2.3.1 Three problems with var",
+          path: "docs/coding/JS Course/Phase 2 - Variables and Scope/2.3.1 Three problems with var.md",
+        },
+        {
+          id: "jslearn-2-3-2",
+          title: "2.3.2 Naming variables — rules and case styles",
+          path: "docs/coding/JS Course/Phase 2 - Variables and Scope/2.3.2 Naming variables — rules and case styles.md",
         },
         {
           id: "jslearn-2-4",

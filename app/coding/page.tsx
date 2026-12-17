@@ -20,12 +20,18 @@ type CodingPageProps = {
   setSelectedSubject: Dispatch<SetStateAction<string | null>>
   selectedLecture: string | null
   setSelectedLecture: Dispatch<SetStateAction<string | null>>
+  /** URL-replacing variant, used only for the lecture this page opens by itself. */
+  setLectureSilent?: Dispatch<SetStateAction<string | null>>
 }
 
-export default function CodingPage({selectedSubject, setSelectedSubject, selectedLecture, setSelectedLecture}: CodingPageProps) {
+export default function CodingPage({selectedSubject, setSelectedSubject, selectedLecture, setSelectedLecture, setLectureSilent}: CodingPageProps) {
 
   const { language, setHasHinglish } = useLanguage()
-  
+
+  // What the auto-open effect below writes through: the silent (replace)
+  // variant when the host page supplied one, the plain setter otherwise.
+  const setLecture = setLectureSilent ?? setSelectedLecture
+
   // Lookup actual objects from ids
   const currentSubject = subjects.find(s => s.id === selectedSubject) ?? null
   
@@ -169,32 +175,25 @@ export default function CodingPage({selectedSubject, setSelectedSubject, selecte
     }
   }, [selectedLecture, currentSubject])
 
+  // The lecture a subject opens on its own is not a step the reader chose, so
+  // it is written through setLecture, which rewrites the current URL entry
+  // instead of adding one — otherwise Back would land here and immediately
+  // bounce forward again. The default comes from the subject itself; the URL
+  // already owns restoring a specific lecture, so there is nothing left to
+  // recover from storage (doing so would re-open the lecture the reader just
+  // backed out of).
   useEffect(() => {
     if (!selectedSubject) {
-      if (typeof setSelectedLecture === "function") {
-        setSelectedLecture(null)
+      if (typeof setLecture === "function") {
+        setLecture(null)
       }
       return
     }
     if (currentSubject && !selectedLecture) {
-      // Try to restore the last opened lecture from localStorage first
-      let saved: string | null = null
-      try { saved = localStorage.getItem("selectedLecture") } catch {}
-      const belongsToSubject = !!saved && (
-        !!currentSubject.lectures?.some(l => l.id === saved) ||
-        !!currentSubject.phases?.some(phase =>
-          phase.lectures.some(l => l.id === saved) ||
-          phase.quizzes?.some(q => q.id === saved)
-        )
-      )
-      if (belongsToSubject) {
-        setSelectedLecture(saved)
-        return
-      }
       const first = getDefaultLecture(currentSubject) as Lecture | null
-      if (first) setSelectedLecture(first.id)
+      if (first) setLecture(first.id)
     }
-  }, [selectedSubject, selectedLecture, currentSubject, setSelectedLecture])
+  }, [selectedSubject, selectedLecture, currentSubject, setLecture])
 
   // Load markdown content when lecture changes or language changes
   const requestIdRef = useRef(0)

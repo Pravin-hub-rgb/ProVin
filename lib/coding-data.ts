@@ -64,6 +64,8 @@ import { csharpSubject } from "./subjects/csharp.subject";
 import { careerSubject } from "./subjects/career.subject"
 import { systemDesignSubject } from "./subjects/systemdesign.subject";
 import { reactnativeSubject } from "./subjects/reactnative.subject";
+import { logicBuildingSubject } from "./subjects/logic-building.subject";
+import { scenarioWebDevSubject } from "./subjects/scenariowebdev.subject";
 
 export const subjects: Subject[] = [
   pythonSubject,
@@ -86,6 +88,8 @@ export const subjects: Subject[] = [
   reactnativeSubject,
   htmlcssSubject,
   backendpernSubject,
+  logicBuildingSubject,
+  scenarioWebDevSubject,
 ];
 
 /**

@@ -1,0 +1,652 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Phase 3 playground</title></head><body>
+<meta name="claude:search" content="Interactive JS Phase 3 playground. Six labs: types and typeof, coercion, truthy and falsy, operators, control flow, loops. Set values, predict, run.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root { --bg:#f4f5f8; --surface:#fff; --surface-2:#eceef4; --fg:#1b2033; --muted:#5b6380; --line:#d5d9e6; --accent:#3a56d4; --accent-fg:#fff; --accent-soft:#dfe5ff; --danger:#c93b4a; --font-display:"Space Grotesk","Inter",system-ui,sans-serif; --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --font-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace; }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12141d;--surface:#1a1d2a;--surface-2:#232738;--fg:#e7eaf5;--muted:#9aa3c2;--line:#2e3350;--accent:#7f98ff;--accent-fg:#10142a;--accent-soft:#2a3166;--danger:#ff8f9b;color-scheme:dark;}}
+  :root[data-theme="dark"]{--bg:#12141d;--surface:#1a1d2a;--surface-2:#232738;--fg:#e7eaf5;--muted:#9aa3c2;--line:#2e3350;--accent:#7f98ff;--accent-fg:#10142a;--accent-soft:#2a3166;--danger:#ff8f9b;color-scheme:dark;}
+  *{box-sizing:border-box;}
+  body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.5;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+  .wrap{max-width:1020px;margin:0 auto;display:flex;flex-direction:column;gap:20px;}
+  h1{font-family:var(--font-display);font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;margin:0;text-wrap:balance;letter-spacing:-.01em;}
+  .lede{color:var(--muted);margin:6px 0 0;max-width:70ch;}
+  .lede strong{color:var(--fg);}
+  h2{font-family:var(--font-display);font-size:1rem;margin:0;}
+  .eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0;}
+  .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;}
+  .main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start;}
+  .col{display:flex;flex-direction:column;gap:16px;min-width:0;}
+  .stick{position:sticky;top:16px;}
+  @media (max-width:760px){.main{grid-template-columns:minmax(0,1fr);}.stick{position:static;}}
+  .slider-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;}
+  .slider-row input[type=range]{flex:1 1 120px;width:auto;min-width:0;accent-color:var(--accent);}
+  .val{font-family:var(--font-mono);color:var(--fg);min-width:4ch;display:inline-block;text-align:right;}
+  .group{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line);}
+  .group:last-child{border-bottom:0;padding-bottom:0;}
+  .group-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+  .group-top code{font-family:var(--font-mono);font-size:13px;font-weight:500;}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;}
+  .seg button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 9px;font-family:var(--font-mono);font-size:12px;color:var(--fg);cursor:pointer;}
+  .seg button:hover{border-color:var(--accent);}
+  .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);}
+  .hint{font-size:13px;color:var(--muted);margin:0;min-height:4em;background:var(--accent-soft);border-radius:8px;padding:10px 12px;}
+  .hint code{font-family:var(--font-mono);font-size:12px;background:rgba(0,0,0,.06);padding:1px 4px;border-radius:4px;}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hint code{background:rgba(255,255,255,.1);}}
+  pre.code{margin:0;background:#1b2033;color:#dfe5ff;border-radius:8px;padding:14px;font-family:var(--font-mono);font-size:12.5px;line-height:1.6;overflow-x:auto;white-space:pre;min-height:120px;max-height:340px;overflow-y:auto;}
+  pre.code .err{color:#ff9aa6;}
+  pre.code .dim{color:#8b93b0;}
+  pre.code.stale{opacity:.45;}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  button.run{border:0;background:var(--accent);color:var(--accent-fg);border-radius:6px;padding:7px 16px;font-family:var(--font-display);font-size:13px;font-weight:600;cursor:pointer;}
+  button.run:hover{filter:brightness(1.08);}
+  .copy{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 10px;font-size:12px;font-weight:500;color:var(--fg);cursor:pointer;}
+  .copy:hover{border-color:var(--accent);}
+  .note{font-size:12px;color:var(--muted);}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .chip{font-family:var(--font-mono);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted);}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600;}
+  .chips .label{font-size:12px;color:var(--muted);margin-right:2px;}
+  .badge{font-family:var(--font-mono);font-size:11px;background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:2px 7px;font-weight:600;}
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Phase 3 · Types, Operators, Control</div>
+    <h1>Phase 3 playground</h1>
+    <p class="lede">Six labs, one file — everything this phase taught: types &amp; <code style="font-family:var(--font-mono);font-size:.9em">typeof</code>, coercion, truthy/falsy, operators, the <code style="font-family:var(--font-mono);font-size:.9em">if</code> chain, and loops. Set the values, <strong>predict the output</strong>, then hit Run. Nothing runs until you press it.</p>
+  </header>
+  <div class="main">
+    <div class="col stick">
+      <section class="panel">
+        <div class="panel-head"><h2>Output</h2><span class="note" id="status">predict, then Run</span></div>
+        <pre class="code" id="out"><span class="dim">— nothing run yet —</span></pre>
+        <div class="row"><button class="run" id="run">▶ Run</button><span class="note">output only changes on Run — that's the predict-first rule</span></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Generated JS</h2><button class="copy" id="copy">Copy JS</button></div>
+        <pre class="code" id="code"></pre>
+      </section>
+    </div>
+    <div class="col">
+      <section class="panel">
+        <div class="panel-head"><h2>Choose a lab</h2><span class="badge" id="labBadge">1 / 6</span></div>
+        <div class="seg" id="tabs"></div>
+      </section>
+      <section class="panel" id="labPanel">
+        <div class="panel-head"><h2 id="labTitle">Types, typeof &amp; families</h2></div>
+
+        <div class="lab" data-lab="types">
+          <div class="group">
+            <div class="group-top"><code>value</code><span class="note">pick a literal</span></div>
+            <div class="seg">
+              <button data-k="v" data-v="42">42</button>
+              <button data-k="v" data-v='"42"'>&quot;42&quot;</button>
+              <button data-k="v" data-v="true">true</button>
+              <button data-k="v" data-v="null">null</button>
+              <button data-k="v" data-v="undefined">undefined</button>
+              <button data-k="v" data-v="NaN">NaN</button>
+              <button data-k="v" data-v="10n">10n</button>
+              <button data-k="v" data-v='Symbol("s")'>Symbol</button>
+              <button data-k="v" data-v="[1, 2]">[1, 2]</button>
+              <button data-k="v" data-v="{ a: 1 }">{ a: 1 }</button>
+              <button data-k="v" data-v='""'>&quot;&quot;</button>
+              <button data-k="v" data-v='"hello"'>&quot;hello&quot;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab" data-lab="coercion" hidden>
+          <div class="group">
+            <div class="group-top"><code>left</code></div>
+            <div class="seg">
+              <button data-k="l" data-v="5">5</button>
+              <button data-k="l" data-v='"5"'>&quot;5&quot;</button>
+              <button data-k="l" data-v='"hello"'>&quot;hello&quot;</button>
+              <button data-k="l" data-v="true">true</button>
+              <button data-k="l" data-v='""'>&quot;&quot;</button>
+              <button data-k="l" data-v="null">null</button>
+              <button data-k="l" data-v="undefined">undefined</button>
+            </div>
+          </div>
+          <div class="group">
+            <div class="group-top"><code>operator</code></div>
+            <div class="seg">
+              <button data-k="op" data-v="+">+</button>
+              <button data-k="op" data-v="-">-</button>
+              <button data-k="op" data-v="*">*</button>
+              <button data-k="op" data-v="/">/</button>
+              <button data-k="op" data-v="%">%</button>
+            </div>
+          </div>
+          <div class="group">
+            <div class="group-top"><code>right</code></div>
+            <div class="seg">
+              <button data-k="r" data-v="5">5</button>
+              <button data-k="r" data-v='"5"'>&quot;5&quot;</button>
+              <button data-k="r" data-v='"hello"'>&quot;hello&quot;</button>
+              <button data-k="r" data-v="true">true</button>
+              <button data-k="r" data-v='""'>&quot;&quot;</button>
+              <button data-k="r" data-v="null">null</button>
+              <button data-k="r" data-v="undefined">undefined</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab" data-lab="truthy" hidden>
+          <div class="group">
+            <div class="group-top"><code>value</code><span class="note">will it pass the if?</span></div>
+            <div class="seg">
+              <button data-k="v" data-v="0">0</button>
+              <button data-k="v" data-v='""'>&quot;&quot;</button>
+              <button data-k="v" data-v='"0"'>&quot;0&quot;</button>
+              <button data-k="v" data-v='" "'>&quot; &quot;</button>
+              <button data-k="v" data-v="NaN">NaN</button>
+              <button data-k="v" data-v="null">null</button>
+              <button data-k="v" data-v="undefined">undefined</button>
+              <button data-k="v" data-v="false">false</button>
+              <button data-k="v" data-v="-3">-3</button>
+              <button data-k="v" data-v="0.5">0.5</button>
+              <button data-k="v" data-v='"hello"'>&quot;hello&quot;</button>
+              <button data-k="v" data-v="[]">[]</button>
+              <button data-k="v" data-v="{}">{}</button>
+            </div>
+          </div>
+          <div class="group">
+            <div class="group-top"><code>the falsy list</code><span class="note">only these six are false</span></div>
+            <div class="chips" id="falsyChips">
+              <span class="chip" data-f="false">false</span>
+              <span class="chip" data-f="0">0</span>
+              <span class="chip" data-f='""'>""</span>
+              <span class="chip" data-f="NaN">NaN</span>
+              <span class="chip" data-f="null">null</span>
+              <span class="chip" data-f="undefined">undefined</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab" data-lab="operators" hidden>
+          <div class="group">
+            <div class="group-top"><code>mode</code></div>
+            <div class="seg">
+              <button data-k="mode" data-v="eq">== vs ===</button>
+              <button data-k="mode" data-v="prec">Precedence</button>
+            </div>
+          </div>
+          <div class="group" data-when="eq">
+            <div class="group-top"><code>pair</code><span class="note">both operators, one pair</span></div>
+            <div class="seg">
+              <button data-k="eq" data-v="0">5 / &quot;5&quot;</button>
+              <button data-k="eq" data-v="1">5 / &quot;5.0&quot;</button>
+              <button data-k="eq" data-v="2">&quot;5&quot; / &quot;5.0&quot;</button>
+              <button data-k="eq" data-v="3">0 / &quot;&quot;</button>
+              <button data-k="eq" data-v="4">0 / &quot;0&quot;</button>
+              <button data-k="eq" data-v="5">null / undefined</button>
+              <button data-k="eq" data-v="6">NaN / NaN</button>
+              <button data-k="eq" data-v="7">true / 1</button>
+              <button data-k="eq" data-v="8">false / &quot;false&quot;</button>
+              <button data-k="eq" data-v="9">&quot;&quot; / &quot; &quot;</button>
+            </div>
+          </div>
+          <div class="group" data-when="prec" hidden>
+            <div class="group-top"><code>expression</code><span class="note">predict the evaluation order</span></div>
+            <div class="seg">
+              <button data-k="prec" data-v="0">&quot;4&quot;+2-1</button>
+              <button data-k="prec" data-v="1">1+2*3</button>
+              <button data-k="prec" data-v="2">typeof true+7</button>
+              <button data-k="prec" data-v="3">2*3%4</button>
+              <button data-k="prec" data-v="4">10- -3</button>
+              <button data-k="prec" data-v="5">&quot;5&quot;-1+2</button>
+              <button data-k="prec" data-v="6">true||false&amp;&amp;false</button>
+              <button data-k="prec" data-v="7">!(3&gt;2)&amp;&amp;true</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab" data-lab="flow" hidden>
+          <div class="group">
+            <div class="group-top"><code>score</code><span class="val" id="scoreVal">85</span></div>
+            <div class="slider-row"><input type="range" data-k="score" min="0" max="100" step="1" value="85"></div>
+          </div>
+          <div class="group">
+            <div class="group-top"><code>the chain</code></div>
+            <p class="note" style="margin:0">A ≥ 90 → B ≥ 80 → C ≥ 70 → else F. Drag the score, predict which branch fires <em>and how many conditions get asked</em>, then Run.</p>
+          </div>
+        </div>
+
+        <div class="lab" data-lab="loops" hidden>
+          <div class="group">
+            <div class="group-top"><code>start</code><span class="val" id="startVal">1</span></div>
+            <div class="slider-row"><input type="range" data-k="start" min="0" max="12" step="1" value="1"></div>
+          </div>
+          <div class="group">
+            <div class="group-top"><code>limit</code><span class="val" id="limitVal">10</span></div>
+            <div class="slider-row"><input type="range" data-k="limit" min="0" max="20" step="1" value="10"></div>
+          </div>
+          <div class="group">
+            <div class="group-top"><code>condition</code></div>
+            <div class="seg">
+              <button data-k="op" data-v="<">i &lt; limit</button>
+              <button data-k="op" data-v="<=">i &lt;= limit</button>
+              <button data-k="op" data-v=">">i &gt; limit</button>
+            </div>
+          </div>
+          <div class="group">
+            <div class="group-top"><code>update</code></div>
+            <div class="seg">
+              <button data-k="step" data-v="i++">i++</button>
+              <button data-k="step" data-v="i--">i--</button>
+              <button data-k="step" data-v="i += 2">i += 2</button>
+              <button data-k="step" data-v="none">none (!)</button>
+            </div>
+          </div>
+          <div class="group">
+            <div class="group-top"><code>body</code></div>
+            <div class="seg">
+              <button data-k="body" data-v="log">console.log(i)</button>
+              <button data-k="body" data-v="sum">sum += i</button>
+              <button data-k="body" data-v="even">even / odd</button>
+              <button data-k="body" data-v="table">table of 7</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+      <p class="hint" id="hint"></p>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var outEl = $('out'), codeEl = $('code'), hintEl = $('hint'), statusEl = $('status');
+
+  /* ---------- shared state ---------- */
+  var S = {
+    lab: 'types',
+    types: { v: '42' },
+    coercion: { l: '5', op: '+', r: '"5"' },
+    truthy: { v: '0' },
+    operators: { mode: 'eq', eq: '0', prec: '0' },
+    flow: { score: 85 },
+    loops: { start: 1, limit: 10, op: '<=', step: 'i++', body: 'log' }
+  };
+
+  var LABS = [
+    { id: 'types',     tab: '1 · Types',       title: 'Types, typeof &amp; families' },
+    { id: 'coercion',  tab: '2 · Coercion',    title: 'Coercion lab' },
+    { id: 'truthy',    tab: '3 · Truthy/falsy', title: 'Truthy &amp; falsy' },
+    { id: 'operators', tab: '4 · Operators',   title: 'Operators: == vs === and precedence' },
+    { id: 'flow',      tab: '5 · Control flow', title: 'The if / else-if chain' },
+    { id: 'loops',     tab: '6 · Loops',       title: 'for loop visualiser' }
+  ];
+
+  /* ---------- helpers ---------- */
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function fmt(v) {
+    if (typeof v === 'string') return v;
+    if (typeof v === 'bigint') return String(v) + 'n';
+    if (v === null) return 'null';
+    if (v === undefined) return 'undefined';
+    if (typeof v === 'number') return String(v);
+    if (typeof v === 'symbol') return v.toString();
+    if (Array.isArray(v)) {
+      var parts = [];
+      for (var i = 0; i < v.length; i++) parts.push(fmt(v[i]));
+      return '[' + parts.join(', ') + ']';
+    }
+    if (typeof v === 'object') {
+      var ks = Object.keys(v), out = [];
+      for (var j = 0; j < ks.length; j++) out.push(ks[j] + ': ' + fmt(v[ks[j]]));
+      return '{' + out.join(', ') + '}';
+    }
+    return String(v);
+  }
+  function evaluate(expr) {
+    try { return new Function('return (' + expr + ')')(); } catch (e) { return undefined; }
+  }
+  function runCode(code) {
+    var lines = [];
+    var fake = {
+      log: function () {
+        var a = [];
+        for (var i = 0; i < arguments.length; i++) a.push(fmt(arguments[i]));
+        lines.push(a.join(' '));
+      }
+    };
+    try { new Function('console', code)(fake); }
+    catch (e) { lines.push('\u26A0 ' + (e && e.name ? e.name + ': ' + e.message : String(e))); }
+    return lines;
+  }
+  function pad(s, n) { s = String(s); while (s.length < n) s += ' '; return s; }
+
+  /* ---------- lab 1: types ---------- */
+  var TYPES = [
+    { code: '42',           hint: 'A plain number — one type for integers and decimals, no int-vs-double split. The value is typed; the variable holding it is not.' },
+    { code: '"42"',         hint: 'Same digits, different type: the *value* is a string now. Dynamic typing — the variable has no fixed type, the value does.' },
+    { code: 'true',         hint: 'Boolean: one of two values. In math it silently becomes 1 — you will meet that exact behaviour in the coercion lab.' },
+    { code: 'null',         hint: 'Empty *on purpose* — you wrote it yourself. Quirk: typeof null says "object", a 30-year-old bug kept so old pages do not break ("don\u2019t break the web"). null itself is a primitive.' },
+    { code: 'undefined',    hint: 'Nothing was ever set. What a missing key, a missing return, or an untouched variable hands you. Not an error — a value JS picked for you.' },
+    { code: 'NaN',          hint: 'A *failed calculation* — and its type is number. Any math with it stays NaN. You cannot catch it with === because NaN is never equal to anything, even itself.' },
+    { code: '10n',          hint: 'BigInt — past the safe-integer wall (Number.MAX_SAFE_INTEGER is 9007199254740991). A different type: you cannot mix it with regular numbers.' },
+    { code: 'Symbol("s")',  hint: 'Symbol — a unique key; never two the same. Phase 7+ territory. For now just know it exists and is primitive.' },
+    { code: '[1, 2]',       hint: 'Reference family. Copying it copies the address, not the contents — that trap gets its own lab in Phase 4. typeof says "object" for every array.' },
+    { code: '{ a: 1 }',     hint: 'Reference family too. typeof says "object" — and so does typeof null, which is the quirk above.' },
+    { code: '""',           hint: 'Empty string: a real string with zero characters — and it is falsy. Next lab.' },
+    { code: '"hello"',      hint: 'Text. Note what typeof reports: the type of the *value*, never the name on the left.' }
+  ];
+  function buildTypes() {
+    var code = S.types.v, entry = TYPES[0];
+    for (var i = 0; i < TYPES.length; i++) if (TYPES[i].code === code) entry = TYPES[i];
+    var src = [
+      'const value = ' + code + ';',
+      '',
+      'console.log("value  :", value);',
+      'console.log("typeof :", typeof value);',
+      'console.log("family :", value !== null && typeof value === "object" ? "reference" : "primitive");'
+    ].join('\n');
+    return { code: src, hint: entry.hint };
+  }
+
+  /* ---------- lab 2: coercion ---------- */
+  function coercionHint(l, op, r) {
+    var isText = function (c) { return c.charAt(0) === '"'; };
+    if (op === '+') {
+      if (l === 'undefined' || r === 'undefined') return 'undefined means nothing was set — math with it is NaN. No crash, just a failed calculation.';
+      if (isText(l) || isText(r)) return '+ has two jobs: numbers add, text glues. One side is a string, so both convert to text and the + glues them ("5" + 1 is "51").';
+      return '+ chose its add job: both sides read as numbers (true \u2192 1, null \u2192 0, "" \u2192 0). Only the value converted for this operation \u2014 the variable itself never changes.';
+    }
+    if (l === '"hello"' || r === '"hello"') return '"hello" cannot read as a number \u2192 NaN. Only - * / % do math, and math needs numbers. No error thrown \u2014 that is coercion failing quietly, not crashing.';
+    if (l === 'undefined' || r === 'undefined') return 'undefined has no numeric value \u2192 NaN, same as above.';
+    return 'Both sides coerced to numbers: true \u2192 1, null \u2192 0, "" \u2192 0, "5" \u2192 5. The variable never changed \u2014 only this operation converted the value.';
+  }
+  function buildCoercion() {
+    var st = S.coercion;
+    var expr = st.l + ' ' + st.op + ' ' + st.r;
+    var src = [
+      'console.log("result :", (' + expr + '));',
+      'console.log("typeof :", typeof (' + expr + '));'
+    ].join('\n');
+    var res = evaluate(expr);
+    var hint = coercionHint(st.l, st.op, st.r);
+    if (res !== undefined && typeof res === 'number' && isNaN(res)) hint += ' Watch the result: NaN \u2014 a failed calculation, yet typeof still says number.';
+    return { code: src, hint: hint };
+  }
+
+  /* ---------- lab 3: truthy / falsy ---------- */
+  function buildTruthy() {
+    var code = S.truthy.v;
+    var val = evaluate(code);
+    var truthy = val ? true : false;
+    var src = [
+      'const value = ' + code + ';',
+      '',
+      'console.log("value   :", value);',
+      'console.log("!!value :", !!value);',
+      'console.log("branch  :", value ? "truthy \u2192 then" : "falsy \u2192 else");'
+    ].join('\n');
+    var hint;
+    if (!truthy) {
+      hint = code + ' is on the falsy list \u2014 if takes the else branch. The list is short and fixed: false, 0, "", NaN, null, undefined. Nothing else is false.';
+    } else if (code === '"0"' || code === '" "') {
+      hint = code + ' is text, not a number \u2014 and all text except "" is truthy, even "0" and " ". The if takes the then branch. (Only the number 0 is falsy, never its spelling.)';
+    } else if (code === '[]' || code === '{}') {
+      hint = 'An empty container is truthy \u2014 only the six falsy values are false, and objects are never among them. if takes the then branch.';
+    } else {
+      hint = code + ' is not on the falsy list \u2014 if takes the then branch. Everything is truthy except those six values.';
+    }
+    return { code: src, hint: hint, truthy: truthy };
+  }
+
+  /* ---------- lab 4: operators ---------- */
+  var EQ = [
+    { l: '5',    r: '"5"',       hint: 'Loose converts: the text "5" reads as the number 5 \u2192 equal. Strict never converts \u2192 different types, false. His rule: if one side is a number, the other converts to a number.' },
+    { l: '5',    r: '"5.0"',     hint: '"5.0" reads as the number 5, so == says equal. Same digits, one is text \u2014 conversion is what makes the difference.' },
+    { l: '"5"',  r: '"5.0"',     hint: 'Two strings \u2014 no conversion happens between them \u2192 false. Text compares as text: first differing character decides.' },
+    { l: '0',    r: '""',        hint: '"" converts to the number 0, so 0 == "" is true. Surprising, and one reason strict equality is the default habit.' },
+    { l: '0',    r: '"0"',       hint: '"0" converts to 0 \u2192 true. (But "" == "0" is false \u2014 text vs text, no conversion.)' },
+    { l: 'null', r: 'undefined', hint: 'This pair is equal *on purpose*: loose equality treats both as "nothing here". Strict says no \u2014 different types. Never mix them in one check.' },
+    { l: 'NaN',  r: 'NaN',       hint: 'NaN is never equal to anything, not even itself \u2014 both operators say false. This is why === cannot detect NaN (there is a built-in for that later).' },
+    { l: 'true', r: '1',         hint: 'true converts to 1 under == \u2192 true. Under === they are different types \u2192 false.' },
+    { l: 'false', r: '"false"',  hint: '"false" cannot read as a number \u2192 the comparison fails \u2192 false. Only "" and "0" convert usefully to false\u21920.' },
+    { l: '""',   r: '" "',       hint: 'Two strings, no conversion \u2192 false. A space is a real character, not emptiness \u2014 the reason " " is truthy but "" is falsy.' }
+  ];
+  var PREC = [
+    { code: '"4" + 2 - 1',        hint: '+ and - tie \u2192 left to right: ("4"+2)-1 \u2192 "42"-1 \u2192 41. The glue happened first, then math coerced the text back to a number.' },
+    { code: '1 + 2 * 3',          hint: '* binds tighter than +: 1+(2*3) \u2192 7. Multiplication happens before the addition even is considered.' },
+    { code: 'typeof true + 7',    hint: 'typeof is unary and binds tightest: ("boolean")+7 \u2192 text glue \u2192 "boolean7". That is the famous quirk from 3.3.' },
+    { code: '2 * 3 % 4',          hint: '* and % tie \u2192 left to right: (2*3)%4 \u2192 6%4 \u2192 2.' },
+    { code: '10 - -3',            hint: 'The unary minus binds tighter: 10-(-3) \u2192 13. One minus negates, the other subtracts.' },
+    { code: '"5" - 1 + 2',        hint: 'Left to right: ("5"-1)+2 \u2192 4+2 \u2192 6. The - forced numbers first; then + simply added.' },
+    { code: 'true || false && false', hint: '&& binds tighter than ||: true || (false&&false) \u2192 true \u2014 and the right side never needs evaluating (short-circuiting).' },
+    { code: '!(3 > 2) && true',   hint: 'Parentheses first \u2192 !(true) \u2192 false, then false && true \u2192 false. Order of operations, not left-to-right guessing.' }
+  ];
+  function buildOperators() {
+    var st = S.operators;
+    if (st.mode === 'eq') {
+      var p = EQ[Number(st.eq)] || EQ[0];
+      var src = [
+        "console.log('" + p.l + ' ==  ' + p.r + " \u2192', " + p.l + ' == ' + p.r + ');',
+        "console.log('" + p.l + ' === ' + p.r + " \u2192', " + p.l + ' === ' + p.r + ');'
+      ].join('\n');
+      return { code: src, hint: p.hint };
+    }
+    var e = PREC[Number(st.prec)] || PREC[0];
+    var src2 = [
+      'console.log("result :", (' + e.code + '));',
+      'console.log("typeof :", typeof (' + e.code + '));'
+    ].join('\n');
+    return { code: src2, hint: e.hint };
+  }
+
+  /* ---------- lab 5: control flow ---------- */
+  function buildFlow() {
+    var score = Number(S.flow.score);
+    var conds = [[90, 'A'], [80, 'B'], [70, 'C']];
+    var idx = -1;
+    for (var i = 0; i < conds.length; i++) { if (score >= conds[i][0]) { idx = i; break; } }
+    var grade = idx < 0 ? 'F' : conds[idx][1];
+    var lines = [
+      'const score = ' + score + ';',
+      'let grade = "F";',
+      '',
+      'if (score >= 90) grade = "A";',
+      'else if (score >= 80) grade = "B";',
+      'else if (score >= 70) grade = "C";',
+      '',
+      '// the chain asks in order and stops at the first true'
+    ];
+    var last = idx < 0 ? conds.length - 1 : idx;
+    for (var j = 0; j <= last; j++) {
+      lines.push('console.log("asked  score >= ' + conds[j][0] + ' \u2192", score >= ' + conds[j][0] + ');');
+    }
+    lines.push(idx < 0 ? '// all false \u2014 the final else catches it' : '// \u2191 true \u2014 the chain stops here');
+    lines.push('console.log("grade:", grade);');
+    var hint;
+    if (idx < 0) {
+      hint = 'No bound matched, so the plain else catches everything left \u2014 that is its job: the safety net with no condition. All three conditions were asked and all were false.';
+    } else if (idx === 0) {
+      hint = 'The first condition was true, so the chain stopped immediately \u2014 the other two were never asked. Order matters: a >= 70 placed first would have sent this score to C.';
+    } else {
+      hint = 'The chain asked ' + (idx + 1) + ' conditions: the earlier ones were false, so it kept going \u2014 the moment one is true, the rest are never asked. Tightest bound first, or a 95 gets graded C.';
+    }
+    return { code: lines.join('\n'), hint: hint };
+  }
+
+  /* ---------- lab 6: loops ---------- */
+  function buildLoops() {
+    var st = S.loops;
+    var start = Number(st.start), limit = Number(st.limit);
+    var bodyCode = {
+      log:   'console.log(i);',
+      sum:   'sum += i;',
+      even:  'console.log(i, i % 2 === 0 ? "even" : "odd");',
+      table: 'console.log(`7 x ${i} = ${7 * i}`);'
+    }[st.body];
+    var stepCode = st.step === 'none' ? '' : st.step;
+    var src = [];
+    if (st.body === 'sum') src.push('let sum = 0;');
+    src.push('for (let i = ' + start + '; i ' + st.op + ' ' + limit + '; ' + stepCode + ') {');
+    src.push('  ' + bodyCode);
+    src.push('}');
+    if (st.body === 'sum') src.push('console.log("sum:", sum);');
+
+    /* simulate with a hard cap — never execute a possibly-infinite loop */
+    var i = start, pass = 0, cap = 50, sum = 0, rows = [];
+    var ok = function (v) {
+      if (st.op === '<') return v < limit;
+      if (st.op === '<=') return v <= limit;
+      return v > limit;
+    };
+    while (pass < cap && ok(i)) {
+      pass++;
+      var out;
+      if (st.body === 'log') out = String(i);
+      else if (st.body === 'sum') { sum += i; out = 'sum \u2192 ' + sum; }
+      else if (st.body === 'even') out = i + '   ' + (i % 2 === 0 ? 'even' : 'odd');
+      else out = '7 x ' + i + ' = ' + 7 * i;
+      rows.push(pad('#' + pass, 7) + pad('i=' + i, 9) + out);
+      if (st.step === 'i++') i++;
+      else if (st.step === 'i--') i--;
+      else if (st.step === 'i += 2') i += 2;
+      /* step 'none': i never changes */
+    }
+    var lines = [];
+    var infinite = pass === cap;
+    if (rows.length) lines.push(pad('pass', 7) + pad('i', 9) + 'body');
+    for (var r = 0; r < rows.length; r++) lines.push(rows[r]);
+    if (st.body === 'sum' && !infinite && rows.length) lines.push('sum: ' + sum);
+    if (infinite) {
+      lines.push('\u26A0 infinite loop caught \u2014 the condition never became false (stopped after ' + cap + ' passes). This is the "forgot i++" trap: a real tab would freeze here.');
+    } else if (!rows.length) {
+      lines.push('no passes \u2014 the condition was false on the very first check, so the body never ran.');
+    }
+    var hint;
+    if (infinite) {
+      hint = 'The condition never became false \u2014 the freeze trap from the lecture. Cause is always the same: the update is missing or moves the wrong way. The lab stops after 50 passes on purpose; a real browser tab would hang.';
+    } else if (!rows.length) {
+      hint = 'Direction matters: with i=' + start + ' the check i ' + st.op + ' ' + limit + ' is false before the first pass, so the body never runs. (i++ starting at 10 with i < 5 never enters \u2014 from the checklist.)';
+    } else {
+      hint = 'for runs the start once, checks the condition before every pass, and applies the update after each body run \u2014 here ' + pass + ' passes, i from ' + start + '. ';
+      if (st.body === 'even') hint += '% 2 === 0 splits even/odd \u2014 the striping pattern you will reuse constantly.';
+      else if (st.body === 'table') hint += 'Loop + arithmetic + console.log: the classic confidence-builder.';
+      else if (st.body === 'sum') hint += 'The accumulator starts outside the loop (0) and the body adds to it \u2014 same shape as the sum 1..10 exercise.';
+      else if (st.step === 'i += 2') hint += 'A step of 2 skips every other value \u2014 same skeleton, different update.';
+      else if (st.step === 'i--') hint += 'Counting down is the same skeleton with the update flipped \u2014 reverse scans and countdowns.';
+      else hint += 'Read it as: init; while condition; after each loop, update.';
+    }
+    return { code: src.join('\n'), hint: hint, lines: lines };
+  }
+
+  var BUILD = { types: buildTypes, coercion: buildCoercion, truthy: buildTruthy, operators: buildOperators, flow: buildFlow, loops: buildLoops };
+
+  /* ---------- rendering ---------- */
+  function paint(lines) {
+    if (!lines.length) { outEl.innerHTML = '<span class="dim">— no output —</span>'; }
+    else {
+      outEl.innerHTML = lines.map(function (l) {
+        var esc = escapeHtml(l);
+        return l.charAt(0) === '\u26A0' ? '<span class="err">' + esc + '</span>' : esc;
+      }).join('\n');
+    }
+    outEl.classList.remove('stale');
+    statusEl.textContent = 'result of the last Run';
+  }
+  function markStale() {
+    outEl.classList.add('stale');
+    statusEl.textContent = 'changed — predict, then Run';
+  }
+  function syncSegs() {
+    var lab = document.querySelector('.lab[data-lab="' + S.lab + '"]');
+    if (!lab) return;
+    var btns = lab.querySelectorAll('button[data-k]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      b.setAttribute('aria-pressed', String(S[S.lab][b.getAttribute('data-k')]) === b.getAttribute('data-v') ? 'true' : 'false');
+    }
+    var whens = lab.querySelectorAll('[data-when]');
+    for (var j = 0; j < whens.length; j++) {
+      whens[j].hidden = whens[j].getAttribute('data-when') !== S.operators.mode;
+    }
+    var chips = $('falsyChips');
+    if (S.lab === 'truthy') {
+      var cur = S.truthy.v;
+      var cs = chips.querySelectorAll('.chip');
+      for (var k = 0; k < cs.length; k++) cs[k].classList.toggle('on', cs[k].getAttribute('data-f') === cur);
+    }
+    $('scoreVal').textContent = S.flow.score;
+    $('startVal').textContent = S.loops.start;
+    $('limitVal').textContent = S.loops.limit;
+  }
+  function rebuild() {
+    syncSegs();
+    var b = BUILD[S.lab]();
+    codeEl.textContent = b.code;
+    hintEl.textContent = b.hint;
+    markStale();
+  }
+  function showLab(id) {
+    S.lab = id;
+    var labs = document.querySelectorAll('.lab');
+    for (var i = 0; i < labs.length; i++) labs[i].hidden = labs[i].getAttribute('data-lab') !== id;
+    var meta = LABS[0];
+    for (var j = 0; j < LABS.length; j++) if (LABS[j].id === id) meta = LABS[j];
+    $('labTitle').innerHTML = meta.title;
+    $('labBadge').textContent = (LABS.indexOf(meta) + 1) + ' / ' + LABS.length;
+    var tabs = $('tabs').children;
+    for (var k = 0; k < tabs.length; k++) tabs[k].setAttribute('aria-pressed', tabs[k].getAttribute('data-v') === id ? 'true' : 'false');
+    outEl.innerHTML = '<span class="dim">— pick values, predict, then Run —</span>';
+    outEl.classList.remove('stale');
+    statusEl.textContent = 'predict, then Run';
+    rebuild();
+  }
+
+  /* ---------- wiring ---------- */
+  var tabsEl = $('tabs');
+  LABS.forEach(function (L) {
+    var b = document.createElement('button');
+    b.textContent = L.tab;
+    b.setAttribute('data-v', L.id);
+    b.addEventListener('click', function () { showLab(L.id); });
+    tabsEl.appendChild(b);
+  });
+
+  var panel = $('labPanel');
+  panel.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== panel && !(t.tagName === 'BUTTON' && t.hasAttribute('data-k'))) t = t.parentNode;
+    if (!t || t === panel || t.tagName !== 'BUTTON') return;
+    S[S.lab][t.getAttribute('data-k')] = t.getAttribute('data-v');
+    rebuild();
+  });
+  panel.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.tagName !== 'INPUT' || t.type !== 'range' || !t.hasAttribute('data-k')) return;
+    S[S.lab][t.getAttribute('data-k')] = Number(t.value);
+    rebuild();
+  });
+
+  $('run').addEventListener('click', function () {
+    var b = BUILD[S.lab]();
+    paint(b.lines || runCode(b.code));
+  });
+  $('copy').addEventListener('click', function () {
+    var btn = $('copy'), text = codeEl.textContent;
+    var done = function (m) { btn.textContent = m; setTimeout(function () { btn.textContent = 'Copy JS'; }, 1500); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { sel(); });
+      } else { sel(); }
+    } catch (err) { sel(); }
+    function sel() {
+      var r = document.createRange(); r.selectNodeContents(codeEl);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      done('Selected, press copy');
+    }
+  });
+
+  showLab('types');
+})();
+</script>
+</body></html>

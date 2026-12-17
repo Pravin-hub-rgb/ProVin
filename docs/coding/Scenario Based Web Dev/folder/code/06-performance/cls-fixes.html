@@ -1,0 +1,15 @@
+<style>
+  @font-face {
+    font-family: "Brand";
+    src: url("/fonts/brand.woff2") format("woff2");
+    font-display: swap;            /* show fallback text immediately */
+  }
+  body { font-family: "Brand", system-ui, sans-serif; }
+
+  .skeleton { min-height: 120px; background: linear-gradient(90deg, #eee, #f7f7f7, #eee); }
+  .ad-slot  { min-height: 250px; }
+</style>
+
+<div class="ad-slot"><!-- ad loads here later, no jump --></div>
+<div class="skeleton"><!-- replaced by the real card, same height --></div>
+<img src="team.jpg" width="800" height="500" alt="Team" />

@@ -1,0 +1,25 @@
+<style>
+  .d-none   { display: none; }
+  .v-hidden { visibility: hidden; }
+  .op-zero  { opacity: 0; }
+
+  /* Hidden from eyes, still read by screen readers */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+
+<button onclick="alert('I was clicked')" class="op-zero">Invisible but clickable!</button>
+<p>Text before</p>
+<p class="v-hidden">I still take space</p>
+<p class="d-none">I take no space</p>
+<p>Text after</p>
+<button><span class="sr-only">Close dialog</span>X</button>

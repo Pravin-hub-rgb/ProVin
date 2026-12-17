@@ -1,0 +1,15 @@
+<!-- Open this file in TWO tabs (serve it with: npx serve .), click Send in one -->
+<button id="send">Send "hello" to other tabs</button>
+<ul id="log"></ul>
+
+<script>
+  const channel = new BroadcastChannel("demo");
+  document.getElementById("send").onclick = () =>
+    channel.postMessage({ text: "hello", at: new Date().toLocaleTimeString() });
+
+  channel.onmessage = (event) => {
+    const li = document.createElement("li");
+    li.textContent = `Got "${event.data.text}" at ${event.data.at}`;   // textContent is XSS-safe
+    document.getElementById("log").append(li);
+  };
+</script>

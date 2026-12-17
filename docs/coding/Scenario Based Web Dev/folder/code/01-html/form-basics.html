@@ -1,0 +1,15 @@
+<form id="signup">
+  <input type="email" name="email" required autocomplete="email" />
+  <input type="password" name="password" minlength="8" required autocomplete="new-password" />
+
+  <button type="submit">Create account</button>
+  <button type="button" id="cancel">Cancel (will not submit)</button>
+</form>
+
+<script>
+  document.getElementById("signup").addEventListener("submit", (event) => {
+    event.preventDefault();            // stop the page reload
+    const data = new FormData(event.target);
+    console.log(Object.fromEntries(data));
+  });
+</script>

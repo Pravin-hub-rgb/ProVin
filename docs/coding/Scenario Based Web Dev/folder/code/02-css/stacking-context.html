@@ -1,0 +1,12 @@
+<style>
+  header { position: relative; z-index: 10; background: navy; color: white; padding: 12px; }
+
+  .wrapper { position: relative; z-index: 1; }   /* creates a context at level 1 */
+  .modal   { position: absolute; z-index: 9999; background: gold; padding: 24px; top: -20px; }
+  /* The modal is stuck inside .wrapper (level 1), so the header (level 10) wins. */
+</style>
+
+<header>Header (z-index: 10)</header>
+<div class="wrapper">
+  <div class="modal">Modal (z-index: 9999, still behind!)</div>
+</div>
