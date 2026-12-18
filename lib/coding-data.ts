@@ -19,6 +19,8 @@ export type Lecture = {
   title: string;
   path: string;
   isComponent?: boolean;
+  /** Static app asset (e.g. a playground) rendered in an iframe instead of notes. */
+  isEmbed?: boolean;
   tier?: 1 | 2;
 };
 

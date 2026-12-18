@@ -14,6 +14,7 @@ import { GeoMap } from './geo-map'
 import { MermaidDiagram } from './mermaid-diagram'
 import type { Element, Root } from 'hast'
 import type { ComponentType } from 'react'
+import { useEffect } from 'react'
 
 interface MarkdownViewerProps {
   content: string
@@ -232,6 +233,22 @@ function escapeNonHtmlAngleBrackets(markdown: string): string {
 }
 
 export function MarkdownViewer({ content, theme = 'light' }: MarkdownViewerProps) {
+  // Playground embeds post their full height (on load, on lab switches, on
+  // resize) — grow the frame to fit so the note pane is the only scrollbar
+  // instead of the frame scrolling internally at a fixed height.
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; height?: number } | null
+      if (data?.type !== 'playground-height' || typeof data.height !== 'number') return
+      const height = `${Math.min(Math.max(data.height, 0), 20000)}px`
+      document
+        .querySelectorAll<HTMLIFrameElement>('iframe[src*="/playgrounds/"]')
+        .forEach((frame) => { frame.style.height = height })
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [])
+
   return (
     <div className="prose prose-lg dark:prose-invert max-w-none">
       <MarkdownHooks

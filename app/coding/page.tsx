@@ -1,7 +1,7 @@
 ﻿"use client"
 
 import { useState, useEffect, useCallback, useRef } from "react"
-import { ChevronDown, ChevronRight, Book, FileText, HelpCircle } from "lucide-react"
+import { ChevronDown, ChevronRight, Book, FileText, Gamepad2, HelpCircle } from "lucide-react"
 import { LectureViewer } from "@/components/lecture-viewer"
 import { ExcalidrawViewer } from "@/components/excalidraw-viewer"
 import { QuizViewer } from "@/components/quiz-viewer"
@@ -85,6 +85,9 @@ export default function CodingPage({selectedSubject, setSelectedSubject, selecte
   
   const [markdownContent, setMarkdownContent] = useState<string>('')
   const [isLoading, setIsLoading] = useState(false)
+  // Full height of an embedded playground, reported by the frame itself —
+  // used to grow the iframe to fit instead of letting it scroll internally.
+  const [embedHeight, setEmbedHeight] = useState<number | null>(null)
   const [progress, setProgress] = useState<Record<string, boolean>>({})
   const [allProgress, setAllProgress] = useState<Record<string, Record<string, boolean>>>({})
 
@@ -206,6 +209,16 @@ export default function CodingPage({selectedSubject, setSelectedSubject, selecte
       return
     }
 
+    // Embeds (playgrounds) are static app assets served from /public — there
+    // are no notes to fetch, and the hinglish manifest never applies. Invalidate
+    // any in-flight notes fetch so it cannot overwrite the view on switch-back.
+    if (currentLecture.isEmbed) {
+      requestIdRef.current++
+      setHasHinglish(false)
+      setIsLoading(false)
+      return
+    }
+
     const thisRequestId = ++requestIdRef.current
 
     const loadContent = async () => {
@@ -231,6 +244,20 @@ export default function CodingPage({selectedSubject, setSelectedSubject, selecte
     const hasHi = !!(hinglishManifest as Record<string, boolean>)[hiPath]
     setHasHinglish(hasHi)
   }, [selectedLecture, language])
+
+  // Playground embeds post their full height (on load, on lab switches, on
+  // resize) so the iframe never scrolls on its own — the content pane is the
+  // only scrollbar. Reset on lecture change so a returning visit re-measures.
+  useEffect(() => {
+    setEmbedHeight(null)
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; height?: number } | null
+      if (data?.type !== 'playground-height' || typeof data.height !== 'number') return
+      setEmbedHeight(Math.min(Math.max(data.height, 0), 20000))
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [selectedLecture])
 
   // Restore scroll position when content finishes loading
   useEffect(() => {
@@ -464,7 +491,11 @@ export default function CodingPage({selectedSubject, setSelectedSubject, selecte
                                     : "text-muted-foreground hover:text-foreground"
                                 }`}
                               >
-                                <FileText className="w-3.5 h-3.5" />
+                                {lecture.isEmbed ? (
+                                  <Gamepad2 className="w-3.5 h-3.5" />
+                                ) : (
+                                  <FileText className="w-3.5 h-3.5" />
+                                )}
                                 {lecture.title}
                                 {lecture.tier && (
                                   <span
@@ -581,6 +612,13 @@ export default function CodingPage({selectedSubject, setSelectedSubject, selecte
                   <QuizViewer content={markdownContent} />
                ) : currentLecture?.isComponent ? (
                   <ExcalidrawViewer file={currentLecture.path} />
+               ) : currentLecture?.isEmbed ? (
+                  <iframe
+                    src={currentLecture.path.replace(/^public/, "")}
+                    title={currentLecture.title}
+                    style={embedHeight ? { height: `${embedHeight}px` } : undefined}
+                    className="w-full min-h-[620px] rounded-xl border border-border bg-background"
+                  />
                ) : (
                   <LectureViewer content={markdownContent} />
                )}

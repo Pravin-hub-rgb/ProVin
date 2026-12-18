@@ -70,13 +70,18 @@ Video 1, the variable block. Containers first, then the rules that trip people u
 
 Video 1, middle. What values look like, how you compare them, how you branch and repeat. **(Lectures written.)**
 
-- 3.1 Data types (literals, primitive vs reference)
-- 3.2 Primitives (string, number, boolean, null, undefined, Symbol, BigInt)
-- 3.3 Dynamic typing, `typeof`, coercion
-- 3.4 Truthy & falsy
-- 3.5 Operators (arithmetic, comparison, assignment, logical, unary, ternary, `++`/`--`)
-- 3.6 Control flow (if / else if / switch, break, early return)
-- 3.7 Loops (for, while, avoid infinite loops)
+- 3.1 The 51 vs 4 moment (`"5"+1` glues, `"5"-1` does math, `NaN`, `typeof`, coercion)
+- 3.2 Numbers, booleans and text (booleans in math, text-to-number rule, operator decides, left to right)
+- 3.3 Arithmetic and unary operators (precedence taste, the six, negate / convert / `typeof`, `++`/`--` prefix vs postfix)
+- 3.4 Assignment and comparison (`+=` shortcuts, `>=`, dictionary order for text)
+- 3.5 Loose vs strict equality (`==` converts first, `===` never does, `NaN == NaN` is false)
+- 3.6 Logical operators and ternary (`&&`, `||`, `!`, short-circuiting, `test ? a : b`)
+- 3.7 Precedence (the full ladder, ties left to right, `typeof true + 7` = `"boolean7"`)
+- 3.8 Truthy and falsy (test slots convert, five falsy values, the `"0"` trap)
+- 3.9 If and switch (chain stops at first true, `break` vs fall-through, strict matching)
+- 3.10 Loops (for / while / do...while, the infinite-loop trap, accumulators outside the braces)
+- 3.11 Phase 3 wrap (dynamic typing named, parked list, embedded playground)
+- 3.12 Interactive playground (sidebar entry — 7 labs, predict then Run)
 
 ## Phase 4 — Functions, Arrays, Objects
 
