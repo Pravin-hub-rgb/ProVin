@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 4 playground</title>
+<meta name="claude:search" content="Interactive JS Phase 4 playground. Predict-first questions across ten topics: functions, arrays, objects, destructuring, copying, empty values, strings, Math, Set and Map, and operators. Read the snippet, pick what it prints, then see why.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(28px,6vw,44px);line-height:1.08;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 22px;max-width:56ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:18px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stat{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute);gap:8px}
+.stat button{font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 16px}
+.tag{font-size:13px;color:var(--mute);margin:0 0 8px}
+pre{margin:0 0 12px;padding:12px 14px;background:var(--code);border-left:4px solid var(--hl);border-radius:4px;overflow-x:auto;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace}
+.ask{margin:0 0 10px;font-weight:600}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;font:14px/1.4 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:9px 12px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:focus-visible,.chip:focus-visible,.stat button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--ink)}
+.opt.bad{background:var(--badbg);border-color:var(--bad);color:var(--ink)}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--code);font-size:15px}
+.why b{color:var(--ok)}.why b.x{color:var(--bad)}
+@media (prefers-reduced-motion:no-preference){.why{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(-3px)}}}
+</style>
+</head>
+<body>
+<main>
+<h1>Phase 4 playground</h1>
+<p class="sub">Everything this phase taught, predict-first: read the snippet, <strong>pick what it prints</strong>, then see why. Filter by topic, keep an eye on the score, and run anything you're unsure about in your own console.</p>
+<div class="bar">
+<div class="chips" id="chips"></div>
+<div class="stat"><span id="score">Correct 0 of 0 answered</span><button id="reset">Reset this topic</button></div>
+</div>
+<div id="list"></div>
+</main>
+<script>
+var T=["Functions","Arrays","Objects","Destructuring","Copying","Empty values","Strings","Math","Set and Map","Operators"];
+// [topic, code, right, wrongs, why]
+var D=[
+[0,`function f(n = 6){ return n; }
+console.log(f(), f(0), f(undefined));`,"6 0 6",["6 6 6","undefined 0 6","6 0 undefined"],"A default only fires for undefined. Zero is a real value, so it stays 0."],
+[0,`console.log(add(2, 3));
+const add = (a, b) => a + b;`,"An error: add isn’t ready yet",["5","undefined","NaN"],"An arrow stored in a const behaves like the const. Pass 1 notices it but doesn’t fill it, so calling it early fails. A declaration would work."],
+[0,`function g(){ return 1; console.log('hi'); }
+console.log(g());`,"1",["hi, then 1","undefined","hi"],"return exits at once. The line after it is unreachable."],
+[0,`function sum(...n){ return n.length; }
+console.log(sum(4, 5, 6));`,"3",["6","15","1"],"Rest in the parameter spot gathers the arguments into one array of 3."],
+[1,`console.log([10, 9, 1].sort());`,"[1, 10, 9]",["[1, 9, 10]","[10, 9, 1]","[9, 10, 1]"],"Default sort compares as text. Use (a, b) => a - b for numbers."],
+[1,`const n = [1, 2, 3];
+const r = n.reverse();
+console.log(n);`,"[3, 2, 1]",["[1, 2, 3]","undefined","Error"],"reverse changes the original and returns the same array. Copy first with [...n].reverse()."],
+[1,`console.log([40, 90, 65].filter(s => s > 50).map(s => s * 2));`,"[180, 130]",["[80, 180, 130]","[90, 65]","[true, true]"],"filter keeps 90 and 65. map doubles them."],
+[1,`const seats = [['Zoya','Ravi'], ['Asha','Dev']];
+console.log(seats[1][0]);`,"Asha",["Zoya","Dev","Ravi"],"First brackets pick the row (index 1), second pick the seat (index 0)."],
+[2,`const a = { n: 1 }, b = { n: 1 };
+console.log(a === b);`,"false",["true"],"Two objects, two addresses. === compares addresses, not contents."],
+[2,`const o = { score: 20 };
+o.score = 30;
+console.log(o.score);`,"30",["20","Error","undefined"],"const locks the binding, not the contents. Changing a key is fine."],
+[2,`const k = 'score';
+const o = { score: 9 };
+console.log(o[k], o.k);`,"9 undefined",["9 9","undefined 9","undefined undefined"],"o[k] uses the variable’s value. o.k looks for a key literally named k."],
+[2,`const o = Object.freeze({ t: 'dark' });
+o.t = 'light';
+console.log(o.t);`,"dark",["light","Error","undefined"],"The change is silently ignored in a normal script. Strict mode would throw."],
+[2,`const s = { name: 'Z' };
+console.log(s?.address?.city);`,"undefined",["Error","null","''"],"Each ?. guards one level. A missing address stops the chain with undefined."],
+[3,`const { name, score = 18 } = { name: 'Zoya' };
+console.log(name, score);`,"Zoya 18",["Zoya undefined","undefined 18","Error"],"The key is missing, so the default fills in."],
+[3,`let a = 1, b = 2;
+[a, b] = [b, a];
+console.log(a, b);`,"2 1",["1 2","2 2","1 1"],"Array destructuring swaps with no temp variable."],
+[3,`console.log({ ...{ x: 1, y: 2 }, ...{ y: 9 } });`,"{ x: 1, y: 9 }",["{ x: 1, y: 2 }","{ x: 1, y: 2, y: 9 }","Error"],"In a spread merge, the last one wins."],
+[3,`console.log(Math.max(...[40, 90, 65]));`,"90",["NaN","[40, 90, 65]","65"],"Spread opens the array into separate arguments. Math.max(array) would give NaN."],
+[4,`const s = { a: { c: 'Pune' } };
+const copy = { ...s };
+copy.a.c = 'Delhi';
+console.log(s.a.c);`,"Delhi",["Pune","undefined","Error"],"Spread is shallow. The inner object is still one shared address."],
+[4,`const s = { a: { c: 'Pune' } };
+const copy = structuredClone(s);
+copy.a.c = 'Delhi';
+console.log(s.a.c);`,"Pune",["Delhi","undefined","Error"],"structuredClone is deep. Every level is a fresh object."],
+[4,`const c = JSON.parse(JSON.stringify({ n: 1, f(){} }));
+console.log(c);`,"{ n: 1 }",["{ n: 1, f: function }","Error","{}"],"JSON is text. Functions can’t be written as text, so they’re silently dropped."],
+[5,`console.log(typeof NaN, NaN === NaN);`,"number false",["NaN true","number true","undefined false"],"NaN is a number, and the only value not equal to itself."],
+[5,`console.log(typeof null);`,"object",["null","undefined","number"],"A famous quirk. null means empty on purpose, but typeof says object."],
+[5,`console.log(parseInt('42px'), parseInt('px42'));`,"42 NaN",["NaN NaN","42 42","42px NaN"],"parseInt reads from the front and stops at the first non-number."],
+[5,`const r = Number('hello');
+console.log(Number.isNaN(r), Number.isNaN(0));`,"true false",["false false","true true","false true"],"A strict detector says true for NaN only. Zero is not NaN."],
+[6,`console.log('  zoya  '.trim() === 'zoya');`,"true",["false"],"trim cuts the spaces off both ends and hands back a new string."],
+[6,`console.log('Zoya@Gmail.com'.split('@')[0]);`,"Zoya",["Gmail.com","Zoya@","@"],"split gives ['Zoya', 'Gmail.com']. Index 0 is the username."],
+[6,`console.log('Zoya Khan'.slice(5), 'Zoya Khan'.length);`,"Khan 9",["Khan 8","Zoya 9","' Khan' 9"],"slice(5) runs from index 5 to the end. The space counts, so length is 9."],
+[6,`console.log(['Zoya', 'Khan'].join('-'));`,"Zoya-Khan",["Zoya Khan","['Zoya-Khan']","ZoyaKhan"],"join is the opposite of split. You choose what goes between."],
+[7,`console.log(Math.floor(-2.5));`,"-3",["-2","-2.5","2"],"floor goes to the smaller number, and -3 is smaller than -2.5."],
+[7,`console.log(Math.round(99.7), Math.ceil(99.1));`,"100 100",["99 100","100 99","99 99"],"round goes to the nearest. ceil always goes up."],
+[7,`Math.floor(Math.random() * 6) + 1`,"Whole numbers 1 to 6",["0 to 5","0 to 6","1 to 7"],"random * 6 is 0 up to just under 6. floor makes 0 to 5. +1 shifts it to 1 to 6."],
+[8,`console.log(new Set(['js', 'css', 'js']).size);`,"2",["3","1","Error"],"A Set keeps each value once. size is a property."],
+[8,`const m = new Map();
+m.set(1, 'one');
+console.log(m.get('1'));`,"undefined",["one","1","Error"],"Map keeps the number 1 and the string '1' as different keys."],
+[8,`const m = new Map();
+m.set({ n: 1 }, 90);
+console.log(m.get({ n: 1 }));`,"undefined",["90","Error","null"],"The second object looks the same but is a new address, so the Map finds nothing."],
+[9,`let a = 5;
+let b = a++;
+console.log(a, b);`,"6 5",["6 6","5 5","5 6"],"a++ hands over the old value (5) and then adds one."],
+[9,`let a = 5;
+let c = ++a;
+console.log(a, c);`,"6 6",["6 5","5 5","5 6"],"++a adds first, then hands over the new value."],
+[9,`console.log([] instanceof Array, ({}) instanceof Array);`,"true false",["true true","false false","false true"],"instanceof asks: was this built from that recipe? typeof can’t tell these apart."]
+];
+var cur=-1,st={};
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function chips(){var c=document.getElementById("chips");c.innerHTML="";["All"].concat(T).forEach(function(n,i){var b=document.createElement("button");b.className="chip";b.textContent=n;b.setAttribute("aria-pressed",String(i-1===cur));b.onclick=function(){cur=i-1;chips();draw()};c.appendChild(b)})}
+function score(){var a=0,r=0;D.forEach(function(q,i){if(cur>=0&&q[0]!==cur)return;if(st[i]!==undefined){a++;if(st[i])r++}});document.getElementById("score").textContent="Correct "+r+" of "+a+" answered";}
+function draw(){var L=document.getElementById("list");L.innerHTML="";D.forEach(function(q,i){if(cur>=0&&q[0]!==cur)return;
+var card=document.createElement("section");card.className="q";
+var tg=document.createElement("p");tg.className="tag";tg.textContent=T[q[0]];card.appendChild(tg);
+var pre=document.createElement("pre");pre.textContent=q[1];card.appendChild(pre);
+var ask=document.createElement("p");ask.className="ask";ask.textContent="What does this give?";card.appendChild(ask);
+var ops=document.createElement("div");ops.className="opts";card.appendChild(ops);
+var why=document.createElement("p");why.className="why";why.hidden=true;card.appendChild(why);
+var btns=[];
+shuf([q[2]].concat(q[3])).forEach(function(o){var b=document.createElement("button");b.className="opt";b.textContent=o;btns.push(b);
+b.onclick=function(){var good=o===q[2];st[i]=good;btns.forEach(function(x){x.disabled=true;if(x.textContent===q[2])x.classList.add("ok")});if(!good)b.classList.add("bad");
+why.hidden=false;why.innerHTML="";var s=document.createElement("b");s.textContent=good?"Yes. ":"Not quite. ";if(!good)s.className="x";why.appendChild(s);why.appendChild(document.createTextNode(good?q[4]:"It prints "+q[2]+". "+q[4]));score()};
+ops.appendChild(b)});
+L.appendChild(card)});score()}
+document.getElementById("reset").onclick=function(){D.forEach(function(q,i){if(cur<0||q[0]===cur)delete st[i]});draw()};
+chips();draw();
+</script>
+</body>
+</html>

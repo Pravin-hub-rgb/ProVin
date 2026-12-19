@@ -150,7 +150,7 @@ export const javascriptSubject: Subject = {
       openByDefault: false,
       lectures: [
         {
-          id: "js-lec20",
+          id: "js-lec47",
           title: "4.1 Array Methods",
           path: "docs/coding/JS/Phase 4 - Arrays Objects & Functional Patterns/4.1 Array Methods.md",
         },
@@ -242,7 +242,7 @@ export const javascriptSubject: Subject = {
           path: "docs/coding/JS/Phase 5 - DOM & Browser/5.7 Project - Form Submission.md",
         },
         {
-          id: "js-lec35",
+          id: "js-lec48",
           title: "5.9 Project - Card Stack",
           path: "docs/coding/JS/Phase 5 - DOM & Browser/5.9 Project - Card Stack.md",
         }
@@ -254,7 +254,7 @@ export const javascriptSubject: Subject = {
       openByDefault: false,
       lectures: [
         {
-          id: "js-lec35",
+          id: "js-lec49",
           title: "6.1 Modules (import / export)",
           path: "docs/coding/JS/Phase 6 - Advanced Topics/6.1 Modules import export.md",
         },
@@ -286,7 +286,7 @@ export const javascriptSubject: Subject = {
       openByDefault: false,
       lectures: [
         {
-          id: "js-lec40",
+          id: "js-lec50",
           title: "7.1 ES6 Overview",
           path: "docs/coding/JS/Phase 7 - ES6 & Modern JavaScript/7.1 ES6 Overview.md",
         },

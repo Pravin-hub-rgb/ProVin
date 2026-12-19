@@ -87,12 +87,27 @@ Video 1, middle. What values look like, how you compare them, how you branch and
 
 Video 1, closing stretch. The tools you will use every day — and the object block that leads into DOM. **(Lectures written.)**
 
-- 4.1 Functions — all forms (declaration, expression, arrow, defaults, rest, templates)
-- 4.2 Arrays (create, add/remove, iterate)
-- 4.3 Objects (create, dot vs bracket, nested, dynamic keys)
-- 4.4 Destructuring & spread
-- 4.5 Shallow vs deep copy, optional chaining
-- 4.6 Objects practice & confusions (for…in, Object.entries, nested access, safe `?.`)
+- 4.1 Functions — write it once (declare vs call, parameters, return, the grade chain collapsed)
+- 4.2 Arrays and objects (the quiet lie, labeled pairs, methods, `const` locking)
+- 4.3 References — one object, many names (value copy vs reference copy)
+- 4.4 Copying the tools (manual copy, `Object.keys`, shallow trap, `structuredClone`)
+- 4.5 The array toolkit (mutators in pair order, splice, readers, the falsy-zero trap)
+- 4.6 Three ways to write a function (declaration → expression → arrow → hoisting)
+- 4.7 Sort and the comparator (text by default, `a - b`'s sign, three shapes)
+- 4.8 Callbacks and pure functions (higher-order, inline, purity)
+- 4.9 Guard clauses (bad cases first, `||` ordering)
+- 4.10 Filter, map, and reduce (fresh start, chaining one at a time)
+- 4.11 Destructuring, spread, and rest (seven places, the shallow wall, `?.`)
+- 4.12 Object entries and values (the three-move plan collapses)
+- 4.13 Empty values and converting (`null` vs `undefined`, `Number`/`String`/`Boolean`, NaN detection)
+- 4.14 Strings (never-changes law, split/join, backticks, `toLowerCase` returns, slice vs splice)
+- 4.15 Math and default parameters (rounding, the dice recipe, the self-filling slot)
+- 4.16 Comparing objects (`===` on references, the hand-built comparer, recursion deferred)
+- 4.17 Freeze, delete, Set, and Map (the silent lock, unique values, honest keys)
+- 4.18 JSON (text that travels, stringify/parse, the second deep-copy way)
+- 4.19 Loops and grid arrays (`forEach`, `reverse`, grids, `for...of` fresh start)
+- 4.20 instanceof and phase wrap (`typeof`'s blind spot, the three leftovers home)
+- 4.21 Interactive playground (sidebar entry — 37 questions across 10 topics, predict then reveal)
 
 ## Phase 5 — DOM & Events
 

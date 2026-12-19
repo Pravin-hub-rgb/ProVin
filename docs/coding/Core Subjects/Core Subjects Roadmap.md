@@ -21,17 +21,26 @@
 
 ---
 
-## Batch 1 — DBMS (6 notes)
+## Batch 1 — DBMS (17 notes)
 
 | # | Topic | File |
 |---|---|---|
-| 1.0 | Overview | [1.0 DBMS — Kya Seekhenge.md](Batch%201%20-%20DBMS/1.0%20DBMS%20—%20Kya%20Seekhenge.md) |
-| 1.1 | DBMS vs RDBMS + Keys | [1.1 DBMS vs RDBMS + Keys.md](Batch%201%20-%20DBMS/1.1%20DBMS%20vs%20RDBMS%20+%20Keys.md) |
-| 1.2 | Normalization (1NF, 2NF, 3NF, BCNF) | [1.2 Normalization.md](Batch%201%20-%20DBMS/1.2%20Normalization%20(1NF,%202NF,%203NF,%20BCNF).md) |
-| 1.3 | Joins (INNER, LEFT, RIGHT, FULL, SELF) | [1.3 Joins.md](Batch%201%20-%20DBMS/1.3%20Joins%20(INNER,%20LEFT,%20RIGHT,%20FULL,%20SELF).md) |
-| 1.4 | Indexing | [1.4 Indexing.md](Batch%201%20-%20DBMS/1.4%20Indexing%20—%20Fast%20Lookup%20Ka%20Raaz.md) |
-| 1.5 | Transactions + ACID | [1.5 Transactions + ACID.md](Batch%201%20-%20DBMS/1.5%20Transactions%20+%20ACID.md) |
-| 1.6 | SQL vs NoSQL | [1.6 SQL vs NoSQL.md](Batch%201%20-%20DBMS/1.6%20SQL%20vs%20NoSQL.md) |
+| 1.0 | Gist Flow — the whole subject at one glance | [1.0 DBMS — The Gist Flow.md](Batch%201%20-%20DBMS/1.0%20DBMS%20—%20The%20Gist%20Flow.md) |
+| 1.1 | DBMS vs RDBMS | [1.1 DBMS vs RDBMS.md](Batch%201%20-%20DBMS/1.1%20DBMS%20vs%20RDBMS.md) |
+| 1.2 | Keys (Primary, Foreign, Composite…) | [1.2 Keys.md](Batch%201%20-%20DBMS/1.2%20Keys.md) |
+| 1.3 | ER Diagrams | [1.3 ER Diagrams.md](Batch%201%20-%20DBMS/1.3%20ER%20Diagrams.md) |
+| 1.4 | Normalization (1NF, 2NF, 3NF, BCNF) | [1.4 Normalization.md](Batch%201%20-%20DBMS/1.4%20Normalization%20(1NF,%202NF,%203NF,%20BCNF).md) |
+| 1.5 | SQL Basics (setup → CRUD) | [1.5 SQL Basics.md](Batch%201%20-%20DBMS/1.5%20SQL%20Basics.md) |
+| 1.6 | SQL — Grouping + Filters | [1.6 SQL — Grouping + Filters.md](Batch%201%20-%20DBMS/1.6%20SQL%20—%20Grouping%20+%20Filters.md) |
+| 1.7 | Joins (INNER, LEFT, RIGHT, FULL, SELF) + Subqueries | [1.7 Joins.md](Batch%201%20-%20DBMS/1.7%20Joins%20(INNER,%20LEFT,%20RIGHT,%20FULL,%20SELF).md) |
+| 1.8 | SQL vs NoSQL | [1.8 SQL vs NoSQL.md](Batch%201%20-%20DBMS/1.8%20SQL%20vs%20NoSQL.md) |
+| 1.9 | Scaling + CAP | [1.9 Scaling + CAP.md](Batch%201%20-%20DBMS/1.9%20Scaling%20+%20CAP.md) |
+| 1.10 | Transactions + ACID | [1.10 Transactions + ACID.md](Batch%201%20-%20DBMS/1.10%20Transactions%20+%20ACID.md) |
+| 1.11 | Isolation Levels | [1.11 Isolation Levels.md](Batch%201%20-%20DBMS/1.11%20Isolation%20Levels.md) |
+| 1.12 | Concurrency — Lost Update + Locks | [1.12 Concurrency.md](Batch%201%20-%20DBMS/1.12%20Concurrency%20—%20Lost%20Update%20+%20Locks.md) |
+| 1.13 | Indexing | [1.13 Indexing.md](Batch%201%20-%20DBMS/1.13%20Indexing%20—%20Fast%20Lookup%20Ka%20Raaz.md) |
+| 1.14 | B+ Trees | [1.14 B+ Trees.md](Batch%201%20-%20DBMS/1.14%20B%2B%20Trees.md) |
+| 1.15 | Interactive — Shop Register + B+ Tree | [1.15 Interactive.md](Batch%201%20-%20DBMS/1.15%20Interactive%20—%20Shop%20Register%20+%20B%2B%20Tree.md) |
 
 ---
 
@@ -84,7 +93,7 @@
 
 ---
 
-## Total: 23 notes across 4 batches
+## Total: 43 notes across 4 batches
 
 ### Style Guide
 - **Tone:** Hinglish, peer-to-peer, senior dev explaining to junior
