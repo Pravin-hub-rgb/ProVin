@@ -21,7 +21,7 @@
 
 ---
 
-## Batch 1 — DBMS (17 notes)
+## Batch 1 — DBMS (16 notes)
 
 | # | Topic | File |
 |---|---|---|
@@ -66,7 +66,7 @@
 
 ---
 
-## Batch 3 — OOP (6 notes)
+## Batch 3 — OOP (7 notes)
 
 | # | Topic | File |
 |---|---|---|
@@ -80,20 +80,32 @@
 
 ---
 
-## Batch 4 — Operating Systems (5 notes)
+## Batch 4 — Operating Systems (18 notes)
 
 | # | Topic | File |
 |---|---|---|
-| 4.0 | Overview | [4.0 OS — Kya Seekhenge.md](Batch%204%20-%20Operating%20Systems/4.0%20OS%20—%20Kya%20Seekhenge.md) |
-| 4.1 | Process vs Thread | [4.1 Process vs Thread.md](Batch%204%20-%20Operating%20Systems/4.1%20Process%20vs%20Thread.md) |
-| 4.2 | Deadlock (4 Conditions) | [4.2 Deadlock.md](Batch%204%20-%20Operating%20Systems/4.2%20Deadlock%20—%204%20Conditions.md) |
-| 4.3 | Memory Management Basics | [4.3 Memory Management.md](Batch%204%20-%20Operating%20Systems/4.3%20Memory%20Management%20Basics.md) |
-| 4.4 | Process States + Context Switching | [4.4 Process States.md](Batch%204%20-%20Operating%20Systems/4.4%20Process%20States%20+%20Context%20Switching.md) |
-| 4.5 | CPU Scheduling Algorithms | [4.5 CPU Scheduling.md](Batch%204%20-%20Operating%20Systems/4.5%20CPU%20Scheduling%20Algorithms.md) |
+| 4.0 | Gist Flow | [4.0 OS — The Gist Flow.md](Batch%204%20-%20Operating%20Systems/4.0%20OS%20—%20The%20Gist%20Flow.md) |
+| 4.1 | What is an OS | [4.1 What is an OS.md](Batch%204%20-%20Operating%20Systems/4.1%20What%20is%20an%20OS.md) |
+| 4.2 | History — From ENIAC to Personal Computers | [4.2 History.md](Batch%204%20-%20Operating%20Systems/4.2%20History%20—%20From%20ENIAC%20to%20Personal%20Computers.md) |
+| 4.3 | Kernel Mode & User Mode | [4.3 Kernel Mode.md](Batch%204%20-%20Operating%20Systems/4.3%20Kernel%20Mode%20%26%20User%20Mode.md) |
+| 4.4 | System Calls | [4.4 System Calls.md](Batch%204%20-%20Operating%20Systems/4.4%20System%20Calls.md) |
+| 4.5 | Program vs Process & the PCB | [4.5 Program vs Process.md](Batch%204%20-%20Operating%20Systems/4.5%20Program%20vs%20Process%20%26%20the%20PCB.md) |
+| 4.6 | Threads & the Node.js Angle | [4.6 Threads.md](Batch%204%20-%20Operating%20Systems/4.6%20Threads%20%26%20the%20Node.js%20Angle.md) |
+| 4.7 | Process States | [4.7 Process States.md](Batch%204%20-%20Operating%20Systems/4.7%20Process%20States.md) |
+| 4.8 | Context Switching | [4.8 Context Switching.md](Batch%204%20-%20Operating%20Systems/4.8%20Context%20Switching.md) |
+| 4.9 | CPU Scheduling (SJF, FCFS, Round Robin) | [4.9 CPU Scheduling.md](Batch%204%20-%20Operating%20Systems/4.9%20CPU%20Scheduling%20—%20SJF,%20FCFS,%20Round%20Robin.md) |
+| 4.10 | Inter-Process Communication | [4.10 Inter-Process Communication.md](Batch%204%20-%20Operating%20Systems/4.10%20Inter-Process%20Communication.md) |
+| 4.11 | Race Conditions & Mutex | [4.11 Race Conditions & Mutex.md](Batch%204%20-%20Operating%20Systems/4.11%20Race%20Conditions%20%26%20Mutex.md) |
+| 4.12 | Semaphores & Atomic Operations | [4.12 Semaphores.md](Batch%204%20-%20Operating%20Systems/4.12%20Semaphores%20%26%20Atomic%20Operations.md) |
+| 4.13 | Deadlock (4 Conditions) | [4.13 Deadlock.md](Batch%204%20-%20Operating%20Systems/4.13%20Deadlock%20%26%20The%20Four%20Conditions.md) |
+| 4.14 | Memory & Paging | [4.14 Memory & Paging.md](Batch%204%20-%20Operating%20Systems/4.14%20Memory%20%26%20Paging.md) |
+| 4.15 | Virtual Memory & Thrashing | [4.15 Virtual Memory.md](Batch%204%20-%20Operating%20Systems/4.15%20Virtual%20Memory%20%26%20Thrashing.md) |
+| 4.16 | File Systems | [4.16 File Systems.md](Batch%204%20-%20Operating%20Systems/4.16%20File%20Systems.md) |
+| 4.17 | The OS Family Tree | [4.17 The OS Family Tree.md](Batch%204%20-%20Operating%20Systems/4.17%20The%20OS%20Family%20Tree.md) |
 
 ---
 
-## Total: 43 notes across 4 batches
+## Total: 56 notes across 4 batches
 
 ### Style Guide
 - **Tone:** Hinglish, peer-to-peer, senior dev explaining to junior

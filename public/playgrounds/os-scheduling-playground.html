@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OS Scheduling Playground — FCFS, SJF and Round Robin</title>
+<style>
+:root{--bg:#f2f6f9;--fg:#13202b;--mut:#5a6b78;--card:#fff;--bd:#c9d6df;--ac:#0f766e;--ac2:#b45309;--bad:#b91c1c;--ok:#15803d;color-scheme:light;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a22;--fg:#e6eef4;--mut:#93a4b1;--card:#17252f;--bd:#2c4150;--ac:#2dd4bf;--ac2:#fbbf24;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.5rem;margin:.3em 0}h2{font-size:1.15rem;margin:1.2em 0 .3em}
+p{margin:.5em 0;max-width:70ch}
+.sub{color:var(--mut)}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+label{color:var(--mut);font-size:.92rem}
+input{font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);width:170px}
+#quantum{width:70px}
+.rule{background:var(--bg);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:6px;padding:10px 12px;margin:8px 0}
+.rule b{color:var(--ac)}
+.gantt{display:flex;width:100%;border:1px solid var(--bd);border-radius:6px;overflow:hidden;min-height:44px;margin-top:6px}
+.seg{display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.9rem;border-right:1px solid rgba(0,0,0,.25);white-space:nowrap;overflow:hidden}
+.seg:last-child{border-right:none}
+.axis{display:flex;width:100%;margin-top:3px;font-size:.78rem;color:var(--mut)}
+.axis span{flex:none;transform:translateX(-50%)}
+.axis span:last-child{transform:translateX(-100%)}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-size:.95rem}
+th,td{border:1px solid var(--bd);padding:6px 8px;text-align:center}
+th{background:var(--bg)}
+td:first-child{font-weight:600}
+.avg{font-weight:600;color:var(--ac2)}
+.tip{border-left:4px solid var(--ac2);background:var(--bg);border-radius:6px;padding:9px 12px;margin:8px 0;font-size:.95rem}
+.say{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;margin:8px 0}
+.say a{color:var(--ac)}
+.ok{color:var(--ok);font-weight:600}
+.err{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>OS Scheduling Playground — FCFS, SJF &amp; Round Robin</h1>
+<p class="sub">Three processes enter the ready queue at time 0. Pick a rule, watch the Gantt chart draw itself, then read the waiting times — each algorithm is a fix for the problem before it.</p>
+
+<div class="card">
+  <div class="row">
+    <b>Rule:</b>
+    <button id="bFCFS" class="on">FCFS</button>
+    <button id="bSJF">SJF (shortest first)</button>
+    <button id="bRR">Round Robin</button>
+  </div>
+  <div class="rule" id="ruleText"></div>
+  <div class="row">
+    <label>Burst times (seconds, comma separated):</label>
+    <input id="bursts" value="20, 2, 2">
+    <label id="qLabel" style="display:none">Slice:</label>
+    <input id="quantum" value="2" style="display:none">
+    <button id="run">Run</button>
+    <button id="convoy">Load convoy example (20,2,2)</button>
+    <button id="rrdemo">Load RR demo (6,3,1)</button>
+  </div>
+  <div id="msg"></div>
+</div>
+
+<div class="card" id="out" style="display:none">
+  <h2>Gantt chart</h2>
+  <div class="gantt" id="gantt"></div>
+  <div class="axis" id="axis"></div>
+  <h2>Waiting &amp; turnaround time</h2>
+  <p class="sub" style="font-size:.9rem">Arrival is 0 for everyone, so turnaround (completion − arrival) is just completion. Waiting = turnaround − burst.</p>
+  <table id="tbl"></table>
+  <div class="tip" id="tip"></div>
+</div>
+
+<div class="card">
+  <h2>Say it back</h2>
+  <div class="say">
+    <p><b>1.</b> P1 takes 20s, P2 and P3 take 2s each, all arriving together. Under FCFS, how long does P2 wait — and what is that problem called?</p>
+    <button data-a="a1">Show answer</button>
+    <p id="a1" style="display:none">P1 runs first for the full 20s, so <span class="ok">P2 waits 20 seconds</span> for a 2-second job (P3 waits 22). One long job at the front holds everyone up — the <b>convoy effect</b>, like a slow truck nobody may overtake.</p>
+  </div>
+  <div class="say">
+    <p><b>2.</b> With Round Robin and a 2-second slice on the same three jobs, how long does P2 wait — and what does every slice end cost?</p>
+    <button data-a="a2">Show answer</button>
+    <p id="a2" style="display:none">P1 runs 0–2, back of the line; P2 runs 2–4 and finishes — so <span class="ok">P2 waits only 2 seconds</span>, not 20. But every slice end is a <b>context switch</b>, which does no real work, so the slice can't be too tiny.</p>
+  </div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const PAL=["#0f766e","#b45309","#7c3aed","#1d4ed8","#be123c","#0e7490"];
+let algo="FCFS";
+
+const RULES={
+FCFS:"<b>First Come, First Served.</b> Whoever arrived first runs first, and runs until done — no cutting in line. Fair about order, but one long job at the front makes every short job behind it wait (the convoy effect).",
+SJF:"<b>Shortest Job First (non-preemptive).</b> Pick the smallest burst and run it to completion, repeat. Lowest average waiting time of the three — but a long process keeps getting skipped while shorter ones arrive, so it can <i>starve</i>.",
+RR:"<b>Round Robin.</b> Everyone gets a small slice of the CPU, then goes to the back of the line. Nobody starves and nobody is trapped behind a long one — but every slice end is a context switch, so the slice can't be too small."};
+
+function setAlgo(a){algo=a;
+  $("#bFCFS").classList.toggle("on",a==="FCFS");
+  $("#bSJF").classList.toggle("on",a==="SJF");
+  $("#bRR").classList.toggle("on",a==="RR");
+  $("#ruleText").innerHTML=RULES[a];
+  const rr=a==="RR";$("#qLabel").style.display=rr?"":"none";$("#quantum").style.display=rr?"":"none";
+}
+$("#bFCFS").onclick=()=>setAlgo("FCFS");
+$("#bSJF").onclick=()=>setAlgo("SJF");
+$("#bRR").onclick=()=>setAlgo("RR");
+$("#convoy").onclick=()=>{$("#bursts").value="20, 2, 2";setAlgo("FCFS");run()};
+$("#rrdemo").onclick=()=>{$("#bursts").value="6, 3, 1";setAlgo("RR");$("#quantum").value="2";run()};
+
+function schedule(){
+  const b=$("#bursts").value.split(",").map(s=>parseInt(s.trim(),10));
+  if(!b.length||b.some(x=>isNaN(x)||x<=0))return{err:"Enter burst times like <b>6, 3, 1</b> — positive numbers only."};
+  const n=b.length,q=parseInt($("#quantum").value,10);
+  if(algo==="RR"&&(isNaN(q)||q<=0))return{err:"The slice must be a positive number."};
+  const segs=[],done=new Array(n).fill(-1),comp=new Array(n).fill(0);
+  if(algo==="FCFS"){let t=0;b.forEach((x,i)=>{segs.push({i,s:t,e:t+x});t+=x;comp[i]=t})}
+  else if(algo==="SJF"){const order=b.map((x,i)=>({x,i})).sort((a,c)=>a.x-c.x||a.i-c.i);let t=0;
+    order.forEach(p=>{segs.push({i:p.i,s:t,e:t+p.x});t+=p.x;comp[p.i]=t})}
+  else{const rem=b.slice();const order=b.map((x,i)=>i);let t=0,guard=0;
+    while(rem.some(r=>r>0)&&guard++<10000){
+      for(const i of order){if(rem[i]<=0)continue;
+        const run=Math.min(q,rem[i]);segs.push({i,s:t,e:t+run});t+=run;rem[i]-=run;
+        if(rem[i]===0)comp[i]=t}}
+  }
+  const wait=comp.map((c,i)=>c-b[i]);
+  return{b,segs,comp,wait};
+}
+
+function run(){
+  const r=schedule();
+  if(r.err){$("#msg").innerHTML='<p class="err">'+r.err+"</p>";$("#out").style.display="none";return}
+  $("#msg").innerHTML="";
+  const total=r.segs[r.segs.length-1].e;
+  const g=$("#gantt");g.innerHTML="";
+  r.segs.forEach(s=>{const d=document.createElement("div");d.className="seg";
+    d.style.flex=(s.e-s.s);d.style.background=PAL[s.i%PAL.length];d.style.color="#fff";
+    d.textContent="P"+(s.i+1);d.title="P"+(s.i+1)+" ran "+s.s+"–"+s.e+" ("+(s.e-s.s)+"s)";
+    g.appendChild(d)});
+  const ax=$("#axis");ax.innerHTML="";
+  const marks=[0];r.segs.forEach(s=>{if(marks[marks.length-1]!==s.s)marks.push(s.s);if(marks[marks.length-1]!==s.e)marks.push(s.e)});
+  marks.forEach(m=>{const sp=document.createElement("span");sp.style.width=(m===0?0:(m===total?0:0))+"";
+    sp.textContent=m;ax.appendChild(sp)});
+  ax.style.display="flex";
+  // position marks along the axis
+  ax.innerHTML="";marks.forEach((m,idx)=>{const sp=document.createElement("span");
+    sp.style.position="absolute";sp.style.left=(m/total*100)+"%";
+    sp.textContent=m;ax.appendChild(sp)});
+  ax.style.position="relative";ax.style.height="18px";
+  let h="<tr><th>Process</th><th>Burst</th><th>Waiting</th><th>Turnaround</th></tr>";
+  r.b.forEach((x,i)=>{h+="<tr><td>P"+(i+1)+"</td><td>"+x+"</td><td>"+r.wait[i]+"</td><td>"+r.comp[i]+"</td></tr>"});
+  const avgW=(r.wait.reduce((a,c)=>a+c,0)/r.b.length).toFixed(2);
+  const avgT=(r.comp.reduce((a,c)=>a+c,0)/r.b.length).toFixed(2);
+  h+='<tr><td colspan="2" class="avg">Average</td><td class="avg">'+avgW+'</td><td class="avg">'+avgT+"</td></tr>";
+  $("#tbl").innerHTML=h;
+  let tip="";
+  if(algo==="FCFS")tip="<b>Notice:</b> the 20s job went first, so the two 2-second jobs sat behind it — P2's waiting time equals P1's entire burst. That's the convoy effect. Swap to SJF and watch the average waiting time drop.";
+  else if(algo==="SJF")tip="<b>Notice:</b> shortest jobs first gives the lowest average waiting time. Now keep adding small jobs to the input (say <b>20, 2, 2, 1, 1, 1</b>) — the 20s job keeps getting pushed back. If shorter jobs never stop arriving, it waits forever: <b>starvation</b>.";
+  else tip="<b>Notice:</b> nobody waits for a whole job — only for a slice. Load the convoy example (20, 2, 2) under FCFS first, then switch to RR: P2's waiting collapses from 20 to 2. Count the segments: each one is a context switch, pure overhead, which is why the slice can't be a microsecond.";
+  $("#tip").innerHTML=tip;
+  $("#out").style.display="";
+}
+$("#run").onclick=run;
+document.querySelectorAll(".say button").forEach(b=>b.onclick=()=>{const p=$("#"+b.dataset.a);p.style.display=p.style.display==="none"?"":"none"});
+setAlgo("FCFS");run();
+</script>
+</body>
+</html>

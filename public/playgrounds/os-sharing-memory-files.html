@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OS Part 2: Sharing, Memory, Files</title>
+<meta name="claude:search" content="Interactive study page, part 2 of 2, on operating systems: inter-process communication, race conditions, mutex vs semaphore, deadlock, paging, virtual memory, thrashing and file systems. Each topic has a short story, a hands-on demo and a say-it-back check. Blueprint-notebook look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f6f9;--fg:#13202b;--mut:#5a6b78;--card:#fff;--bd:#c9d6df;--ac:#0f766e;--ac2:#b45309;--bad:#b91c1c;--ok:#15803d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a22;--fg:#e6eef4;--mut:#93a4b1;--card:#17252f;--bd:#2c4150;--ac:#2dd4bf;--ac2:#fbbf24;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a22;--fg:#e6eef4;--mut:#93a4b1;--card:#17252f;--bd:#2c4150;--ac:#2dd4bf;--ac2:#fbbf24;--bad:#f87171;--ok:#4ade80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.6rem;margin:.2em 0}h2{font-size:1.2rem;margin:.2em 0}p{margin:.5em 0;max-width:68ch}
+.sub{color:var(--mut)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav button{flex:none}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ac)}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}button:disabled{opacity:.4;cursor:default}
+section{display:none;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:16px;margin-top:8px}
+section.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.box{border:1px solid var(--bd);border-radius:6px;padding:10px;background:var(--bg);min-height:46px;margin:8px 0}
+.cells{display:flex;gap:8px;flex-wrap:wrap}
+.cell{flex:1;min-width:64px;text-align:center;padding:12px 4px;border:2px dashed var(--bd);border-radius:6px;font-weight:600}
+.cell.hit{border-color:var(--ok);border-style:solid}.cell.new{border-color:var(--bad);border-style:solid}.cell.hl{background:var(--ac);color:#fff;border-color:var(--ac);border-style:solid}
+.grid{display:grid;grid-template-columns:repeat(16,1fr);gap:3px}
+.blk{aspect-ratio:1;border:1px solid var(--bd);border-radius:2px;font-size:.6rem;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.blk.hl{background:var(--ac);color:#fff;border-color:var(--ac)}
+.log{font-size:.92rem;color:var(--mut);margin:0;padding-left:18px}
+details{border-top:1px dashed var(--bd);margin-top:14px;padding-top:10px}summary{cursor:pointer;font-weight:600}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}
+select,input[type=number]{font:inherit;padding:5px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)}
+</style>
+</head>
+<body>
+<main>
+<h1>OS Part 2: Sharing, Memory, Files</h1>
+<p class="sub">Eight topics. Sharing first (IPC to deadlock), then memory (paging to thrashing), then files. Story, demo, then say it back.</p>
+<nav id="nav"></nav><div id="app"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(l,f,p)=>{const b=E("button",0,l);b.onclick=f;p&&p.append(b);return b};
+const cells=(n,fn)=>{const c=E("div","cells");for(let i=0;i<n;i++){const x=E("div","cell");fn(x,i);c.append(x)}return c};
+
+const T=[
+{n:"8 IPC",
+s:"Each process lives behind its own memory fence, so one can’t read another’s data. But sometimes they must talk. The OS is the only one who can reach across. Way one: message passing, where every message goes through the OS with a system call. Way two: shared memory, where the OS sets up one box both can read and write. After setup it needs no system call per message, so it’s faster.",
+q:"Say it back: why is shared memory faster than message passing?",a:"After setup, processes read and write the box directly. Message passing needs a system call for every message.",
+d(el){const r=E("div","row"),n=E("input");n.type="number";n.value=5;n.min=1;n.max=50;n.style.width="70px";const o=E("div","box");
+const go=k=>{const m=Math.max(1,+n.value||1);o.innerHTML=k?`Shared memory, ${m} messages: <b>1</b> setup call, then <b>0</b> per message.`:`Message passing, ${m} messages: <b>${m}</b> system calls (one each).`};
+r.append(E("span",0,"Messages to send:"),n);btn("Message passing",()=>go(0),r);btn("Shared memory",()=>go(1),r);el.append(r,o)}},
+{n:"9 Race condition",
+s:"When two processes use the same shared data at once, the result can depend on who gets there first. Here a shared number starts at 10. A and B each add 1, so the answer should be 12. If both read 10 before either writes, both write 11, and one update is lost. A race condition is when the outcome depends on the order of steps.",
+q:"Say it back: what is a race condition?",a:"Two or more processes or threads use shared data at the same time, and the result depends on timing or order.",
+d(el){let i=0;const mx=E("input");mx.type="checkbox";const lb=E("label");lb.append(mx," Use a lock (mutex)");const v=E("div","box"),ol=E("ol","log"),res=E("p");
+const seq=()=>mx.checked?[["A locks",10],["A reads 10",10],["A writes 11",11],["A unlocks",11],["B locks",11],["B reads 11",11],["B writes 12",12],["B unlocks",12]]:[["A reads 10",10],["B reads 10 (A hasn’t written yet)",10],["A writes 11",11],["B writes 11",11]];
+const rs=()=>{i=0;ol.innerHTML="";res.textContent="";v.innerHTML="Shared value: <b>10</b>";st.disabled=false};
+const st=btn("Next step",()=>{const s=seq();if(i>=s.length)return;ol.append(E("li",0,s[i][0]));v.innerHTML=`Shared value: <b>${s[i][1]}</b>`;i++;if(i==s.length){res.innerHTML=s[i-1][1]==12?'<span class="ok">12. Correct.</span>':'<span class="bad">11. One update was lost.</span> Tick the lock and run it again.';st.disabled=true}});
+mx.onchange=rs;const r=E("div","row");r.append(lb,st);btn("Restart",rs,r);el.append(r,v,ol,res);rs()}},
+{n:"10 Mutex vs semaphore",
+s:"The part of code that touches shared data is the critical section. A mutex is a lock that lets only one process in at a time. If you have several identical resources, say 3 printers, you need a counter. That is a semaphore: it starts at the number of free resources, goes down when one is taken, up when released. At 0, the next process waits. The count is changed in one unbreakable (atomic) step, so two processes can’t both grab the last one.",
+q:"Say it back: when do you use a mutex, when a semaphore?",a:"One resource, one at a time: mutex. A limited number N of identical resources: semaphore starting at N.",
+d(el){const sel=E("select");["Mutex (1 slot)","Semaphore (3 slots)"].forEach(x=>sel.append(E("option",0,x)));let use=0,wait=0,id=0;const c=E("div","box"),r=E("div","row");
+const N=()=>sel.value[0]=="M"?1:3;const dr=()=>c.innerHTML=`Free count: <b>${N()-use}</b> of ${N()}. Inside: <b>${use}</b>. Waiting: <b>${wait}</b>.`;
+sel.onchange=()=>{use=wait=0;dr()};btn("A process arrives",()=>{if(use<N())use++;else wait++;dr()},r);btn("A process leaves",()=>{if(use>0){use--;if(wait>0){wait--;use++}}dr()},r);el.append(sel,r,c);dr()}},
+{n:"11 Deadlock",
+s:"Deadlock is when processes are stuck forever. Each holds a resource and waits for one another holds, so nobody releases. It needs four conditions together: mutual exclusion, hold and wait, no preemption, and circular wait. Break any one and it can’t happen.",
+q:"Say it back: name the four conditions.",a:"Mutual exclusion, hold and wait, no preemption, circular wait. All four must hold at once.",
+d(el){let D={};const r=E("div","row"),o=E("div","box","Nothing yet.");const pre=E("input");pre.type="checkbox";const lb=E("label");lb.append(pre," OS may take a resource away (preemption)");
+const A=[["a1","A takes File"],["b1","B takes Printer"],["a2","A asks for Printer"],["b2","B asks for File"]];const bs=A.map(x=>btn(x[1],()=>{D[x[0]]=1;bs.forEach(b=>0);bt[x[0]].disabled=true;chk()}));const bt={};A.forEach((x,i)=>{bt[x[0]]=bs[i];r.append(bs[i])});
+function chk(){let m=[];if(D.a1)m.push("A holds File.");if(D.b1)m.push("B holds Printer.");if(D.a2)m.push(D.b1?"A waits for Printer.":"A gets the Printer.");if(D.b2)m.push(D.a1?"B waits for File.":"B gets the File.");
+if(D.a1&&D.b1&&D.a2&&D.b2)m.push(pre.checked?'<span class="ok">The OS takes the Printer from B and gives it to A. A finishes, releases both, then B continues. No deadlock.</span>':'<span class="bad">Deadlock. Each holds what the other needs and nobody lets go.</span>');o.innerHTML=m.join("<br>")||"Nothing yet."}
+pre.onchange=chk;const r2=E("div","row");r2.append(lb);btn("Reset",()=>{D={};bs.forEach(b=>b.disabled=false);chk()},r2);el.append(r,r2,o)}},
+{n:"12 Paging",
+s:"RAM is cut into small equal slots called frames. A program is cut into same-size chunks called pages. A page can go into any free frame, so a program’s pages are scattered. The OS keeps a page table per process, listing which frame holds each page.",
+q:"Say it back: what are frames, pages, and the page table?",a:"Frames are RAM slots, pages are program chunks, and the page table maps each page to the frame that holds it.",
+d(el){const map=[5,2,7,0];const o=E("div","box","Click a page to look it up in the page table.");const pg=cells(4,(x,i)=>{x.textContent="Page "+i;x.style.cursor="pointer";x.onclick=()=>{[...ram.children].forEach((f,j)=>f.classList.toggle("hl",j==map[i]));o.textContent=`Page table: page ${i} → frame ${map[i]}`}});
+const ram=cells(8,(x,i)=>x.textContent="Frame "+i);el.append(E("b",0,"Program’s pages"),pg,E("br"),E("b",0,"RAM frames"),ram,o)}},
+{n:"13 Virtual memory",
+s:"Programs together can want more RAM than exists. The OS uses part of the disk as overflow (page file on Windows, swap on Linux). Only pages in use stay in RAM. If a program asks for a page that’s on disk, that’s a page fault. The OS fetches it, moving an old page out if RAM is full, and updates the page table. The program feels like it has more memory than it really does.",
+q:"Say it back: what is virtual memory in one sentence?",a:"The OS uses disk as extra RAM, keeps only the pages in use in RAM, and swaps others in and out via the page table.",
+d(el){let fr=[],f=0;const o=E("div","box","RAM has 3 frames. Request pages 1 to 6."),r=E("div","row");const fc=E("div","cells");
+const dr=(p,hit)=>{fc.innerHTML="";for(let i=0;i<3;i++){const x=E("div","cell"+(fr[i]!==undefined&&fr[i]===p?(hit?" hit":" new"):""),fr[i]!==undefined?"Page "+fr[i]:"empty");fc.append(x)}};
+for(let p=1;p<=6;p++)btn("Page "+p,()=>{const hit=fr.includes(p);if(hit)o.innerHTML=`Page ${p} is in RAM. <span class="ok">Hit.</span>`;else{f++;let out="";if(fr.length>=3)out=" Page "+fr.shift()+" moves out to disk.";fr.push(p);o.innerHTML=`<span class="bad">Page fault.</span> Page ${p} fetched from disk.${out} Faults: ${f}`}dr(p,hit)},r);
+btn("Reset",()=>{fr=[];f=0;dr();o.textContent="RAM has 3 frames. Request pages 1 to 6."},r);el.append(r,fc,o);dr()}},
+{n:"14 Thrashing",
+s:"If RAM is far too small for what’s running, the OS keeps pushing out a page that’s needed a moment later. It spends almost all its time swapping pages between disk and RAM, and the CPU sits idle waiting. Little real work gets done. That’s thrashing. The fix: more RAM, or run fewer programs.",
+q:"Say it back: what is thrashing?",a:"The OS spends most of its time swapping pages in and out, so almost no real work gets done.",
+d(el){let fr=[],f=0,h=0;const o=E("div","box","Run a workload."),r=E("div","row");const rq=p=>{if(fr.includes(p))h++;else{f++;if(fr.length>=3)fr.shift();fr.push(p)}};
+const rep=()=>{const n=f+h,rt=f/n;o.innerHTML=`Requests ${n}, faults ${f} (${Math.round(rt*100)}%). CPU doing real work: about <b>${Math.max(5,Math.round(100-rt*100))}%</b>.`+(rt>.6?'<br><span class="bad">Thrashing: most requests wait for the disk.</span>':'<br><span class="ok">Healthy: pages are mostly found in RAM.</span>')};
+const run=g=>{fr=[];f=h=0;for(let i=0;i<30;i++)rq(g(i));rep()};
+btn("Workload A: reuses 3 pages",()=>run(i=>1+i%3),r);btn("Workload B: jumps across 8 pages",()=>run(i=>1+((i*5+i%3)%8)),r);el.append(r,o,E("p","sub","Same 3 frames both times. Only the access pattern changes."))}},
+{n:"15 File systems",
+s:"A disk is a long row of numbered blocks, a few KB each. A file’s blocks can be scattered. A folder is a list of file names, each with an inode number. The inode is the file’s record: size, owner, and the ordered list of its blocks. Name, then inode, then blocks.",
+q:"Say it back: what path does the OS follow when you open a file?",a:"Folder row gives the inode number, the inode lists the blocks, the OS reads those blocks in order.",
+d(el){const bl=[3,19,20,41,57,58,33,9];let i=0;const X=["Folder: a list of names, each with an inode number.","Step 1. The folder row says: movie.mp4 → inode 4821.","Step 2. Inode 4821 holds size, owner, and the block list: 3, 19, 20, 41, 57, 58, 33, 9, …","Step 3. The OS reads those blocks, scattered, in that order. The movie plays."];const t=E("div","box"),g=E("div","grid");for(let k=0;k<64;k++)g.append(E("div","blk",k));
+const dr=()=>{t.textContent=X[i];[...g.children].forEach((b,k)=>b.classList.toggle("hl",i>=3&&bl.includes(k)));nx.disabled=i>=3};const nx=E("button",0,"Next step");nx.onclick=()=>{i++;dr()};const r=E("div","row");r.append(nx);btn("Restart",()=>{i=0;dr()},r);el.append(r,t,g);dr()}}
+];
+T.forEach((t,i)=>{btn(t.n,()=>show(i),$("#nav"));const s=E("section");s.append(E("h2",0,t.n),E("p",0,t.s));const d=E("div");t.d(d);s.append(d);const dt=E("details");dt.append(E("summary",0,t.q),E("p",0,t.a));s.append(dt);$("#app").append(s)});
+function show(i){document.querySelectorAll("section").forEach((s,j)=>s.classList.toggle("on",i==j));document.querySelectorAll("nav button").forEach((b,j)=>b.classList.toggle("on",i==j))}
+show(0);
+</script>
+</body>
+</html>

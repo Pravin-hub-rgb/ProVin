@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OS Part 1: Foundations to Scheduling</title>
+<meta name="claude:search" content="Interactive study page, part 1 of 2, on operating system basics: what an OS is, kernel and user mode, system calls, process vs thread, process states, context switching and CPU scheduling. Each topic has a short story, a hands-on demo and a say-it-back check. Blueprint-notebook look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f6f9;--fg:#13202b;--mut:#5a6b78;--card:#fff;--bd:#c9d6df;--ac:#0f766e;--ac2:#b45309;--bad:#b91c1c;--ok:#15803d;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a22;--fg:#e6eef4;--mut:#93a4b1;--card:#17252f;--bd:#2c4150;--ac:#2dd4bf;--ac2:#fbbf24;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a22;--fg:#e6eef4;--mut:#93a4b1;--card:#17252f;--bd:#2c4150;--ac:#2dd4bf;--ac2:#fbbf24;--bad:#f87171;--ok:#4ade80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.6rem;margin:.2em 0}h2{font-size:1.2rem;margin:.2em 0}p{margin:.5em 0;max-width:68ch}
+.sub{color:var(--mut)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav button{flex:none}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ac)}button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}button:disabled{opacity:.4;cursor:default}
+section{display:none;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:16px;margin-top:8px}
+section.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.box{border:1px solid var(--bd);border-radius:6px;padding:10px;background:var(--bg);min-height:46px;margin:8px 0}
+.node{padding:8px 14px;border:2px solid var(--bd);border-radius:6px;background:var(--bg)}
+.node.cur{border-color:var(--ac);background:var(--ac);color:#fff;font-weight:600}
+.layer{display:block;width:100%;text-align:center;padding:14px;margin:4px 0}
+.chip{display:inline-block;padding:3px 10px;margin:3px;border-radius:99px;background:var(--ac);color:#fff;font-size:.85rem}
+.proc{border:2px solid var(--ac2);border-radius:6px;padding:8px;margin:6px 0}
+.gantt{display:flex;height:44px;border:1px solid var(--bd);border-radius:4px;overflow:hidden}
+.seg{display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#fff;border-right:1px solid var(--card);min-width:2px}
+.c0{background:#0f766e}.c1{background:#b45309}.c2{background:#6d28d9}
+details{border-top:1px dashed var(--bd);margin-top:14px;padding-top:10px}summary{cursor:pointer;font-weight:600}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}
+select,input[type=number]{font:inherit;padding:5px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--fg)}
+</style>
+</head>
+<body>
+<main>
+<h1>OS Part 1: Foundations to Scheduling</h1>
+<p class="sub">Seven topics, in the order they build on each other. Read the story, play with the demo, then say it back before you open the answer.</p>
+<nav id="nav"></nav><div id="app"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const btn=(l,f,p)=>{const b=E("button",0,l);b.onclick=f;p&&p.append(b);return b};
+
+const T=[
+{n:"1 What is an OS",
+s:"Hardware is raw: a CPU, memory, a disk. Apps can’t talk to it directly. The OS sits between them. It is a bridge that hides the hardware, and a manager that shares it fairly and safely. It is mostly written in C and assembly because it must be close to the machine.",
+q:"Say it back: what is an OS in two words?",a:"A bridge (hides hardware) and a manager (shares CPU, memory, files, safely).",
+d(el){const L=[["Apps","Browser, VS Code. They ask for things."],["Operating system","Bridge + manager: hides hardware, shares CPU and memory, protects programs."],["Hardware","CPU, RAM, disk, devices. Fast, but raw."]];const t=E("div","box","Click a layer.");L.forEach(l=>{const b=btn(l[0],()=>t.textContent=l[1]);b.className+=" layer";el.append(b)});el.append(t)}},
+{n:"2 Kernel vs user mode",
+s:"Many programs sit in memory together. One buggy program could wreck another or wipe the disk. So the CPU itself has two modes. User mode is restricted. Kernel mode has full power. The OS’s core, the kernel, runs in kernel mode. Everything else runs in user mode. The OS isn’t special because it’s smarter, but because the hardware gives it permission.",
+q:"Say it back: why does the OS get more power than your app?",a:"The CPU has a mode switch. Only the kernel runs in the powerful mode, and the hardware enforces it.",
+d(el){let m="user";const b=E("div","box"),o=E("div","box");const r=()=>b.innerHTML=`Mode now: <b>${m}</b>`;r();
+const r1=E("div","row");btn("Run app code (user mode)",()=>{m="user";r();o.textContent=""},r1);btn("Run kernel code (kernel mode)",()=>{m="kernel";r();o.textContent=""},r1);
+btn("Try: write straight to the disk",()=>{o.innerHTML=m=="kernel"?'<span class="ok">Allowed. Kernel mode has full power.</span>':'<span class="bad">Blocked by the CPU. User mode can’t touch hardware.</span>'},r1);
+el.append(b,r1,o)}},
+{n:"3 System calls",
+s:"If your program in user mode wants a file, it can’t go to the disk itself. It asks the kernel, like a customer asking the bank teller. That request is a system call. The program runs a special CPU instruction. The CPU flips to kernel mode and jumps to one fixed spot in the OS. The program can’t choose where it lands.",
+q:"Say it back: what happens, in order, when a program reads a file?",a:"Program makes a system call, CPU flips to kernel mode at a fixed spot, OS does the work, CPU flips back, result returned.",
+d(el){const S=["Program (user mode) asks to read a file.","CPU flips to kernel mode and jumps to the fixed OS entry point.","OS reads the disk.","CPU flips back to user mode and returns the data."];let i=0;const ol=E("ol"),m=E("div","box");const n=btn("Next step",()=>{if(i<4){ol.append(E("li",0,S[i]));m.innerHTML=`Mode: <b>${i==1||i==2?"kernel":"user"}</b>`;i++}});btn("Restart",()=>{i=0;ol.innerHTML="";m.textContent=""},0);const r=E("div","row");r.append(n);btn("Restart",()=>{i=0;ol.innerHTML="";m.textContent=""},r);el.append(r,m,ol)}},
+{n:"4 Process vs thread",
+s:"A program on disk is just a recipe. When the OS loads it into RAM and sets it up, it becomes a process. The process owns its own fenced memory. A thread is one worker inside a process. All threads of a process share that memory. Two separate processes are strangers behind separate fences.",
+q:"Say it back: what does a thread share, and with whom?",a:"Threads in the same process share that process’s memory. Different processes don’t share it.",
+d(el){let P=[1];const box=E("div"),r=E("div","row");const draw=()=>{box.innerHTML="";P.forEach((c,i)=>{const p=E("div","proc");p.append(E("b",0,`Process ${i+1} (its own memory)`));p.append(E("br"));for(let k=0;k<c;k++)p.append(E("span","chip","thread "+(k+1)));box.append(p)})};
+btn("Add thread to process 1",()=>{P[0]++;draw()},r);btn("Add a new process",()=>{P.push(1);draw()},r);btn("Reset",()=>{P=[1];draw()},r);
+el.append(r,box,E("p","sub","Threads inside one box share its memory. Two boxes can’t see each other."));draw()}},
+{n:"5 Process states",
+s:"A process isn’t always running. New: being set up. Ready: set up, only needs the CPU. Running: on the CPU. Waiting: needs something else first, like the disk. Terminated: done. Ready waits for the CPU, Waiting waits for something else.",
+q:"Say it back: difference between ready and waiting?",a:"Ready needs only the CPU. Waiting needs something else (disk, input) even if it had the CPU.",
+d(el){const S={New:["Ready"],Ready:["Running"],Running:["Ready","Waiting","Terminated"],Waiting:["Ready"],Terminated:[]};const W={"New>Ready":"Setup done.","Ready>Running":"OS gives it the CPU.","Running>Ready":"Time slice ended.","Running>Waiting":"Needs the disk or input.","Running>Terminated":"Finished.","Waiting>Ready":"What it waited for arrived."};let c="New";const nd=E("div","row"),mv=E("div","row"),tx=E("div","box");
+const dr=()=>{nd.innerHTML="";mv.innerHTML="";Object.keys(S).forEach(k=>nd.append(E("div","node"+(k==c?" cur":""),k)));S[c].forEach(n=>btn("Go to "+n,()=>{tx.textContent=W[c+">"+n];c=n;dr()},mv));if(!S[c].length)btn("Start over",()=>{c="New";tx.textContent="";dr()},mv)};el.append(nd,mv,tx);dr()}},
+{n:"6 Context switching",
+s:"On one CPU, processes take turns. To pause one and resume it later, the OS saves its bookmark (program counter) and in-between values into its PCB, the process control block. Then it loads the next process’s bookmark and values from its PCB. That swap is a context switch. During the swap no real work happens, so it is pure overhead.",
+q:"Say it back: what is saved and loaded in a context switch?",a:"Save the running process’s program counter and register values into its PCB; load the next process’s from its PCB.",
+d(el){const pc={A:5,B:12};let on="A",sw=0;const c=E("div","box"),r=E("div","row");const dr=()=>c.innerHTML=`On the CPU: <b>Process ${on}</b><br>PCB A: bookmark = ${pc.A}<br>PCB B: bookmark = ${pc.B}<br>Switches so far: <b>${sw}</b> (each one is wasted time)`;
+btn("Run 1 step",()=>{pc[on]++;dr()},r);btn("Context switch",()=>{on=on=="A"?"B":"A";sw++;dr()},r);el.append(r,c);dr();el.append(E("p","sub","Run A a few steps, switch, run B, switch back: A continues exactly where it stopped."))}},
+{n:"7 CPU scheduling",
+s:"Many processes are ready and the CPU is free. Who goes next? SJF picks the shortest, which is fast, but long jobs can starve. FCFS runs in arrival order, no starvation, but short jobs get stuck behind a long one (convoy effect). Round Robin gives everyone a small slice in a loop, which fixes both, at the cost of more context switches.",
+q:"Say it back: what problem does each algorithm have?",a:"FCFS: convoy effect. SJF: starvation. Round Robin: more context switches (slice must be sensible).",
+d(el){const r=E("div","row"),sel=E("select");["FCFS","SJF","Round Robin"].forEach(x=>sel.append(E("option",0,x)));const q=E("input");q.type="number";q.value=2;q.min=1;q.max=10;q.style.width="64px";const g=E("div","gantt"),o=E("div","box");
+const go=()=>{const bt=[20,2,2],a=sel.value,Q=Math.max(1,+q.value||2);let sg=[],t=0,f=[0,0,0];
+if(a!="Round Robin"){let ord=[0,1,2];if(a=="SJF")ord.sort((x,y)=>bt[x]-bt[y]);ord.forEach(i=>{sg.push([i,bt[i]]);t+=bt[i];f[i]=t})}else{let R=[...bt],qu=[0,1,2];while(qu.length){const i=qu.shift(),d=Math.min(Q,R[i]);sg.push([i,d]);t+=d;R[i]-=d;R[i]>0?qu.push(i):f[i]=t}}
+g.innerHTML=sg.map(s=>`<div class="seg c${s[0]}" style="width:${s[1]/t*100}%">${s[1]>=2?"P"+(s[0]+1):""}</div>`).join("");const w=f.map((x,i)=>x-bt[i]);
+o.innerHTML=`P1=20, P2=2, P3=2. Waits: P1 ${w[0]}, P2 ${w[1]}, P3 ${w[2]}. Average <b>${(w[0]+w[1]+w[2])/3|0}.${Math.round((w[0]+w[1]+w[2])/3%1*10)}</b>`};
+sel.onchange=q.oninput=go;r.append(sel,E("span",0,"slice"),q);el.append(r,g,o);go()}}
+];
+T.forEach((t,i)=>{const b=btn(t.n,()=>show(i),$("#nav"));const s=E("section");s.append(E("h2",0,t.n),E("p",0,t.s));const d=E("div");t.d(d);s.append(d);const dt=E("details");dt.append(E("summary",0,t.q));dt.append(E("p",0,t.a));s.append(dt);$("#app").append(s)});
+function show(i){document.querySelectorAll("section").forEach((s,j)=>s.classList.toggle("on",i==j));document.querySelectorAll("nav button").forEach((b,j)=>b.classList.toggle("on",i==j))}
+show(0);
+</script>
+</body>
+</html>

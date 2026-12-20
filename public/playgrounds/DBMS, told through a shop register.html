@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DBMS, the shop story</title>
+<meta name="claude:search" content="A study guide to database management systems told through a corner shop’s customer register. Seventeen short chapters from ER diagrams, keys and normalization to SQL, transactions, ACID, isolation levels and B+ trees, with two small interactive demos. Looks like a ledger notebook.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#f4f5f0;--card:#fff;--ink:#1c2733;--mut:#55616c;--line:#d6dacf;--acc:#1f6b57;--hl:#f3dc7a;--hlt:#3b3000;--code:#eef0e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181d;--card:#1a2229;--ink:#e4eae6;--mut:#9aa8a2;--line:#2c3840;--acc:#5fc2a3;--hl:#5c4d10;--hlt:#f6ecb8;--code:#222c34}}
+:root[data-theme="dark"]{--bg:#12181d;--card:#1a2229;--ink:#e4eae6;--mut:#9aa8a2;--line:#2c3840;--acc:#5fc2a3;--hl:#5c4d10;--hlt:#f6ecb8;--code:#222c34}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Source Sans 3",system-ui,sans-serif}
+header{padding:28px 20px 8px;max-width:1040px;margin:0 auto}
+h1{font:700 32px/1.2 Bitter,Georgia,serif;margin:0 0 6px}
+header p{margin:0;color:var(--mut);max-width:60ch}
+.wrap{display:grid;grid-template-columns:230px 1fr;gap:28px;max-width:1040px;margin:0 auto;padding:12px 20px 60px}
+nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);align-self:start;font-size:15px}
+nav a{display:block;padding:4px 8px;color:var(--ink);text-decoration:none;border-left:3px solid var(--line)}
+nav a:hover{border-color:var(--acc)}
+nav a.done{color:var(--mut)}
+nav a.done::after{content:" ✓";color:var(--acc)}
+#prog{font-size:14px;color:var(--mut);margin:0 0 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px 22px;margin:0 0 18px;background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 28px;background-position:0 -1px}
+section>*{background:var(--card)}
+h2{font:700 22px/1.3 Bitter,Georgia,serif;margin:0 0 8px}
+.prob{background:var(--hl)!important;color:var(--hlt);padding:6px 10px;border-radius:3px;margin:8px 0}
+p{margin:8px 0;max-width:68ch}
+pre{background:var(--code)!important;padding:12px 14px;border-radius:4px;overflow-x:auto;font:14px/1.5 ui-monospace,Consolas,monospace;margin:10px 0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:5px 10px;text-align:left}
+th{font-weight:600}
+button{font:inherit;font-size:15px;padding:5px 12px;border:1px solid var(--acc);background:var(--card);color:var(--acc);border-radius:4px;cursor:pointer}
+button:hover{background:var(--acc);color:var(--card)}
+button:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.demo{border:1px dashed var(--acc);border-radius:6px;padding:12px;margin:12px 0}
+.demo .row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.status{font-size:15px;color:var(--mut);min-height:24px}
+.guide,.blocks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.guide span,.blocks div{border:1px solid var(--line);padding:6px 8px;border-radius:4px;text-align:center;font-size:15px}
+.blocks div b{display:block;font-weight:600;font-size:13px;color:var(--mut)}
+.on{background:var(--hl)!important;color:var(--hlt)!important;border-color:var(--acc)!important}
+.chk{margin-top:12px;font-size:15px;color:var(--mut)}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}nav{position:static;display:flex;gap:6px;overflow-x:auto}nav a{white-space:nowrap;border:1px solid var(--line);border-radius:4px}#prog{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>DBMS, told through a shop register</h1>
+<p>Seventeen short chapters in the order we learned them. Each starts with a problem, then the idea. Tick “Got this” as you go.</p>
+</header>
+<div class="wrap"><div><p id="prog"></p><nav id="nav"></nav></div><main id="main"></main></div>
+<script>
+var tb=function(h,r){return '<div class="tw"><table><tr>'+h.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>'+r.map(function(a){return '<tr>'+a.map(function(x){return '<td>'+x+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'};
+var cb=function(c){return '<pre>'+c+'</pre>'};
+var S=[
+['Why databases','A paper register is slow to search, and two people editing it at once clash.','A database stores data so it can be found fast and changed safely by many people. The software that manages it is the DBMS.',tb(['name','phone','owed'],[['Raj','98765','2000'],['Meera','','500']])],
+['DBMS vs RDBMS','Data can be kept in different shapes. Which one is “relational”?','Database is the data, DBMS is the software managing it. An RDBMS is a DBMS that stores data in tables (MySQL, PostgreSQL). Other shapes: key-value (Redis), document (MongoDB), graph (Neo4j).',''],
+['ER diagram','You need a blueprint before building tables.','Entity is a noun you keep records about and becomes a table. Attribute is a detail and becomes a column. Relationship is a link. Cardinality says how many: 1:1, 1:M, M:M.',tb(['ER word','SQL result','MongoDB result'],[['entity','table','collection'],['attribute','column','field'],['one record','row','document']])],
+['Keys','How do you point at exactly one row, and link two tables?','Primary key: unique, never empty. Foreign key: another table’s primary key, linking them. Composite: two or more columns together. Candidate: any column that could be the key. Alternate: candidates you did not pick. Super key: any unique set of columns.',cb('orders.customer_id  →  customers.customer_id   (foreign key → primary key)')],
+['Normalization','The same fact written in many places goes stale when one copy is updated.','Split messy tables so each fact lives once. 1NF: one value per cell. 2NF: no column depends on only part of a composite key. 3NF: a non-key column must not depend on another non-key column. BCNF: a stricter 3NF for odd cases.',''],
+['Functional dependency','Why do the normal forms say what they say?','One column decides another. Knowing the pincode always gives one city, so city depends on pincode. The reverse fails, since a city has many pincodes. Normalization moves misplaced dependencies out.',tb(['customer_id','name','pincode','city'],[['1','Raj','110001','Delhi'],['2','Meera','160017','Chandigarh'],['3','Tarun','160017','Chandigarh']])+'<p>Rows 2 and 3 repeat the pair 160017 and Chandigarh. Move the pair to its own table.</p>'],
+['SQL basics','How do you ask for data without saying how to fetch it?','SQL says what you want, not how. DDL defines structure (CREATE, ALTER, DROP). DML changes data (INSERT, UPDATE, DELETE). DQL reads (SELECT). Constraints keep rules: PRIMARY KEY, NOT NULL, UNIQUE, FOREIGN KEY. WHERE filters rows, GROUP BY makes groups, HAVING filters groups.',cb('CREATE TABLE customers (customer_id integer PRIMARY KEY, name text, amount_owed numeric, city text);\nSELECT city, AVG(amount_owed) FROM customers GROUP BY city HAVING AVG(amount_owed) &gt; 1000;')],
+['Joins and subqueries','The data you need sits in two tables, or depends on another query’s answer.','A join matches two tables by a shared id. INNER keeps matches only, LEFT keeps every left row (unmatched become NULL), RIGHT mirrors it, FULL keeps both sides, CROSS pairs everything. A subquery is a query inside a query. Careful: NOT IN returns nothing if the list contains NULL.',cb('SELECT c.name, o.item FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id;\nSELECT name FROM customers WHERE amount_owed &gt; (SELECT AVG(amount_owed) FROM customers);')],
+['SQL vs NoSQL','One customer has extra details nobody else has. Fixed columns leave empty cells.','Tables have a fixed shape and no repetition. Documents let each record have its own shape and read together fast, but nothing forces them to match. Embedding Raj’s orders inside his document avoids a join.',cb('{ "name": "Raj", "city": "Delhi",\n  "orders": [ {"item":"Rice","amount":100}, {"item":"Oil","amount":150} ] }')],
+['Scaling','One machine gets too busy.','Vertical: a stronger machine, which hits a ceiling. Horizontal: more machines. Sharding splits data so each machine holds a slice. Replication copies the same data onto others. Sharding spreads load, replication protects against loss.',''],
+['CAP theorem','The main machine and its copy lose their connection (a partition). A customer asks the copy for a balance.','You must choose. Consistency: refuse until sure (a bank). Availability: answer anyway, maybe old (a like counter). The partition itself is not a choice, it just happens. When the link is fine, you get both.',''],
+['Transactions','Power cuts after step one of two, so the books are half true.','A transaction bundles steps: all or nothing. BEGIN starts, COMMIT makes it permanent, ROLLBACK undoes everything since BEGIN. Without BEGIN each statement saves instantly. Try it:','<div class="demo" id="tx"></div>'],
+['ACID','What exactly does a transaction promise?','Atomicity: all steps or none. Consistency: your rules hold before and after. Isolation: others do not see unfinished work. Durability: once committed, it survives a crash.',''],
+['Isolation levels','Full isolation is slow, so databases let you relax it.','Each level blocks one more problem. Dirty read: seeing uncommitted work. Non-repeatable read: the same row changes between two looks. Phantom: a new row appears between two counts. In Postgres, repeatable read already works as a screenshot for your whole visit.',tb(['Level','Blocks'],[['Read uncommitted','nothing'],['Read committed','dirty read'],['Repeatable read','plus non-repeatable read'],['Serializable','plus phantom read, as if transactions took turns']])],
+['Concurrency','Two counters update Raj’s 2000 at once: +500 and +300. The last save wins and a purchase vanishes.','That is the lost update. Locking fixes it: the second update waits for the first to commit, then builds on it, giving 2800. Isolation is the promise, locks and snapshots are how it is kept.',''],
+['Indexing','Finding Tarun among a million names means reading every row.','An index is a sorted copy of a column with pointers back to rows, so the database jumps instead of scanning. It makes reads faster and writes slower, and takes space, so index only what you search often. You create it once on purpose.',cb('CREATE INDEX idx_customers_name ON customers (name);')],
+['B and B+ trees','A disk reads whole blocks, so each trip should bring back as much as useful as possible.','Sorted names sit in blocks. A small guide on top says which range lives in which block. That layered shape is a B tree. In a B+ tree only the bottom blocks hold entries, and they are chained in order, so range searches are fast. Pick a name:','<div class="demo" id="bt"></div>']
+];
+var main=document.getElementById('main'),nav=document.getElementById('nav'),done={};
+try{done=JSON.parse(localStorage.getItem('dbms-done')||'{}')}catch(e){}
+S.forEach(function(s,i){
+ var n=i+1;
+ var sec=document.createElement('section');sec.id='ch-'+n;
+ sec.innerHTML='<h2>'+n+'. '+s[0]+'</h2><p class="prob">'+s[1]+'</p><p>'+s[2]+'</p>'+s[3]+'<label class="chk"><input type="checkbox" data-n="'+n+'"'+(done[n]?' checked':'')+'> Got this</label>';
+ main.appendChild(sec);
+ var a=document.createElement('a');a.href='#ch-'+n;a.id='nv'+n;a.textContent=n+'. '+s[0];nav.appendChild(a);
+});
+function upd(){
+ var c=0;S.forEach(function(_,i){var d=!!done[i+1];if(d)c++;document.getElementById('nv'+(i+1)).className=d?'done':''});
+ document.getElementById('prog').textContent=c+' of '+S.length+' done';
+}
+main.addEventListener('change',function(e){
+ if(e.target.dataset.n){done[e.target.dataset.n]=e.target.checked;try{localStorage.setItem('dbms-done',JSON.stringify(done))}catch(x){}upd()}
+});
+upd();
+var tx=document.getElementById('tx'),sv=2000,wk=null;
+function drawTx(){
+ tx.innerHTML='<div class="row"><button data-a="b">BEGIN</button><button data-a="u">Pay 200 (UPDATE)</button><button data-a="c">COMMIT</button><button data-a="r">ROLLBACK</button></div><div class="status">Saved for everyone: Raj owes <b>'+sv+'</b>. '+(wk===null?'No transaction open.':'Inside your transaction you see <b>'+wk+'</b>, not final yet.')+'</div>';
+}
+tx.addEventListener('click',function(e){
+ var a=e.target.dataset.a;if(!a)return;
+ if(a==='b'&&wk===null)wk=sv;
+ else if(a==='u'){if(wk===null)sv-=200;else wk-=200}
+ else if(a==='c'&&wk!==null){sv=wk;wk=null}
+ else if(a==='r')wk=null;
+ drawTx();
+});
+drawTx();
+var bt=document.getElementById('bt'),B={Asha:0,Dev:0,Gita:0,Meera:1,Raj:1,Sam:1,Tarun:2,Uma:2,Zoya:2},R=['up to Gita','up to Sam','after Sam'];
+bt.innerHTML='<div class="row">'+['Dev','Raj','Tarun','Zoya'].map(function(n){return '<button data-n="'+n+'">Find '+n+'</button>'}).join('')+'</div><div class="guide">'+R.map(function(r,i){return '<span id="gz'+i+'">'+r+'</span>'}).join('')+'</div><div class="blocks"><div id="bk0"><b>Block 1</b>Asha, Dev, Gita</div><div id="bk1"><b>Block 2</b>Meera, Raj, Sam</div><div id="bk2"><b>Block 3</b>Tarun, Uma, Zoya</div></div><div class="status" id="bm">Pick a name to see the two trips.</div>';
+bt.addEventListener('click',function(e){
+ var n=e.target.dataset.n;if(!n)return;
+ bt.querySelectorAll('.on').forEach(function(x){x.classList.remove('on')});
+ var b=B[n];document.getElementById('gz'+b).classList.add('on');document.getElementById('bk'+b).classList.add('on');
+ document.getElementById('bm').textContent='Trip 1: the guide says '+n+' is '+R[b]+', so go to block '+(b+1)+'. Trip 2: open block '+(b+1)+' and find '+n+'.';
+});
+</script>
+</body>
+</html>
