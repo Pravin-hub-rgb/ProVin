@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OOP Exception Flow Playground — throw, catch, and the program walks on</title>
+<style>
+:root{--bg:#f2f6f9;--fg:#13202b;--mut:#5a6b78;--card:#fff;--bd:#c9d6df;--ac:#0f766e;--ac2:#b45309;--bad:#b91c1c;--ok:#15803d;color-scheme:light;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a22;--fg:#e6eef4;--mut:#93a4b1;--card:#17252f;--bd:#2c4150;--ac:#2dd4bf;--ac2:#fbbf24;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.5rem;margin:.3em 0}h2{font-size:1.15rem;margin:1.2em 0 .3em}
+p{margin:.5em 0;max-width:70ch}
+.sub{color:var(--mut)}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.rule{background:var(--bg);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:6px;padding:10px 12px;margin:8px 0;font-size:.95rem}
+pre{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:.9rem;line-height:1.6;margin:8px 0}
+.ln{display:block;padding:1px 6px;border-radius:4px;transition:background .25s}
+.ln.hi{background:rgba(15,118,110,.2);font-weight:600}
+.ln.throw{background:rgba(185,28,28,.16);font-weight:600;color:var(--bad)}
+.ln.skip{opacity:.38;text-decoration:line-through}
+.ok{color:var(--ok);font-weight:600}
+.err{color:var(--bad);font-weight:600}
+.mut{color:var(--mut)}
+.out{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre-wrap;min-height:66px}
+.flow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.fstep{border:1.5px solid var(--bd);border-radius:7px;padding:6px 10px;font-size:.88rem;background:var(--bg);opacity:.45;transition:opacity .3s,border-color .3s}
+.fstep.on{opacity:1;border-color:var(--ac);box-shadow:0 0 0 2px rgba(15,118,110,.15)}
+.fstep.dead{opacity:1;border-color:var(--bad)}
+.fstep.done{opacity:1;border-color:var(--ok)}
+.say{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Exception Flow Playground — throw the problem, watch control jump</h1>
+<p class="sub">Step through a divide-by-zero: execution runs normally, the line <i>throws</i>, control leaps to the matching <code>catch</code>, the handler runs — and the program walks on past the block. Then remove the <code>try</code> and watch it die instead.</p>
+
+<div class="card">
+  <div class="row">
+    <b>Guard:</b>
+    <button id="with" class="on">with try / catch</button>
+    <button id="without">no try — let it crash</button>
+  </div>
+  <div class="row">
+    <button id="step" class="on">Next step ▸</button>
+    <button id="rst">Reset</button>
+    <span id="lbl" class="mut"></span>
+  </div>
+  <div class="rule" id="story"></div>
+  <pre id="code"></pre>
+  <div class="flow" id="flow"></div>
+  <div class="out" id="out">stdout: (press “Next step”)</div>
+</div>
+
+<div class="card">
+  <h2>Checked vs unchecked — the parent decides</h2>
+  <div class="rule">Same guard, one word different in the <code>extends</code> clause: extend <code>Exception</code> and Java <b>forces</b> every caller to catch or declare it (compile error otherwise). Extend <code>RuntimeException</code> and nobody is forced — it compiles clean and only bites at runtime.</div>
+  <div class="row">
+    <b>InvalidPriceException extends:</b>
+    <button id="chk" class="on">Exception (checked)</button>
+    <button id="unchk">RuntimeException (unchecked)</button>
+  </div>
+  <pre id="c2"></pre>
+  <div class="out" id="out2"></div>
+</div>
+
+<div class="card">
+  <h2>Say it back</h2>
+  <div class="say">
+    <p><b>1.</b> What exactly happens when <code>100 / age</code> throws with a try/catch around it? Where does execution land, and what's guaranteed to run after?</p>
+    <button data-a="a1">Show answer</button>
+    <p id="a1" style="display:none">Execution runs normally until the throw, then <span class="ok">control jumps straight to the matching catch</span> — the rest of the try block is skipped — the handler binds the exception object to <code>e</code> and runs, and then execution continues <b>after the whole try/catch</b>. The next statement always runs: the program never died.</p>
+  </div>
+  <div class="say">
+    <p><b>2.</b> You remove the try/catch. What's the difference between that and a checked exception nobody handled?</p>
+    <button data-a="a2">Show answer</button>
+    <p id="a2" style="display:none">No try/catch on an <i>unchecked</i> risk: it compiles fine and crashes only on the day it actually happens — red stack trace, program dead. A <i>checked</i> exception with nobody handling it: <span class="err">compile error</span> — “Unhandled exception type” — the program never even gets the chance to crash at runtime. Java forces the conversation early.</p>
+  </div>
+  <div class="say">
+    <p><b>3.</b> The caller has two legal moves when a checked exception arrives. Name both — and what happens at <code>main</code> if everyone keeps passing it upward?</p>
+    <button data-a="a3">Show answer</button>
+    <p id="a3" style="display:none">Either <span class="ok">handle it here</span> (try/catch around the call) or <span class="ok">pass it upward</span> (add <code>throws</code> to your own signature). If every level keeps passing upward, <code>main</code> holds the bag: catch it there, or the program stops with the stack trace.</p>
+  </div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ---------- part 1: flow steps ---------- */
+const CODE_W=[
+ ["int age = 0;",""],
+ ["try {",""],
+ ["    int result = 100 / age;   // risky","RISK"],
+ ["    println(\"result: \" + result);","SKIP"],
+ ["} catch (ArithmeticException e) {",""],
+ ["    println(\"age can't be zero: \" + e.getMessage());","CATCH"],
+ ["}",""],
+ ["println(\"program continues\");","AFTER"]
+];
+const CODE_N=[
+ ["int age = 0;",""],
+ ["int result = 100 / age;   // risky — no guard","RISK"],
+ ["println(\"result: \" + result);","SKIP"],
+ ["println(\"program continues\");","AFTER"]
+];
+const STEPS_W=[
+ {t:"<b>Step 1 — execution runs normally.</b> <code>age</code> is 0, but nothing has gone wrong <i>yet</i> — we're about to enter the risky zone.",
+  hi:[0], skip:[], out:"stdout: (nothing yet)", flow:0},
+ {t:"<b>Step 2 — inside try, the line runs… and throws.</b> <code>100 / 0</code> raises <code>ArithmeticException</code>. At that instant the rest of the try block is <b>abandoned</b> — <code>println(\"result…\")</code> never executes.",
+  hi:[2], skip:[3], throw:[2], out:"stdout: (nothing yet — control is mid-jump)", flow:1},
+ {t:"<b>Step 3 — control jumps to the matching catch.</b> The exception object binds to <code>e</code>; its <code>getMessage()</code> holds the description. No red trace, no death — someone is home.",
+  hi:[4,5], skip:[3], out:"stdout: (handler about to run)", flow:2},
+ {t:"<b>Step 4 — the handler runs, then execution continues after the block.</b> <code>program continues</code> prints — the proof that the program <b>never crashed</b>. A bad value became an event, and the event was handled.",
+  hi:[5,7], skip:[3], out:"stdout:\nage can't be zero: / by zero\nprogram continues", flow:3}
+];
+const STEPS_N=[
+ {t:"<b>Step 1 — execution runs normally.</b> Same code, no guard. Nothing wrong yet.",
+  hi:[0], skip:[], out:"stdout: (nothing yet)", flow:0},
+ {t:"<b>Step 2 — the line throws with nobody watching.</b> <code>ArithmeticException</code> is raised — there's no catch anywhere, so the JVM prints the stack trace and <b>stops the program</b> right here.",
+  hi:[1], skip:[2,3], throw:[1], out:"Exception in thread \"main\" java.lang.ArithmeticException: / by zero\n\tat Main.main(Main.java:2)\n<span class=\"err\">program dies — \"program continues\" never prints</span>", flow:-1},
+ {t:"<b>Dead end.</b> Lines 3 and 4 are unreachable — the program is gone. This is what a quiet guard (print-and-return from 3.4) was quietly hiding: the caller never learns, and an unguarded failure ends everything.",
+  hi:[], skip:[2,3], out:"Exception in thread \"main\" java.lang.ArithmeticException: / by zero\n\tat Main.main(Main.java:2)", flow:-1}
+];
+const FLOWLABELS=["enter try","throw ↯","catch","continue after"];
+let guard="with", si=0;
+
+function renderFlow(active, dead){
+  const n=FLOWLABELS.length;
+  $("#flow").innerHTML=FLOWLABELS.map((l,i)=>{
+    let cls="fstep";
+    if(dead>=0 && i>dead) cls="";
+    else if(dead===-1 && i>=1) cls = i===1?"fstep dead":"";
+    else if(i<active) cls="fstep done";
+    else if(i===active) cls="fstep on";
+    return '<div class="'+cls+'">'+(i+1)+". "+l+"</div>";
+  }).join("");
+}
+function renderStep(){
+  const steps = guard==="with"?STEPS_W:STEPS_N;
+  const s=steps[si];
+  const lines = guard==="with"?CODE_W:CODE_N;
+  $("#story").innerHTML=s.t;
+  $("#code").innerHTML=lines.map((l,i)=>{
+    let cls="ln";
+    if(s.hi.includes(i)) cls+=" hi";
+    if(s.throw&&s.throw.includes(i)) cls="ln throw";
+    if(s.skip.includes(i)) cls+=" skip";
+    return '<span class="'+cls+'">'+esc(l[0])+"</span>";
+  }).join("");
+  $("#out").innerHTML=s.out;
+  const dead = guard==="without" && si>=1 ? -1 : (guard==="without"?0:s.flow);
+  renderFlow(s.flow, dead);
+  $("#lbl").textContent="step "+(si+1)+" / "+steps.length;
+  $("#step").disabled=si>=steps.length-1;
+}
+$("#step").onclick=()=>{const steps=guard==="with"?STEPS_W:STEPS_N;if(si<steps.length-1){si++;renderStep();}};
+$("#rst").onclick=()=>{si=0;renderStep();};
+$("#with").onclick=()=>{guard="with";$("#with").classList.add("on");$("#without").classList.remove("on");si=0;renderStep();};
+$("#without").onclick=()=>{guard="without";$("#without").classList.add("on");$("#with").classList.remove("on");si=0;renderStep();};
+renderStep();
+
+/* ---------- part 2: checked vs unchecked ---------- */
+const C_CHK=[
+ ['public class InvalidPriceException extends Exception {','hi'],
+ ['    public InvalidPriceException(String m) { super(m); }',''],
+ ['}',''],
+ ['<span class="mut">// a caller that neither catches nor declares:</span>',''],
+ ['setPrice(-50);','bad']
+];
+const C_UNCHK=[
+ ['public class InvalidPriceException extends RuntimeException {','hi'],
+ ['    public InvalidPriceException(String m) { super(m); }',''],
+ ['}',''],
+ ['<span class="mut">// the same caller, unchanged:</span>',''],
+ ['setPrice(-50);   <span class="mut">// compiles clean ✓ — no try, no throws needed</span>','']
+];
+function renderC(checked){
+  $("#c2").innerHTML=(checked?C_CHK:C_UNCHK).map(l=>'<span class="ln '+l[1]+'">'+l[0]+"</span>").join("");
+  $("#out2").innerHTML= checked
+    ? '<span class="err">compile error:</span> unreported exception InvalidPriceException; must be caught or declared to be thrown\n<span class="mut">// checked = Java forces the conversation BEFORE the program runs:\n// catch it, or add “throws InvalidPriceException” and pass it up</span>'
+    : '<span class="ok">compiles.</span> Nothing is forced — and on the day a negative price arrives:\nException in thread "main" InvalidPriceException: price cannot be negative\n<span class="mut">// unchecked = only bites if it actually happens — a bug, surfaced late</span>';
+}
+$("#chk").onclick=()=>{$("#chk").classList.add("on");$("#unchk").classList.remove("on");renderC(true);};
+$("#unchk").onclick=()=>{$("#unchk").classList.add("on");$("#chk").classList.remove("on");renderC(false);};
+renderC(true);
+</script>
+</body>
+</html>

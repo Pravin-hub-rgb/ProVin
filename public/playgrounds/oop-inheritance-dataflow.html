@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OOP Inheritance Data-Flow Playground — super() chain &amp; method lookup</title>
+<style>
+:root{--bg:#f2f6f9;--fg:#13202b;--mut:#5a6b78;--card:#fff;--bd:#c9d6df;--ac:#0f766e;--ac2:#b45309;--bad:#b91c1c;--ok:#15803d;color-scheme:light;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a22;--fg:#e6eef4;--mut:#93a4b1;--card:#17252f;--bd:#2c4150;--ac:#2dd4bf;--ac2:#fbbf24;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.5rem;margin:.3em 0}h2{font-size:1.15rem;margin:1.2em 0 .3em}
+p{margin:.5em 0;max-width:70ch}
+.sub{color:var(--mut)}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.rule{background:var(--bg);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:6px;padding:10px 12px;margin:8px 0;font-size:.95rem}
+pre{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:.9rem;line-height:1.5;margin:8px 0}
+.ln{display:block;padding:1px 6px;border-radius:4px}
+.ln.hi{background:rgba(15,118,110,.18);font-weight:600}
+.ln.bad{background:rgba(185,28,28,.15);font-weight:600}
+.ok{color:var(--ok);font-weight:600}
+.err{color:var(--bad);font-weight:600}
+.mut{color:var(--mut)}
+/* object diagram */
+.obj{border:2px solid var(--ac);border-radius:10px;padding:10px;margin-top:8px;background:var(--card);transition:opacity .3s}
+.obj .tag{font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.layer{border:1.5px dashed var(--bd);border-radius:8px;padding:8px;margin-top:6px;min-height:54px}
+.layer .tag{font-size:.78rem;color:var(--mut)}
+.layer.filled{border-style:solid;border-color:var(--ac)}
+.fields{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.f{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;border:1px solid var(--bd);border-radius:5px;padding:2px 8px;background:var(--bg);color:var(--mut)}
+.f.set{border-color:var(--ok);color:var(--ok);font-weight:600;background:rgba(21,128,61,.08)}
+/* lookup walk */
+.lookup{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.step{border:1.5px solid var(--bd);border-radius:7px;padding:8px 10px;font-size:.93rem;background:var(--bg);opacity:.45;transition:opacity .3s,border-color .3s}
+.step.active{opacity:1;border-color:var(--ac);box-shadow:0 0 0 2px rgba(15,118,110,.15)}
+.step.found{opacity:1;border-color:var(--ok);box-shadow:0 0 0 2px rgba(21,128,61,.15)}
+.step.miss{opacity:1;border-color:var(--bad)}
+.out{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre-wrap;min-height:44px}
+.say{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Inheritance Data-Flow Playground — the super() chain &amp; method lookup</h1>
+<p class="sub">Watch <code>new Phone("phone", 400.0, 10, 12)</code> build itself layer by layer, then watch a method call walk up the family tree until it finds a body.</p>
+
+<div class="card">
+  <div class="row">
+    <b>Part 1 — construction:</b>
+    <button id="next" class="on">Next step ▸</button>
+    <button id="reset">Reset</button>
+    <span id="stepLabel" class="mut"></span>
+  </div>
+  <div class="rule" id="story"></div>
+  <pre id="code"></pre>
+  <div class="obj" id="obj" style="display:none">
+    <div class="tag">one Phone object — two layers</div>
+    <div class="layer" id="outer">
+      <div class="tag">outer layer — Phone (filled second)</div>
+      <div class="fields" id="outerF"></div>
+    </div>
+    <div class="layer" id="inner">
+      <div class="tag">inner layer — Product (filled first, via super)</div>
+      <div class="fields" id="innerF"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="row">
+    <b>Part 2 — method lookup:</b>
+    <button data-call="describe" class="call on">item.describe()</button>
+    <button data-call="getPrice" class="call">item.getPrice()</button>
+    <button data-call="getWarrantyMonths" class="call">item.getWarrantyMonths()</button>
+    <button id="walk">Call it ▸</button>
+    <button id="walkReset">Reset</button>
+  </div>
+  <div class="rule">A call lands on the <b>label's</b> type first — <code>item</code> is a <code>Product</code>, but the lookup actually starts at the <b>real object's</b> class and walks <b>up</b> the family tree until it finds a body. A hit in <code>Phone</code> stops there; a miss keeps climbing to <code>Product</code>.</div>
+  <div class="lookup" id="lookup"></div>
+  <div class="out" id="out">stdout: (press “Call it”)</div>
+</div>
+
+<div class="card">
+  <h2>Say it back</h2>
+  <div class="say">
+    <p><b>1.</b> When <code>new Phone(...)</code> runs, which layer fills first and which keyword does it? What's the second thing that happens?</p>
+    <button data-a="a1">Show answer</button>
+    <p id="a1" style="display:none">The <span class="ok">inner Product layer fills first</span>, because the Phone constructor's first action is <code>super(name, price, stock)</code>, which runs Product's constructor. Then control returns to Phone's constructor, which sets the outer layer (<code>warrantyMonths</code>). One object, assembled inside-out — never two objects.</p>
+  </div>
+  <div class="say">
+    <p><b>2.</b> <code>item.describe()</code> is called on a <code>Product</code> label holding a real Phone. Where does the lookup actually start, and which body runs?</p>
+    <button data-a="a2">Show answer</button>
+    <p id="a2" style="display:none">The lookup starts at the <span class="ok">real object's class — Phone</span> — not the label. Phone has its own <code>describe()</code> (the overridden one), so it stops there and the warranty version runs. That's polymorphism: the unchanged loop line runs different bodies for different objects.</p>
+  </div>
+  <div class="say">
+    <p><b>3.</b> You call <code>item.getPrice()</code>. Phone doesn't define it — so why doesn't it fail?</p>
+    <button data-a="a3">Show answer</button>
+    <p id="a3" style="display:none">The walk <span class="ok">keeps climbing</span>: Phone has no <code>getPrice</code>, so the lookup moves up to Product, finds the body there, and runs it. Inheritance means the child answers for methods it never wrote — the search just travels up the tree instead of stopping at a miss.</p>
+  </div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+
+/* ---------- Part 1: construction steps ---------- */
+const FIELDS_IN=[["name",'"phone"'],["price","400.0"],["stock","10"]];
+const FIELDS_OUT=[["warrantyMonths","12"]];
+const STEPS=[
+ {t:"<b>Step 1 — <code>new</code> starts one build.</b> Memory is allocated for a single Phone object. Nothing is filled yet — the object exists as an empty shell with two planned layers.",
+  code:[['Product p1 = new Phone("phone", 400.0, 10, 12);','hi'],["// (here: one object allocated, both layers empty)",""]],
+  obj:true, inner:0, outer:0},
+ {t:"<b>Step 2 — Phone's constructor starts.</b> Its very first action must be <code>super(...)</code> — Java refuses to let the inherited layer go unassembled.",
+  code:[['Phone(String name, double price, int stock, int warrantyMonths) {','hi'],['    super(name, price, stock);   // runs the Product constructor','hi'],['    this.warrantyMonths = warrantyMonths;','']],
+  obj:true, inner:0, outer:0},
+ {t:"<b>Step 3 — <code>super(...)</code> runs Product's constructor.</b> The <b>inner Product layer</b> fills in: name, price, stock. Product's own constructor does its work — on the very same object.",
+  code:[['Product(String name, double price, int stock) {','hi'],['    this.name = name;   // inner layer','hi'],['    this.price = price;','hi'],['    this.stock = stock;','hi'],['}','']],
+  obj:true, inner:3, outer:0},
+ {t:"<b>Step 4 — control returns to Phone's constructor.</b> The inherited part is done, so the outer layer gets its own field: warrantyMonths. <code>this</code> points at the same single object throughout.",
+  code:[['Phone(...) {',''],['    super(name, price, stock);   // done ✓',''],['    this.warrantyMonths = warrantyMonths;  // ← now','hi'],['}','']],
+  obj:true, inner:3, outer:1},
+ {t:"<b>Step 5 — the object is born complete.</b> One Phone object, two layers: Product's three fields inside, Phone's warranty outside. No separate Product object exists anywhere — just one house with an inner room built first.",
+  code:[['Product p1 = new Phone("phone", 400.0, 10, 12);  // ✓ done','hi'],['p1.describe();  →  "phone costs 400.0, warranty 12 months"','']],
+  obj:true, inner:3, outer:1}
+];
+let si=0, curCall="describe";
+
+function renderCode(lines, badIdx){
+  $("#code").innerHTML=lines.map((l,i)=>{
+    const cls=l[1]==="hi"?"ln hi":(l[1]==="bad"?"ln bad":"ln");
+    return '<span class="'+cls+'">'+esc(l[0])+'</span>';
+  }).join("");
+}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function fieldsHTML(list, n){
+  return list.map((f,i)=>'<span class="f'+(i<n?" set":"")+'">'+esc(f[0])+" = "+esc(f[1])+"</span>").join("");
+}
+function renderStep(){
+  const s=STEPS[si];
+  $("#story").innerHTML=s.t;
+  renderCode(s.code);
+  $("#stepLabel").textContent="step "+(si+1)+" / "+STEPS.length;
+  $("#obj").style.display=s.obj?"":"none";
+  $("#innerF").innerHTML=fieldsHTML(FIELDS_IN,s.inner);
+  $("#outerF").innerHTML=fieldsHTML(FIELDS_OUT,s.outer);
+  $("#inner").classList.toggle("filled",s.inner===3);
+  $("#outer").classList.toggle("filled",s.outer===1);
+  $("#next").disabled=si>=STEPS.length-1;
+}
+$("#next").onclick=()=>{if(si<STEPS.length-1){si++;renderStep();}};
+$("#reset").onclick=()=>{si=0;renderStep();};
+renderStep();
+
+/* ---------- Part 2: method lookup ---------- */
+const LOOKUPS={
+ describe:[
+  {cls:"Phone", body:'<code>describe()</code> — prints warranty line', hit:true},
+  {cls:"Product", body:'<code>describe()</code> — plain line', hit:null}
+ ],
+ getPrice:[
+  {cls:"Phone", body:'no <code>getPrice()</code> here', hit:false},
+  {cls:"Product", body:'<code>getPrice()</code> — returns price', hit:true}
+ ],
+ getWarrantyMonths:[
+  {cls:"Phone", body:'<code>getWarrantyMonths()</code> — returns 12', hit:true},
+  {cls:"Product", body:'no <code>getWarrantyMonths()</code> here', hit:null}
+ ]
+};
+const STDOUT={
+ describe:'stdout:\nphone costs 400.0, warranty 12 months',
+ getPrice:'stdout:\n400.0',
+ getWarrantyMonths:'stdout:\n12'
+};
+
+function renderLookup(activeIdx, result){
+  const steps=LOOKUPS[curCall];
+  $("#lookup").innerHTML=steps.map((s,i)=>{
+    let cls="step";
+    if(result){
+      if(s.hit===true && i<=result) cls+=" found";
+      else if(i===result && s.hit===false) cls+=" miss";
+      else if(i<result && s.hit===false) cls+=" miss";
+      else if(i<=result) cls+=" active";
+    }
+    return '<div class="'+cls+'"><b>'+s.cls+'</b> — '+s.body+(s.hit===false?"  → keep walking ↑":"")+(s.hit===true?"  → run it ✓":"")+'</div>';
+  }).join("");
+}
+function walk(){
+  const steps=LOOKUPS[curCall];
+  let idx=steps.findIndex(s=>s.hit===true);
+  if(idx<0) idx=steps.length-1;
+  renderLookup(0,idx);
+  $("#out").textContent="stdout:\n(nothing — this call can't be resolved)";
+  setTimeout(()=>{$("#out").textContent=STDOUT[curCall];},450);
+}
+document.querySelectorAll(".call").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".call").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); curCall=b.dataset.call;
+  $("#lookup").innerHTML=""; $("#out").textContent="stdout: (press “Call it”)";
+});
+$("#walk").onclick=walk;
+$("#walkReset").onclick=()=>{$("#lookup").innerHTML="";$("#out").textContent="stdout: (press “Call it”)";};
+renderLookup(0,-1);
+</script>
+</body>
+</html>

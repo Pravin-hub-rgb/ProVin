@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OOP Inheritance Types Playground — single, multilevel, hierarchical &amp; the wall</title>
+<style>
+:root{--bg:#f2f6f9;--fg:#13202b;--mut:#5a6b78;--card:#fff;--bd:#c9d6df;--ac:#0f766e;--ac2:#b45309;--bad:#b91c1c;--ok:#15803d;color-scheme:light;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a22;--fg:#e6eef4;--mut:#93a4b1;--card:#17252f;--bd:#2c4150;--ac:#2dd4bf;--ac2:#fbbf24;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.5rem;margin:.3em 0}h2{font-size:1.15rem;margin:1.2em 0 .3em}
+p{margin:.5em 0;max-width:70ch}
+.sub{color:var(--mut)}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.rule{background:var(--bg);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:6px;padding:10px 12px;margin:8px 0;font-size:.95rem}
+.rule.wall{border-left-color:var(--bad)}
+pre{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:.9rem;line-height:1.5;margin:8px 0}
+.ln{display:block;padding:1px 6px;border-radius:4px}
+.ln.hi{background:rgba(15,118,110,.18);font-weight:600}
+.ln.bad{background:rgba(185,28,28,.14);font-weight:600;color:var(--bad)}
+.ok{color:var(--ok);font-weight:600}
+.err{color:var(--bad);font-weight:600}
+.mut{color:var(--mut)}
+/* tree diagrams */
+.tree{display:flex;flex-direction:column;align-items:center;gap:0;margin:14px 0 6px}
+.node{border:1.5px solid var(--ac);background:var(--card);border-radius:7px;padding:5px 14px;font-weight:600;font-size:.92rem}
+.node.kid{border-color:var(--ac2)}
+.node.dead{border-color:var(--bad);color:var(--bad)}
+.link{width:2px;height:18px;background:var(--bd)}
+.branch{display:flex;gap:26px;position:relative;padding-top:18px}
+.branch:before{content:"";position:absolute;top:0;left:12%;right:12%;height:2px;background:var(--bd)}
+.drop{position:absolute;top:0;width:2px;height:18px;background:var(--bd)}
+.cols{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.col{flex:1;min-width:230px}
+.tag{font-size:.78rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-top:8px}
+.verdict{border:1.5px dashed var(--bd);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:.95rem}
+.verdict.pass{border-style:solid;border-color:var(--ok)}
+.verdict.fail{border-style:solid;border-color:var(--bad)}
+.say{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Inheritance Types Playground — three legal shapes, one wall</h1>
+<p class="sub">Flip through the shapes a family tree can take. The fourth tab is the wall Java draws at the comma — try the two-parent line yourself, then toggle the fix that opens the door.</p>
+
+<div class="card">
+  <div class="row">
+    <b>Shape:</b>
+    <button data-s="single" class="s on">Single</button>
+    <button data-s="multi" class="s">Multilevel</button>
+    <button data-s="hier" class="s">Hierarchical</button>
+    <button data-s="wall" class="s">Multiple → wall</button>
+  </div>
+  <div class="rule" id="ruleText"></div>
+  <div class="cols">
+    <div class="col">
+      <div class="tag">family tree</div>
+      <div id="tree"></div>
+    </div>
+    <div class="col">
+      <div class="tag">code</div>
+      <pre id="code"></pre>
+    </div>
+  </div>
+  <div class="verdict" id="verdict"></div>
+  <div class="row" id="fixRow" style="display:none">
+    <button id="fix">Open the door — show the interface fix</button>
+  </div>
+  <div id="fixBox" style="display:none">
+    <div class="tag">the door Java points you at</div>
+    <pre><span class="ln">interface HeadlightUpgrade { void upgradeHeadlights(); }</span>
+<span class="ln">interface TireUpgrade     { void upgradeTires(); }</span>
+<span class="ln hi">class Car implements HeadlightUpgrade, TireUpgrade { ... }  // comma: legal ✓</span></pre>
+    <div class="verdict pass"><b>Passes.</b> One <code>extends</code> (code from one parent) + many <code>implements</code> (promises, no competing bodies) — the diamond problem never gets a chance, because promises don't clash. That's <b>3.9</b>'s answer to this wall.</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Say it back</h2>
+  <div class="say">
+    <p><b>1.</b> <code>Smartphone extends Phone extends Product</code> — which shape is this, and how do its values travel?</p>
+    <button data-a="a1">Show answer</button>
+    <p id="a1" style="display:none"><span class="ok">Multilevel</span> — a chain. Each layer passes its own values up through <code>super(...)</code>: Smartphone → Phone → Product. The inheritance runs down the whole line, so a Smartphone answers <code>getName()</code> and <code>getWarrantyMonths()</code> without writing either.</p>
+  </div>
+  <div class="say">
+    <p><b>2.</b> Write the two-parent line. Where does Java complain, and what's the deeper reason behind the error?</p>
+    <button data-a="a2">Show answer</button>
+    <p id="a2" style="display:none"><code>class Phone extends Product, Charger</code> — Java stops <span class="ok">at the extends line</span> ("expected open brace"), before your body is read. The reason: both parents could bring their own <code>show()</code>, and <code>phone.show()</code> would have two bodies with no tie-break rule — the <b>diamond problem</b>. Java bans the shape up front, even for parents that clash only <i>tomorrow</i>.</p>
+  </div>
+  <div class="say">
+    <p><b>3.</b> What's the difference between hierarchical and multiple — and which one does Java allow?</p>
+    <button data-a="a3">Show answer</button>
+    <p id="a3" style="display:none">Hierarchical = <span class="ok">one parent, several children side by side</span> (Phone and Shirt under Product) — legal. Multiple = <span class="ok">one child, two parents at once</span> — refused by Java. The mirror-image shapes; only the many-children one survives, because it never needs to pick between competing parents.</p>
+  </div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+
+const T={
+ single:{
+  rule:"<b>Single inheritance</b> — one parent, one child, one <code>extends</code>. The baseline shape: the child gets the parent's fields and methods for free.",
+  tree:'<div class="tree"><div class="node">Product</div><div class="link"></div><div class="node kid">Phone</div></div>',
+  code:[['class Product { ... }',''],['class Phone extends Product { ... }','hi']],
+  verdict:{cls:"pass", html:"<b>Legal.</b> One competing body can never exist — there's only one parent to inherit from."},
+  fix:false
+ },
+ multi:{
+  rule:"<b>Multilevel</b> — a chain. Each link is <i>a kind of</i> the one above it, and each layer passes values up through <code>super(...)</code>.",
+  tree:'<div class="tree"><div class="node">Product</div><div class="link"></div><div class="node">Phone</div><div class="link"></div><div class="node kid">Smartphone</div></div>',
+  code:[['class Phone extends Product { ... }',''],['class Smartphone extends Phone { ... }','hi'],['// super(…) links each layer upward','']],
+  verdict:{cls:"pass", html:"<b>Legal.</b> The ripple from a top-of-chain change runs <i>deep</i> — every link feels it — but each level still has exactly one parent."},
+  fix:false
+ },
+ hier:{
+  rule:"<b>Hierarchical</b> — one parent, several children <i>side by side</i>. The tree branches downward: parent on top, siblings below.",
+  tree:'<div class="tree"><div class="node">Product</div><div class="branch"><div class="node kid">Phone</div><div class="node kid">Shirt</div></div></div>',
+  code:[['class Phone  extends Product { ... }','hi'],['class Shirt  extends Product { ... }','hi'],['// Circle + Rectangle under Shape: same shape','']],
+  verdict:{cls:"pass", html:"<b>Legal.</b> Siblings never compete — each child has one parent. (A parent change ripples <i>wide</i>: every sibling feels it — that's coupling, 3.13.)"},
+  fix:false
+ },
+ wall:{
+  rule:"<b>Multiple inheritance — the wall.</b> One child, <i>two</i> parents. Java stops you at the comma, before your class body is even read.",
+  tree:'<div class="tree"><div style="display:flex;gap:40px"><div class="node">Product</div><div class="node">Charger</div></div><div class="branch" style="padding-top:18px"><div class="drop" style="left:calc(25% - 1px)"></div><div class="drop" style="left:calc(75% - 1px)"></div><div class="node dead">Phone ✗</div></div></div>',
+  code:[['class Product { void show() { … "product" } }',''],['class Charger { void show() { … "charger" } }',''],['class Phone extends Product, Charger { }','bad'],['// error: expected open brace','bad']],
+  verdict:{cls:"fail", html:"<b>Refused.</b> Both parents bring <code>show()</code> — <code>phone.show()</code> would have two bodies and no winner (the <b>diamond problem</b>). Java bans the shape even for parents that clash only <i>tomorrow</i>, because the compiler can't guarantee the future."},
+  fix:true
+ }
+};
+
+let cur="single";
+function setShape(s){
+  cur=s;
+  document.querySelectorAll(".s").forEach(b=>b.classList.toggle("on",b.dataset.s===s));
+  const t=T[s];
+  $("#ruleText").innerHTML=t.rule;
+  $("#tree").innerHTML=t.tree;
+  $("#code").innerHTML=t.code.map(l=>'<span class="ln '+l[1]+'">'+l[0]+'</span>').join("");
+  $("#verdict").className="verdict "+t.verdict.cls;
+  $("#verdict").innerHTML=t.verdict.html;
+  $("#fixRow").style.display=t.fix?"":"none";
+  $("#fixBox").style.display="none";
+  if(t.fix)$("#fix").textContent="Open the door — show the interface fix";
+}
+document.querySelectorAll(".s").forEach(b=>b.onclick=()=>setShape(b.dataset.s));
+$("#fix").onclick=()=>{
+  const box=$("#fixBox");
+  const open=box.style.display==="none";
+  box.style.display=open?"":"none";
+  $("#fix").textContent=open?"Hide the fix":"Open the door — show the interface fix";
+};
+setShape("single");
+</script>
+</body>
+</html>

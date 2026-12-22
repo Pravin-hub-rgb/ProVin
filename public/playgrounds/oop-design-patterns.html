@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OOP Design Patterns Playground — Singleton, Adapter, Observer &amp; Strategy</title>
+<style>
+:root{--bg:#f2f6f9;--fg:#13202b;--mut:#5a6b78;--card:#fff;--bd:#c9d6df;--ac:#0f766e;--ac2:#b45309;--bad:#b91c1c;--ok:#15803d;color-scheme:light;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a22;--fg:#e6eef4;--mut:#93a4b1;--card:#17252f;--bd:#2c4150;--ac:#2dd4bf;--ac2:#fbbf24;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.5rem;margin:.3em 0}h2{font-size:1.15rem;margin:1.2em 0 .3em}
+p{margin:.5em 0;max-width:70ch}
+.sub{color:var(--mut)}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.rule{background:var(--bg);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:6px;padding:10px 12px;margin:8px 0;font-size:.95rem}
+pre{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:.88rem;line-height:1.5;margin:8px 0}
+.ln{display:block;padding:1px 6px;border-radius:4px}
+.ln.hi{background:rgba(15,118,110,.18);font-weight:600}
+.ln.bad{background:rgba(185,28,28,.14);font-weight:600;color:var(--bad)}
+.ok{color:var(--ok);font-weight:600}
+.err{color:var(--bad);font-weight:600}
+.mut{color:var(--mut)}
+.out{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre-wrap;min-height:60px}
+.pane{display:none}.pane.on{display:block}
+.fam{font-size:.8rem;border:1px solid var(--bd);border-radius:99px;padding:1px 9px;color:var(--mut)}
+.obj{border:1.5px solid var(--ac);border-radius:8px;padding:8px 12px;display:inline-block;background:var(--bg);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem;margin:4px 4px 0 0}
+.obj.dup{border-color:var(--bad);color:var(--bad)}
+.chip{display:inline-block;border:1px solid var(--bd);border-radius:99px;padding:3px 10px;margin:3px 4px 0 0;font-size:.86rem;background:var(--bg);cursor:pointer;user-select:none}
+.chip.on{border-color:var(--ac);color:var(--ac);font-weight:600}
+.chip.sent{background:rgba(15,118,110,.14);border-color:var(--ac)}
+.say{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Design Patterns Playground — three families, four recipes</h1>
+<p class="sub">Singleton guards one copy, Adapter translates a foreign class, Observer fans a change out to everyone listening, and Strategy swaps the rule without touching the caller. Each pane is the pattern's before/after — run it.</p>
+
+<div class="card">
+  <div class="row">
+    <b>Family:</b>
+    <button data-p="singleton" class="p on">Singleton <span class="fam">creational</span></button>
+    <button data-p="adapter" class="p">Adapter <span class="fam">structural</span></button>
+    <button data-p="observer" class="p">Observer <span class="fam">behavioral</span></button>
+    <button data-p="strategy" class="p">Strategy <span class="fam">behavioral</span></button>
+  </div>
+
+  <!-- SINGLETON -->
+  <div class="pane on" id="pane-singleton">
+    <div class="rule"><b>One copy, guarded.</b> Settings where a second copy would argue (10% tax vs 12%). Try to <code>new</code> it yourself, then ask for it twice — watch the object ids.</div>
+    <div class="row">
+      <button id="sgNew">new ShopSettings()  ← compile error</button>
+      <button id="sgGet" class="on">getInstance()</button>
+      <button id="sgTax">set taxRate = 0.12 on the returned copy</button>
+      <button id="sgRst">Reset</button>
+    </div>
+    <div class="row" id="sgObjs"></div>
+    <div class="out" id="sgOut">stdout: (try the buttons)</div>
+  </div>
+
+  <!-- ADAPTER -->
+  <div class="pane" id="pane-adapter">
+    <div class="rule"><b>The outsider speaks the wrong language.</b> Your loop wants <code>area()</code>; <code>OutsideSquare</code> only has <code>getSize()</code> and can't be edited. Without the adapter the loop dies; with it, the outsider slips in as just another Shape.</div>
+    <div class="row">
+      <button id="adOff" class="on">no adapter</button>
+      <button id="adOn">with SquareAdapter</button>
+      <button id="adRun">Run the loop ▸</button>
+    </div>
+    <div class="out" id="adOut">stdout: (press “Run the loop”)</div>
+    <div class="row" style="margin-top:8px"><span class="mut" id="adNote"></span></div>
+  </div>
+
+  <!-- OBSERVER -->
+  <div class="pane" id="pane-observer">
+    <div class="rule"><b>One change, everyone who cares hears it.</b> Toggle listeners on and off, then move the stock — the product announces to the list <i>without knowing who's on it</i>. Adding a listener tomorrow means zero edits to Product.</div>
+    <div class="row">
+      <b>Listeners:</b>
+      <span class="chip on" data-l="storefront">storefront</span>
+      <span class="chip on" data-l="reorder-bot">reorder bot</span>
+      <span class="chip" data-l="alert-service">alert service</span>
+      <button id="obSet">setStock(0)</button>
+      <button id="obRst">Reset</button>
+    </div>
+    <div class="out" id="obOut">stdout: (press “setStock(0)”)</div>
+  </div>
+
+  <!-- STRATEGY -->
+  <div class="pane" id="pane-strategy">
+    <div class="rule"><b>The rule swaps; the caller never branches.</b> Same <code>Checkout</code>, different pricing strategy handed in at construction — dependency inversion (SOLID's D) wearing its pattern name.</div>
+    <div class="row">
+      <b>Strategy:</b>
+      <button data-s="reg" class="st on">RegularPricing</button>
+      <button data-s="fest" class="st">FestivalPricing (10% off)</button>
+      <button data-s="clear" class="st">ClearancePricing (30% off)</button>
+      <button id="stPay">pay(500)</button>
+    </div>
+    <div class="out" id="stOut">stdout: (press “pay(500)”)</div>
+    <pre id="stCode" style="margin-top:8px"></pre>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Say it back</h2>
+  <div class="say">
+    <p><b>1.</b> Two ShopSettings objects exist — one says 10%, one says 12%. What three guards does Singleton use to make that impossible?</p>
+    <button data-a="a1">Show answer</button>
+    <p id="a1" style="display:none">A <code>private static</code> field holding the <span class="ok">one</span> instance, a <code>private</code> constructor so nobody can <code>new</code> it (compile error), and <code>static getInstance()</code> as the only way in — creating on first ask, returning the same object always. A global value with rules.</p>
+  </div>
+  <div class="say">
+    <p><b>2.</b> The adapter's field is <code>private</code>, yet <code>new OutsideSquare(4)</code> sits in the same file. Why are both fine at once?</p>
+    <button data-a="a2">Show answer</button>
+    <p id="a2" style="display:none">Different rules: <code>private</code> guards the <i>field inside SquareAdapter</i> — outsiders can't reach through it. Construction is governed by <span class="ok">package access</span> — same file means same package, and default access (3.11) lets any package-mate instantiate the class. Construction: yes. Reaching the private field: no.</p>
+  </div>
+  <div class="say">
+    <p><b>3.</b> Observer fans out; Strategy selects. Give each relationship in one phrase — and name the SOLID letter Strategy reuses.</p>
+    <button data-a="a3">Show answer</button>
+    <p id="a3" style="display:none">Observer: <span class="ok">one subject, many registered listeners</span> — it announces, they react, and nobody edits anybody to join the list. Strategy: <span class="ok">one caller, one interchangeable algorithm</span> handed in at construction. Strategy is <b>dependency inversion (D)</b>: Checkout depends on the <code>PricingStrategy</code> promise, never on a concrete rule.</p>
+  </div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ---------- pane switching ---------- */
+document.querySelectorAll(".p").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".p").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id==="pane-"+b.dataset.p));
+});
+
+/* ---------- Singleton ---------- */
+let inst=null, nextId=1;
+function sgRender(){
+  $("#sgObjs").innerHTML = inst
+    ? '<span class="obj">ShopSettings #'+inst.id+'  taxRate='+inst.tax+'</span>'
+    : '<span class="mut">no instance yet — nothing exists until getInstance() is called</span>';
+}
+function sgOut(t){$("#sgOut").innerHTML=t;}
+$("#sgNew").onclick=()=>sgOut('<span class="err">compile error:</span> ShopSettings() has private access in ShopSettings\n<span class="mut">// guard #1: the constructor is private — “new” from outside is refused</span>');
+$("#sgGet").onclick=()=>{
+  if(!inst){inst={id:nextId++,tax:0.10};sgRender();
+    sgOut('instance created on first ask → ShopSettings #'+inst.id+'  taxRate=0.10');}
+  else{sgRender();
+    sgOut('returned the SAME copy → ShopSettings #'+inst.id+'  taxRate='+inst.tax+'\n<span class="mut">// getInstance() never builds a second one — one shared truth, no conflict</span>');}
+};
+$("#sgTax").onclick=()=>{
+  if(!inst){sgOut('call getInstance() first — nothing exists to change.');return;}
+  inst.tax=0.12;sgRender();
+  sgOut('set taxRate=0.12 on copy #'+inst.id+' — now ask again…\ngetInstance() → #'+inst.id+' taxRate='+inst.tax+'  <span class="ok">the whole program sees 12%</span>\n<span class="mut">// two copies would have argued: 10% here, 12% there. There’s only here.</span>');
+};
+$("#sgRst").onclick=()=>{inst=null;sgRender();sgOut("stdout: (try the buttons)");};
+sgRender();
+
+/* ---------- Adapter ---------- */
+let adapter=false;
+const SHAPES=[
+ {name:"Circle", area:()=>Math.round(3.14159*5*5*10)/10, kind:"yours"},
+ {name:"SquareAdapter(OutsideSquare(4))", area:()=>4*4, kind:"adapter"},
+ {name:"OutsideSquare(6)", area:()=>null, kind:"outsider"}
+];
+function adRun(){
+  const list = adapter? [SHAPES[0],SHAPES[1]] : [SHAPES[0],SHAPES[2]];
+  let out=""; let crashed=false;
+  for(const s of list){
+    const a=s.area();
+    if(a===null){
+      out+='Exception in thread "main" java.lang.Compile error:\n';
+      out+="OutsideSquare cannot be resolved to a Shape — no area() method\n";
+      crashed=true; break;
+    }
+    out+=s.name+" → area() = "+a+"\n";
+  }
+  if(crashed){
+    out+="<span class=\"err\">the loop never finishes</span>";
+    $("#adNote").textContent="Without the adapter, the outsider simply can’t join the shelf.";
+  } else {
+    out+='<span class="ok">loop completes</span> — one of them is secretly the outside square.';
+    $("#adNote").textContent="The outsider’s getSize() was translated into area() inside the adapter.";
+  }
+  $("#adOut").innerHTML=out;
+}
+$("#adOff").onclick=()=>{adapter=false;$("#adOff").classList.add("on");$("#adOn").classList.remove("on");$("#adOut").textContent="stdout: (press “Run the loop”)";};
+$("#adOn").onclick=()=>{adapter=true;$("#adOn").classList.add("on");$("#adOff").classList.remove("on");$("#adOut").textContent="stdout: (press “Run the loop”)";};
+$("#adRun").onclick=adRun;
+
+/* ---------- Observer ---------- */
+const listeners={ "storefront":true, "reorder-bot":true, "alert-service":false };
+document.querySelectorAll(".chip").forEach(ch=>ch.onclick=()=>{
+  const k=ch.dataset.l; listeners[k]=!listeners[k];
+  ch.classList.toggle("on",listeners[k]); ch.classList.remove("sent");
+});
+$("#obSet").onclick=()=>{
+  const on=Object.keys(listeners).filter(k=>listeners[k]);
+  let out="Product(\"phone\").setStock(0) — announcing to "+on.length+" listener(s):\n";
+  if(!on.length) out+='<span class="mut">nobody is registered — the product doesn’t know or care who listens</span>';
+  on.forEach(k=>{ out+='  → '+k+'.stockChanged("phone", 0)\n'; });
+  out+='<span class="ok">Product made zero edits to attach anyone</span> — a new listener joins with one line on its own side, never an edit here.';
+  $("#obOut").innerHTML=out;
+  document.querySelectorAll(".chip.on").forEach(ch=>{ch.classList.add("sent");setTimeout(()=>ch.classList.remove("sent"),900);});
+};
+$("#obRst").onclick=()=>{$("#obOut").textContent="stdout: (press “setStock(0)”)";};
+
+/* ---------- Strategy ---------- */
+const STRATS={
+ reg:{name:"RegularPricing", code:"public double finalPrice(double p){ return p; }", pay:p=>p},
+ fest:{name:"FestivalPricing", code:"public double finalPrice(double p){ return p * 0.9; }", pay:p=>p*0.9},
+ clear:{name:"ClearancePricing", code:"public double finalPrice(double p){ return p * 0.7; }", pay:p=>p*0.7}
+};
+let strat="reg";
+function stRender(){
+  const s=STRATS[strat];
+  $("#stCode").innerHTML=
+    '<span class="ln">class Checkout {</span>'+
+    '<span class="ln">    private PricingStrategy strategy;   <span class="mut">// depends on the PROMISE</span></span>'+
+    '<span class="ln hi">    Checkout(PricingStrategy strategy) { this.strategy = strategy; }  <span class="mut">// handed in</span></span>'+
+    '<span class="ln">    double pay(double p) { return strategy.finalPrice(p); }  <span class="mut">// never branches</span></span>'+
+    '<span class="ln">}</span>'+
+    '<span class="ln hi">Checkout c = new Checkout(new '+s.name+'());   <span class="mut">// caller picks the rule</span></span>';
+}
+document.querySelectorAll(".st").forEach(b=>b.onclick=()=>{
+  strat=b.dataset.s;
+  document.querySelectorAll(".st").forEach(x=>x.classList.toggle("on",x===b));
+  stRender(); $("#stOut").textContent="stdout: (press “pay(500)”)";
+});
+$("#stPay").onclick=()=>{
+  const s=STRATS[strat];
+  const r=s.pay(500);
+  $("#stOut").innerHTML='new Checkout(new '+s.name+'()).pay(500) → '+r+
+    '\n<span class="mut">'+s.code+'</span>\n<span class="ok">Checkout never changed</span> — a new rule tomorrow = one new class, one line in main.';
+};
+stRender();
+</script>
+</body>
+</html>

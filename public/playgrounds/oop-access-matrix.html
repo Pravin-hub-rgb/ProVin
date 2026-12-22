@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OOP Access Matrix Playground — private, default, protected, public</title>
+<style>
+:root{--bg:#f2f6f9;--fg:#13202b;--mut:#5a6b78;--card:#fff;--bd:#c9d6df;--ac:#0f766e;--ac2:#b45309;--bad:#b91c1c;--ok:#15803d;color-scheme:light;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a22;--fg:#e6eef4;--mut:#93a4b1;--card:#17252f;--bd:#2c4150;--ac:#2dd4bf;--ac2:#fbbf24;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.5rem;margin:.3em 0}h2{font-size:1.15rem;margin:1.2em 0 .3em}
+p{margin:.5em 0;max-width:70ch}
+.sub{color:var(--mut)}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.rule{background:var(--bg);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:6px;padding:10px 12px;margin:8px 0;font-size:.95rem}
+pre{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:.9rem;line-height:1.5;margin:8px 0}
+.ln{display:block;padding:1px 6px;border-radius:4px}
+.ln.hi{background:rgba(15,118,110,.18);font-weight:600}
+.ln.bad{background:rgba(185,28,28,.14);font-weight:600;color:var(--bad)}
+.ok{color:var(--ok);font-weight:600}
+.err{color:var(--bad);font-weight:600}
+.mut{color:var(--mut)}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-size:.9rem}
+th,td{border:1px solid var(--bd);padding:6px 8px;text-align:center}
+th{background:var(--bg);font-weight:600}
+td:first-child{font-weight:600;text-align:left}
+td{cursor:pointer}
+td:hover{outline:2px solid var(--ac);outline-offset:-2px}
+td.sel{outline:2px solid var(--ac);outline-offset:-2px}
+.yes{color:var(--ok);font-weight:600}
+.no{color:var(--bad);font-weight:600}
+.verdict{border:1.5px solid var(--bd);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:.95rem}
+.verdict.pass{border-color:var(--ok)}
+.verdict.fail{border-color:var(--bad)}
+.tag{font-size:.78rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-top:8px}
+.say{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Access Matrix Playground — who can reach which member, from where</h1>
+<p class="sub">Pick a modifier and a caller location — or click any cell in the ladder table — and the wall answers with the verdict and the exact compiler message you'd see.</p>
+
+<div class="card">
+  <div class="row">
+    <b>Member declared as:</b>
+    <button data-m="private" class="m on">private</button>
+    <button data-m="default" class="m">default (no word)</button>
+    <button data-m="protected" class="m">protected</button>
+    <button data-m="public" class="m">public</button>
+  </div>
+  <div class="row">
+    <b>Caller is:</b>
+    <button data-c="self" class="c on">the same class</button>
+    <button data-c="pkg" class="c">another class, same package</button>
+    <button data-c="sub" class="c">a subclass, different package</button>
+    <button data-c="stranger" class="c">unrelated, different package</button>
+  </div>
+  <div class="rule" id="ruleText"></div>
+  <div class="verdict" id="verdict"></div>
+  <pre id="code"></pre>
+</div>
+
+<div class="card">
+  <h2>The full ladder</h2>
+  <p class="sub" style="font-size:.9rem">Every cell is live — click one to test it. Rows tighten downward; each rung up adds an audience: class → package → package + family → world.</p>
+  <table id="matrix"></table>
+  <div class="tag">note</div>
+  <p style="font-size:.92rem">Classes themselves pick only <b>two</b> of the four: <code>public class</code> or plain <code>class</code>. The four-rung ladder belongs to the <b>members</b> inside — fields and methods.</p>
+</div>
+
+<div class="card">
+  <h2>Say it back</h2>
+  <div class="say">
+    <p><b>1.</b> A field with no keyword sits in <code>shop/Product.java</code>. Which file compiles — a reader in <code>shop/PriceCheck.java</code> or one in <code>billing/Cashier.java</code> — and what's the error for the loser?</p>
+    <button data-a="a1">Show answer</button>
+    <p id="a1" style="display:none"><span class="ok">PriceCheck compiles</span> — default access covers the whole package. Cashier fails: <i>"price is not public in shop.Product; cannot be accessed from outside package shop."</i> Default's wall <i>is</i> the package boundary — which is why it needed packages (this note) before it could be taught back in 3.4.</p>
+  </div>
+  <div class="say">
+    <p><b>2.</b> Rank the four modifiers tightest to widest, and say what <code>protected</code> adds over default.</p>
+    <button data-a="a2">Show answer</button>
+    <p id="a2" style="display:none"><code>private</code> → default → <code>protected</code> → <code>public</code>. <code>protected</code> adds <span class="ok">the inheritance line</span>: a subclass in a <i>different</i> package may reach the parent's protected members — default stops at the package wall, protected opens a second door through the family tree (while keeping the package door too).</p>
+  </div>
+  <div class="say">
+    <p><b>3.</b> Can you write <code>private class Receipt</code>? What do top-level classes actually choose between?</p>
+    <button data-a="a3">Show answer</button>
+    <p id="a3" style="display:none">No — a top-level class is only <code>public</code> or <span class="ok">default (no word)</span>: shared with the world, or shared with its own package. <code>private</code>/<code>protected</code> classes don't exist at the top level; the four-rung ladder applies to the members <i>inside</i> classes.</p>
+  </div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+
+const LADDER=[
+ {m:"private",   row:"private"},
+ {m:"default",   row:"default (no word)"},
+ {m:"protected", row:"protected"},
+ {m:"public",    row:"public"}
+];
+const LOCS=[
+ {id:"self",      col:"same class"},
+ {id:"pkg",       col:"same package"},
+ {id:"sub",       col:"subclass,<br>other package"},
+ {id:"stranger",  col:"unrelated,<br>other package"}
+];
+// [private, default, protected, public] x [self, pkg, sub, stranger]
+const GRID={
+ private:  {self:true,  pkg:false, sub:false, stranger:false},
+ default:  {self:true,  pkg:true,  sub:false, stranger:false},
+ protected:{self:true,  pkg:true,  sub:true,  stranger:false},
+ public:   {self:true,  pkg:true,  sub:true,  stranger:true}
+};
+
+const RULES={
+ private:"<b>private</b> — the stockroom. Only the class itself may enter; no other class, no package, no subclass, anywhere.",
+ default:"<b>default (no keyword)</b> — the office floor. Fully visible inside its own package; one folder across, the wall speaks.",
+ protected:"<b>protected</b> — office <i>plus</i> family. The package keeps access, and the inheritance line gets a second door — even into another package.",
+ public:"<b>public</b> — the lobby. Everyone, in any package, inheritance or not. No wall at all."
+};
+
+const WHY={
+ "private|self":"The class's own code touches its fields all day — that's the whole point of the lock.",
+ "private|pkg":"Other classes in the package are still *other* classes. `private` counts the class, not the folder.",
+ "private|sub":"Inheritance passes the member along, but the door stays shut — a child reaches private fields only through the parent's public getters/setters (3.5).",
+ "private|stranger":"Nobody outside the class. The tightest rung — compile error both directions (read and write).",
+ "default|self":"The declaring class always sees its own members.",
+ "default|pkg":"Same package = inside the wall. This is exactly the hands-on proof in 3.11.",
+ "default|sub":"The package wall doesn't care about family — subclass in another folder is outside.",
+ "default|stranger":"Different package = outside the wall. The classic error: “cannot be accessed from outside package”.",
+ "protected|self":"The class's own members, always.",
+ "protected|pkg":"Protected keeps the package audience — it *adds* the family door, it doesn't replace the office.",
+ "protected|sub":"The rung inheritance was waiting for: a subclass down the chain reaches the parent's protected members *even in another package*.",
+ "protected|stranger":"No inheritance, no package — no door. Protected is not public-with-an-accent.",
+ "public|self":"Everyone, starting with the class itself.",
+ "public|pkg":"Public crosses packages freely — that's what `public` on a class (import it) is for.",
+ "public|sub":"Subclasses see it — but so does everyone else; public needs no inheritance to be reachable.",
+ "public|stranger":"The lobby: any file, any package, compile fine."
+};
+
+const MSG={
+ "private|self":["",""],
+ "private|pkg":["bad","error: price has private access in shop.Product"],
+ "private|sub":["bad","error: price has private access in shop.Product"],
+ "private|stranger":["bad","error: price has private access in shop.Product"],
+ "default|self":["",""],
+ "default|pkg":["",""],
+ "default|sub":["bad","error: price is not public in shop.Product;\n        cannot be accessed from outside package shop"],
+ "default|stranger":["bad","error: price is not public in shop.Product;\n        cannot be accessed from outside package shop"],
+ "protected|self":["",""],
+ "protected|pkg":["",""],
+ "protected|sub":["",""],
+ "protected|stranger":["bad","error: price is not public in shop.Product;\n        cannot be accessed from outside package shop"],
+ "public|self":["",""],
+ "public|pkg":["",""],
+ "public|sub":["",""],
+ "public|stranger":["",""]
+};
+
+let m="private", c="self";
+
+function render(){
+  $("#ruleText").innerHTML=RULES[m];
+  const ok=GRID[m][c];
+  const loc=LOCS.find(l=>l.id===c);
+  const v=$("#verdict");
+  v.className="verdict "+(ok?"pass":"fail");
+  v.innerHTML= ok
+    ? '<b class="ok">✓ Access allowed.</b> '+WHY[m+"|"+c]
+    : '<b class="err">✗ Compile error.</b> '+WHY[m+"|"+c];
+  const msg=MSG[m+"|"+c];
+  $("#code").innerHTML='<span class="ln '+(msg[0]==="bad"?"bad":"hi")+'">'+
+    "// caller in: "+loc.col.replace("<br>", " ")+
+    '</span><span class="ln '+(msg[0]==="bad"?"bad":"")+'">'+
+    (msg[1]? esc(msg[1]) : "// compiles without complaint ✓") +'</span>';
+  document.querySelectorAll("td").forEach(td=>{
+    td.classList.toggle("sel", td.dataset.m===m && td.dataset.c===c);
+  });
+}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+document.querySelectorAll(".m").forEach(b=>b.onclick=()=>{
+  m=b.dataset.m;
+  document.querySelectorAll(".m").forEach(x=>x.classList.toggle("on",x===b));
+  render();
+});
+document.querySelectorAll(".c").forEach(b=>b.onclick=()=>{
+  c=b.dataset.c;
+  document.querySelectorAll(".c").forEach(x=>x.classList.toggle("on",x===b));
+  render();
+});
+
+// matrix table
+$("#matrix").innerHTML=
+ "<tr><th>modifier \\ caller</th>"+LOCS.map(l=>"<th>"+l.col+"</th>").join("")+"</tr>"+
+ LADDER.map(r=>"<tr><td>"+r.row+"</td>"+
+   LOCS.map(l=>'<td data-m="'+r.m+'" data-c="'+l.id+'" class="'+(GRID[r.m][l.id]?"yes":"no")+'">'+
+     (GRID[r.m][l.id]?"✓":"✗")+"</td>").join("")+"</tr>").join("");
+document.querySelectorAll("#matrix td").forEach(td=>td.onclick=()=>{
+  if (!td.dataset.m) return;   // row-label cell — nothing to select
+  m=td.dataset.m; c=td.dataset.c;
+  document.querySelectorAll(".m").forEach(x=>x.classList.toggle("on",x.dataset.m===m));
+  document.querySelectorAll(".c").forEach(x=>x.classList.toggle("on",x.dataset.c===c));
+  render();
+});
+render();
+</script>
+</body>
+</html>

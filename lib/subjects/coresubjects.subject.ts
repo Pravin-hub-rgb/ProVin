@@ -109,6 +109,11 @@ export const coreSubjectsSubject: Subject = {
           path: "docs/coding/Core Subjects/Batch 2 - Computer Networks/2.0 CN — The Gist Flow.md",
         },
         {
+          id: "cs-2.0.5",
+          title: "2.0.5 Client-Server vs Peer-to-Peer",
+          path: "docs/coding/Core Subjects/Batch 2 - Computer Networks/2.0.5 Client-Server vs Peer-to-Peer.md",
+        },
+        {
           id: "cs-2.1",
           title: "2.1 DNS + IP Addressing — Naam se Number",
           path: "docs/coding/Core Subjects/Batch 2 - Computer Networks/2.1 DNS + IP Addressing — Naam se Number.md",
@@ -186,8 +191,8 @@ export const coreSubjectsSubject: Subject = {
       lectures: [
         {
           id: "cs-3.0",
-          title: "3.0 OOP — What We Will Learn",
-          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.0 OOP — Kya Seekhenge.md",
+          title: "3.0 OOP — The Gist Flow",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.0 OOP — The Gist Flow.md",
         },
         {
           id: "cs-3.1",
@@ -196,28 +201,73 @@ export const coreSubjectsSubject: Subject = {
         },
         {
           id: "cs-3.2",
-          title: "3.2 Encapsulation + Access Modifiers",
-          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.2 Encapsulation + Access Modifiers.md",
+          title: "3.2 Static",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.2 Static.md",
         },
         {
           id: "cs-3.3",
-          title: "3.3 Inheritance + super()",
-          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.3 Inheritance + super().md",
+          title: "3.3 Constructors",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.3 Constructors.md",
         },
         {
           id: "cs-3.4",
-          title: "3.4 Polymorphism — Overriding vs Overloading",
-          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.4 Polymorphism — Overriding vs Overloading.md",
+          title: "3.4 Encapsulation & the First Two Modifiers",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.4 Encapsulation & the First Two Modifiers.md",
         },
         {
           id: "cs-3.5",
-          title: "3.5 Abstraction — Abstract Classes vs Interfaces",
-          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.5 Abstraction — Abstract Classes vs Interfaces.md",
+          title: "3.5 Inheritance + super()",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.5 Inheritance + super().md",
         },
         {
           id: "cs-3.6",
-          title: "3.6 SOLID Principles",
-          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.6 SOLID Principles.md",
+          title: "3.6 Types of Inheritance",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.6 Types of Inheritance.md",
+        },
+        {
+          id: "cs-3.7",
+          title: "3.7 Overriding, Overloading & Polymorphism",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.7 Overriding, Overloading & Polymorphism.md",
+        },
+        {
+          id: "cs-3.8",
+          title: "3.8 Abstract Classes",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.8 Abstract Classes.md",
+        },
+        {
+          id: "cs-3.9",
+          title: "3.9 Interfaces",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.9 Interfaces.md",
+        },
+        {
+          id: "cs-3.10",
+          title: "3.10 Abstraction — The Final Definition",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.10 Abstraction — The Final Definition.md",
+        },
+        {
+          id: "cs-3.11",
+          title: "3.11 Access Modifiers in Full + Packages",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.11 Access Modifiers in Full + Packages.md",
+        },
+        {
+          id: "cs-3.12",
+          title: "3.12 Exception Handling",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.12 Exception Handling.md",
+        },
+        {
+          id: "cs-3.13",
+          title: "3.13 Coupling",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.13 Coupling.md",
+        },
+        {
+          id: "cs-3.14",
+          title: "3.14 SOLID Principles",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.14 SOLID Principles.md",
+        },
+        {
+          id: "cs-3.15",
+          title: "3.15 Design Patterns",
+          path: "docs/coding/Core Subjects/Batch 3 - OOP/3.15 Design Patterns.md",
         },
       ],
     },

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OOP Polymorphism Playground — overriding, overloading &amp; one call many forms</title>
+<style>
+:root{--bg:#f2f6f9;--fg:#13202b;--mut:#5a6b78;--card:#fff;--bd:#c9d6df;--ac:#0f766e;--ac2:#b45309;--bad:#b91c1c;--ok:#15803d;color-scheme:light;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a22;--fg:#e6eef4;--mut:#93a4b1;--card:#17252f;--bd:#2c4150;--ac:#2dd4bf;--ac2:#fbbf24;--bad:#f87171;--ok:#4ade80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:1.5rem;margin:.3em 0}h2{font-size:1.15rem;margin:1.2em 0 .3em}
+p{margin:.5em 0;max-width:70ch}
+.sub{color:var(--mut)}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--fg);padding:7px 12px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.rule{background:var(--bg);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:6px;padding:10px 12px;margin:8px 0;font-size:.95rem}
+pre{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;overflow-x:auto;font-size:.9rem;line-height:1.5;margin:8px 0}
+.ln{display:block;padding:1px 6px;border-radius:4px}
+.ln.hi{background:rgba(15,118,110,.18);font-weight:600}
+.ok{color:var(--ok);font-weight:600}
+.err{color:var(--bad);font-weight:600}
+.mut{color:var(--mut)}
+.shelf{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.item{border:1.5px solid var(--bd);border-radius:8px;padding:8px 10px;min-width:120px;background:var(--bg);opacity:.5;transition:opacity .3s,border-color .3s}
+.item.now{opacity:1;border-color:var(--ac);box-shadow:0 0 0 2px rgba(15,118,110,.15)}
+.item .tag{font-size:.75rem;color:var(--mut)}
+.item .body{font-size:.88rem;margin-top:2px}
+.out{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre-wrap;min-height:70px}
+.pill{display:inline-block;font-size:.78rem;border:1px solid var(--bd);border-radius:99px;padding:1px 9px;background:var(--card)}
+.pill.rt{border-color:var(--ac2);color:var(--ac2);font-weight:600}
+.pill.ct{border-color:var(--ac);color:var(--ac);font-weight:600}
+.say{background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;margin:8px 0}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-size:.93rem}
+th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left}
+th{background:var(--bg)}
+</style>
+</head>
+<body>
+<main>
+<h1>Polymorphism Playground — one call, many forms</h1>
+<p class="sub">One loop, one line, three kinds of objects. Run it <i>before</i> overriding (everything prints the plain line), then <i>after</i> — the loop never changes, but the phone finally speaks up. Then feel the compile-time/runtime split in overloading.</p>
+
+<div class="card">
+  <div class="row">
+    <b>Shelf loop:</b>
+    <button id="before">Before override</button>
+    <button id="after" class="on">After override</button>
+    <button id="run">Run loop ▸</button>
+    <button id="clr">Clear</button>
+    <span class="pill" id="modePill">mode: after</span>
+  </div>
+  <div class="rule" id="ruleText"></div>
+  <pre id="code"></pre>
+  <div class="shelf" id="shelf"></div>
+  <div class="out" id="out">stdout: (press “Run loop”)</div>
+</div>
+
+<div class="card">
+  <h2>Overloading — decided while compiling</h2>
+  <div class="rule">Two methods, one name, <b>different inputs</b>. Java picks the right one <b>at compile time</b> — before the program runs — by matching what you passed. The return type alone never distinguishes them.</div>
+  <pre><span class="ln">double getPrice()              <span class="mut">// no inputs</span></span>
+<span class="ln">double getPrice(double pct)    <span class="mut">// one input — a different overload</span></span></pre>
+  <div class="row">
+    <b>Call:</b>
+    <button id="call0" class="on">p.getPrice()</button>
+    <button id="call1">p.getPrice(10)</button>
+    <button id="bad">Two getPrice(), inputs identical</button>
+  </div>
+  <div class="out" id="olOut">result: (pick a call)</div>
+  <div class="row" style="margin-top:10px">
+    <span class="pill rt">runtime ▸ real object decides (overriding)</span>
+    <span class="pill ct">compile time ▸ argument list decides (overloading)</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Say it back</h2>
+  <div class="say">
+    <p><b>1.</b> Before overriding, the phone prints the plain line. What single change makes it print the warranty version — and what stays untouched?</p>
+    <button data-a="a1">Show answer</button>
+    <p id="a1" style="display:none">Add <code>describe()</code> to <code>Phone</code> with <span class="ok">the same name and inputs, new body</span> — that's overriding. The loop stays untouched: still <code>item.describe()</code>, still a <code>Product</code> label. The real object decides which body runs — that's the effect, polymorphism.</p>
+  </div>
+  <div class="say">
+    <p><b>2.</b> When does Java choose between <code>getPrice()</code> and <code>getPrice(10)</code> — and when does it choose between Product's and Phone's <code>describe()</code>?</p>
+    <button data-a="a2">Show answer</button>
+    <p id="a2" style="display:none">Overloading: <span class="ok">compile time</span> — the compiler matches the argument list and bakes the choice in before the program runs. Overriding: <span class="ok">runtime</span> — the real object behind the label decides which body executes. Same-name-many-versions in both cases; the clock is different.</p>
+  </div>
+  <div class="say">
+    <p><b>3.</b> Why does <code>double getPrice()</code> + <code>int getPrice()</code> fail to compile?</p>
+    <button data-a="a3">Show answer</button>
+    <p id="a3" style="display:none">Because <span class="ok">the return type alone doesn't distinguish overloads</span> — a caller writing <code>p.getPrice()</code> gives the compiler no input to match on, so it can't know which method was meant. Only differences in input count or input type count as overloading.</p>
+  </div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ---------- shelf loop ---------- */
+const ITEMS=[
+ {kind:"Phone",   label:"phone", price:"400.0", extra:"warranty 12 months"},
+ {kind:"Product", label:"cup",   price:"5.0",   extra:null},
+ {kind:"Product", label:"belt",  price:"15.0",  extra:null}
+];
+let mode="after";
+
+const CODE={
+ before:[
+  ['class Product {',''],
+  ['    void describe() {',''],
+  ['        System.out.println(name + " costs " + price);','hi'],
+  ['    }',''],
+  ['}',''],
+  ['<span class="mut">// Phone does NOT override — it inherits the plain version</span>','']
+ ],
+ after:[
+  ['class Product {',''],
+  ['    void describe() {',''],
+  ['        System.out.println(name + " costs " + price);',''],
+  ['    }',''],
+  ['}',''],
+  ['class Phone extends Product {',''],
+  ['    @Override','hi'],
+  ['    void describe() {','hi'],
+  ['        println(getName() + " costs " + getPrice() + ", warranty " + warrantyMonths + " months");','hi'],
+  ['    }','hi'],
+  ['}','']
+ ]
+};
+
+function renderCode(){
+  $("#code").innerHTML=CODE[mode].map(l=>'<span class="ln '+l[1]+'">'+l[0]+'</span>').join("");
+}
+function renderShelf(hi){
+  $("#shelf").innerHTML=ITEMS.map((it,i)=>
+    '<div class="item'+(hi===i?" now":"")+'"><div class="tag">'+it.kind+' (Product label)</div>'+
+    '<div class="body"><b>'+it.label+'</b> — '+it.price+'</div></div>').join("");
+}
+function lineFor(it){
+  if(mode==="before" || !it.extra) return it.label+" costs "+it.price;
+  return it.label+" costs "+it.price+", "+it.extra;
+}
+function setMode(m){
+  mode=m;
+  $("#before").classList.toggle("on",m==="before");
+  $("#after").classList.toggle("on",m==="after");
+  $("#modePill").textContent="mode: "+m;
+  $("#ruleText").innerHTML = m==="before"
+    ? "<b>Before:</b> Phone inherits Product's <code>describe()</code>, so every object prints the same plain line — correct, but bland. The warranty never gets a mention."
+    : "<b>After:</b> Phone <b>overrides</b> <code>describe()</code> — same name, same inputs, new body. The loop line <code>item.describe()</code> is <b>byte-for-byte identical</b>; only the real object changed.";
+  renderCode(); renderShelf(-1);
+  $("#out").textContent="stdout: (press “Run loop”)";
+}
+$("#before").onclick=()=>setMode("before");
+$("#after").onclick=()=>setMode("after");
+
+let ri=0, lines=[];
+function runStep(){
+  if(ri>=ITEMS.length){
+    $("#out").textContent="stdout:\n"+lines.join("\n");
+    renderShelf(-1);
+    $("#run").disabled=false;
+    return;
+  }
+  const it=ITEMS[ri];
+  renderShelf(ri);
+  lines.push(lineFor(it));
+  $("#out").textContent="stdout:\n"+lines.join("\n");
+  ri++;
+  setTimeout(runStep,700);
+}
+$("#run").onclick=()=>{ri=0;lines=[];$("#run").disabled=true;runStep();};
+$("#clr").onclick=()=>{$("#out").textContent="stdout: (press “Run loop”)";renderShelf(-1);};
+setMode("after");
+
+/* ---------- overloading ---------- */
+function overload(kind){
+  if(kind===0){
+    $("#olOut").innerHTML='result: (compile time) argument list is empty → matches <b>double getPrice()</b>\nstdout:\n500.0   <span class="mut">// price with no discount</span>';
+  } else if(kind===1){
+    $("#olOut").innerHTML='result: (compile time) one double argument → matches <b>double getPrice(double pct)</b>\nstdout:\n450.0   <span class="mut">// 10% off 500.0</span>';
+  }
+}
+$("#call0").onclick=()=>{$("#call0").classList.add("on");$("#call1").classList.remove("on");overload(0);};
+$("#call1").onclick=()=>{$("#call1").classList.add("on");$("#call0").classList.remove("on");overload(1);};
+$("#bad").onclick=()=>{$("#olOut").innerHTML='<span class="err">compile error:</span> method getPrice(double) is already defined in class Product\n<span class="mut">// two methods, same name, IDENTICAL inputs — the return type alone\n// can’t tell them apart, so Java refuses before anything runs</span>';};
+</script>
+</body>
+</html>

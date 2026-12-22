@@ -44,11 +44,12 @@
 
 ---
 
-## Batch 2 — Computer Networks (15 notes)
+## Batch 2 — Computer Networks (16 notes)
 
 | # | Topic | File |
 |---|---|---|
 | 2.0 | Gist Flow — the whole journey at one glance | [2.0 CN — The Gist Flow.md](Batch%202%20-%20Computer%20Networks/2.0%20CN%20—%20The%20Gist%20Flow.md) |
+| 2.0.5 | Client-Server vs Peer-to-Peer | [2.0.5 Client-Server vs Peer-to-Peer.md](Batch%202%20-%20Computer%20Networks/2.0.5%20Client-Server%20vs%20Peer-to-Peer.md) |
 | 2.1 | DNS + IP Addressing | [2.1 DNS + IP Addressing.md](Batch%202%20-%20Computer%20Networks/2.1%20DNS%20+%20IP%20Addressing%20—%20Naam%20se%20Number.md) |
 | 2.2 | DHCP + ARP + NAT | [2.2 DHCP + ARP + NAT.md](Batch%202%20-%20Computer%20Networks/2.2%20DHCP%20+%20ARP%20+%20NAT.md) |
 | 2.3 | Ports | [2.3 Ports.md](Batch%202%20-%20Computer%20Networks/2.3%20Ports.md) |
@@ -66,17 +67,26 @@
 
 ---
 
-## Batch 3 — OOP (7 notes)
+## Batch 3 — OOP (16 notes)
 
 | # | Topic | File |
 |---|---|---|
-| 3.0 | Overview | [3.0 OOP — Kya Seekhenge.md](Batch%203%20-%20OOP/3.0%20OOP%20—%20Kya%20Seekhenge.md) |
+| 3.0 | Gist Flow | [3.0 OOP — The Gist Flow.md](Batch%203%20-%20OOP/3.0%20OOP%20—%20The%20Gist%20Flow.md) |
 | 3.1 | Class vs Object | [3.1 Class vs Object.md](Batch%203%20-%20OOP/3.1%20Class%20vs%20Object.md) |
-| 3.2 | Encapsulation + Access Modifiers | [3.2 Encapsulation.md](Batch%203%20-%20OOP/3.2%20Encapsulation%20+%20Access%20Modifiers.md) |
-| 3.3 | Inheritance + super() | [3.3 Inheritance.md](Batch%203%20-%20OOP/3.3%20Inheritance%20+%20super().md) |
-| 3.4 | Polymorphism (Overriding vs Overloading) | [3.4 Polymorphism.md](Batch%203%20-%20OOP/3.4%20Polymorphism%20—%20Overriding%20vs%20Overloading.md) |
-| 3.5 | Abstraction (Abstract Classes vs Interfaces) | [3.5 Abstraction.md](Batch%203%20-%20OOP/3.5%20Abstraction%20—%20Abstract%20Classes%20vs%20Interfaces.md) |
-| 3.6 | SOLID Principles | [3.6 SOLID Principles.md](Batch%203%20-%20OOP/3.6%20SOLID%20Principles.md) |
+| 3.2 | Static | [3.2 Static.md](Batch%203%20-%20OOP/3.2%20Static.md) |
+| 3.3 | Constructors | [3.3 Constructors.md](Batch%203%20-%20OOP/3.3%20Constructors.md) |
+| 3.4 | Encapsulation + First Two Modifiers | [3.4 Encapsulation.md](Batch%203%20-%20OOP/3.4%20Encapsulation%20%26%20the%20First%20Two%20Modifiers.md) |
+| 3.5 | Inheritance + super() | [3.5 Inheritance.md](Batch%203%20-%20OOP/3.5%20Inheritance%20%2B%20super().md) |
+| 3.6 | Types of Inheritance | [3.6 Types of Inheritance.md](Batch%203%20-%20OOP/3.6%20Types%20of%20Inheritance.md) |
+| 3.7 | Overriding, Overloading & Polymorphism | [3.7 Polymorphism.md](Batch%203%20-%20OOP/3.7%20Overriding%2C%20Overloading%20%26%20Polymorphism.md) |
+| 3.8 | Abstract Classes | [3.8 Abstract Classes.md](Batch%203%20-%20OOP/3.8%20Abstract%20Classes.md) |
+| 3.9 | Interfaces | [3.9 Interfaces.md](Batch%203%20-%20OOP/3.9%20Interfaces.md) |
+| 3.10 | Abstraction — The Final Definition | [3.10 Abstraction.md](Batch%203%20-%20OOP/3.10%20Abstraction%20—%20The%20Final%20Definition.md) |
+| 3.11 | Access Modifiers + Packages | [3.11 Access Modifiers.md](Batch%203%20-%20OOP/3.11%20Access%20Modifiers%20in%20Full%20%2B%20Packages.md) |
+| 3.12 | Exception Handling | [3.12 Exceptions.md](Batch%203%20-%20OOP/3.12%20Exception%20Handling.md) |
+| 3.13 | Coupling | [3.13 Coupling.md](Batch%203%20-%20OOP/3.13%20Coupling.md) |
+| 3.14 | SOLID Principles | [3.14 SOLID Principles.md](Batch%203%20-%20OOP/3.14%20SOLID%20Principles.md) |
+| 3.15 | Design Patterns | [3.15 Design Patterns.md](Batch%203%20-%20OOP/3.15%20Design%20Patterns.md) |
 
 ---
 
@@ -105,11 +115,11 @@
 
 ---
 
-## Total: 56 notes across 4 batches
+## Total: 65 notes across 4 batches
 
 ### Style Guide
 - **Tone:** Hinglish, peer-to-peer, senior dev explaining to junior
-- **Analogies:** DBMS, CN, OS — pure technical, no programming language analogies. OOP — TypeScript code examples allowed (it IS a programming concept).
+- **Analogies:** DBMS, CN, OS — pure technical, no programming language analogies. OOP — Java code examples (checked exceptions, packages, and access levels are Java-native).
 - **Context:** DukaanOS, Trading Bot, Trishul Insurance
 - **Sections:** "What It Is NOT" + "In Your Own Words" (3-5 Qs with `<details>` sample answers)
 - **Code:** SQL for DBMS, plain JS/fetch/curl for CN, JavaScript for OS, TypeScript for OOP
