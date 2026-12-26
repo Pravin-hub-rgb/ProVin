@@ -15,6 +15,31 @@ export const backendpernSubject: Subject = {
       title: "Course Blueprint",
       path: "docs/coding/Backend (PERN)/Backend Engineering Course Blueprint Node, Express, TypeScript, Postgres (PERN).md",
     },
+    {
+      id: "backendpern-part2",
+      title: "Course Roadmap, Part 2 of 6",
+      path: "docs/coding/Backend (PERN)/Backend Course Roadmap, Part 2 of 6.md",
+    },
+    {
+      id: "backendpern-part3",
+      title: "Course Roadmap, Part 3 of 6",
+      path: "docs/coding/Backend (PERN)/Backend Course Roadmap, Part 3 of 6.md",
+    },
+    {
+      id: "backendpern-part4",
+      title: "Course Roadmap, Part 4 of 6",
+      path: "docs/coding/Backend (PERN)/Backend Course Roadmap, Part 4 of 6.md",
+    },
+    {
+      id: "backendpern-part5",
+      title: "Course Roadmap, Part 5 of 6",
+      path: "docs/coding/Backend (PERN)/Backend Course Roadmap, Part 5 of 6.md",
+    },
+    {
+      id: "backendpern-part6",
+      title: "Course Roadmap, Part 6 of 6",
+      path: "docs/coding/Backend (PERN)/Backend Course Roadmap, Part 6 of 6.md",
+    },
   ],
   phases: [
     {

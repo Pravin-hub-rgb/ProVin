@@ -81,5 +81,64 @@ export const aiFoundationSubject: Subject = {
         },
       ],
     },
+    {
+      id: "aif-phase3",
+      title: "Phase 3 — Tools and the Agent Loop",
+      openByDefault: false,
+      lectures: [
+        {
+          id: "aif-3.1",
+          title: "3.1 Tools — The String That Lets the LLM Act",
+          path: "docs/coding/AI/Phase 3 - Tools and the Agent Loop/3.1 Tools — The String That Lets the LLM Act.md",
+        },
+        {
+          id: "aif-3.2",
+          title: "3.2 Live Lookups vs Stored Knowledge",
+          path: "docs/coding/AI/Phase 3 - Tools and the Agent Loop/3.2 Live Lookups vs Stored Knowledge.md",
+        },
+        {
+          id: "aif-3.3",
+          title: "3.3 The Agent Loop, Step by Step",
+          path: "docs/coding/AI/Phase 3 - Tools and the Agent Loop/3.3 The Agent Loop, Step by Step.md",
+        },
+      ],
+    },
+    {
+      id: "aif-phase4",
+      title: "Phase 4 — Training, Tokens and Fine-Tuning",
+      openByDefault: false,
+      lectures: [
+        {
+          id: "aif-4.1",
+          title: "4.1 Tokens",
+          path: "docs/coding/AI/Phase 4 - Training, Tokens and Fine-Tuning/4.1 Tokens.md",
+        },
+        {
+          id: "aif-4.2",
+          title: "4.2 Pre-training",
+          path: "docs/coding/AI/Phase 4 - Training, Tokens and Fine-Tuning/4.2 Pre-training.md",
+        },
+        {
+          id: "aif-4.3",
+          title: "4.3 Fine-Tuning",
+          path: "docs/coding/AI/Phase 4 - Training, Tokens and Fine-Tuning/4.3 Fine-Tuning.md",
+        },
+        {
+          id: "aif-4.4",
+          title: "4.4 From Base Model to Helpful Assistant",
+          path: "docs/coding/AI/Phase 4 - Training, Tokens and Fine-Tuning/4.4 From Base Model to Helpful Assistant.md",
+        },
+        {
+          id: "aif-4.5",
+          title: "4.5 The Transformer — The LLM's Blueprint",
+          path: "docs/coding/AI/Phase 4 - Training, Tokens and Fine-Tuning/4.5 The Transformer — The LLM's Blueprint.md",
+        },
+        {
+          id: "aif-4.6",
+          title: "4.6 Attention — How Each Word Weighs the Others",
+          path: "docs/coding/AI/Phase 4 - Training, Tokens and Fine-Tuning/4.6 Attention — How Each Word Weighs the Others.md",
+        },
+      ],
+    },
   ],
 };

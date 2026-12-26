@@ -17,6 +17,11 @@ export const reactSubject: Subject = {
       isComponent: true,
     },
     {
+      id: "react-course-flowchart-mermaid",
+      title: "📊 React Course Flowchart (Mermaid)",
+      path: "docs/coding/React JS/react-course-flowchart.md",
+    },
+    {
       id: "react-story",
       title: "📖 React Story",
       path: "docs/coding/React JS/React Story.md",
@@ -77,6 +82,11 @@ export const reactSubject: Subject = {
           id: "react-0.8",
           title: "0.8 Project Setup",
           path: "docs/coding/React JS/Module 0 - React Kaise Kaam Karta Hai/0.8 Project Setup.md",
+        },
+        {
+          id: "react-0.8fix",
+          title: "0.8 Fix — npm / npx & Bun Equivalents",
+          path: "docs/coding/React JS/fix/0.8 fix.md",
         },
         {
           id: "react-0.8.5",
@@ -374,6 +384,11 @@ export const reactSubject: Subject = {
           id: "react-2.5.1",
           title: "2.5.1 Accordion Mini Project Code",
           path: "docs/coding/React JS/Batch 2 - Effects, Data & Refs/2.5.1 Accordion Mini Project Code.md",
+        },
+        {
+          id: "react-2.5.1fix",
+          title: "2.5.1 Fix — Step 7 Execution Flow",
+          path: "docs/coding/React JS/fix/2.5.1 step 7 fix.md",
         },
         {
           id: "react-2.5.2",
@@ -745,9 +760,24 @@ export const reactSubject: Subject = {
           path: "docs/coding/React JS/Batch 6 - Reusability & State Management/6.3 Mini-Project — Refactoring Recipe Finder with Custom Hooks.md",
         },
         {
-          id: "react-6.4",
-          title: "6.4 Zustand Introduction (with TypeScript)",
-          path: "docs/coding/React JS/Batch 6 - Reusability & State Management/6.4 Zustand Introduction (with TypeScript).md",
+          id: "react-6.4.0",
+          title: "6.4.0 Zustand Introduction (with TypeScript)",
+          path: "docs/coding/React JS/Batch 6 - Reusability & State Management/6.4.0 Zustand Introduction (with TypeScript).md",
+        },
+        {
+          id: "react-6.4.1",
+          title: "6.4.1 Persist in Depth — Only Save What Matters",
+          path: "docs/coding/React JS/Batch 6 - Reusability & State Management/6.4.1 Persist in Depth — Only Save What Matters.md",
+        },
+        {
+          id: "react-6.4.2",
+          title: "6.4.2 Persist Across Changes — version and migrate",
+          path: "docs/coding/React JS/Batch 6 - Reusability & State Management/6.4.2 Persist Across Changes — version and migrate.md",
+        },
+        {
+          id: "react-6.4.3",
+          title: "6.4.3 Devtools Middleware — Watching Every Change",
+          path: "docs/coding/React JS/Batch 6 - Reusability & State Management/6.4.3 Devtools Middleware — Watching Every Change.md",
         },
         {
           id: "react-6.5",
@@ -862,6 +892,11 @@ export const reactSubject: Subject = {
           id: "react-7.1",
           title: "7.1 Error Boundaries",
           path: "docs/coding/React JS/Batch 7 - Production-Readiness/7.1 Error Boundaries.md",
+        },
+        {
+          id: "react-7.1notes",
+          title: "7.1 Error Boundaries (Conversation Notes)",
+          path: "docs/coding/React JS/Batch 7 - Production-Readiness/7.1 Error Boundaries (Conversation Notes).md",
         },
         {
           id: "react-7.2",
@@ -991,6 +1026,35 @@ export const reactSubject: Subject = {
           path: "docs/coding/React JS/Capstone 2 - Trading Dashboard/T.9 Interview Questions - Trading Dashboard.md",
         },
       ],
+      groups: [
+        {
+          id: "td-docs",
+          title: "📋 Planning Docs (Capstone 2)",
+          openByDefault: false,
+          lectures: [
+            {
+              id: "td-doc-srs",
+              title: "01 - SRS",
+              path: "docs/coding/React JS/Capstone 2 - Trading Dashboard/Docs/01-SRS.md",
+            },
+            {
+              id: "td-doc-datamodel",
+              title: "02 - Data Model",
+              path: "docs/coding/React JS/Capstone 2 - Trading Dashboard/Docs/02-data-model.md",
+            },
+            {
+              id: "td-doc-wireframes",
+              title: "03 - Wireframe & Userflow Design",
+              path: "docs/coding/React JS/Capstone 2 - Trading Dashboard/Docs/03-wireframe-userflow-design.md",
+            },
+            {
+              id: "td-doc-tickets",
+              title: "04 - Tickets",
+              path: "docs/coding/React JS/Capstone 2 - Trading Dashboard/Docs/04-tickets.md",
+            },
+          ],
+        },
+      ],
     },
     {
       id: "capstone3",
@@ -1042,6 +1106,105 @@ export const reactSubject: Subject = {
           title: "Tickets v2 (Vertical Slices)",
           path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Team Task Dashboard Tickets v2 (Vertical Slices).md",
         },
+        {
+          id: "tt-tickets-planning",
+          title: "Tickets (Planning Phase)",
+          path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Team Task Dashboard Tickets (Planning Phase).md",
+        },
+        {
+          id: "tt-full-doc",
+          title: "Team Task Dashboard — Full Project Document",
+          path: "docs/coding/React JS/Team Task Dashboard Full Project Document.md",
+        },
+      ],
+      groups: [
+        {
+          id: "tt-notes",
+          title: "Build Notes (Step-by-Step)",
+          openByDefault: false,
+          lectures: [
+            {
+              id: "tt-notes-0.0",
+              title: "0.0 Brief - What We're Building",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/0.0 Brief - What We're Building.md",
+            },
+            {
+              id: "tt-notes-1.1",
+              title: "1.1 Create Project with Vite",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/1.1 Create Project with Vite.md",
+            },
+            {
+              id: "tt-notes-1.2",
+              title: "1.2 Clear Sample Code and Add Placeholder",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/1.2 Clear Sample Code and Add Placeholder.md",
+            },
+            {
+              id: "tt-notes-1.3",
+              title: "1.3 Add Tailwind CSS",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/1.3 Add Tailwind CSS.md",
+            },
+            {
+              id: "tt-notes-1.4",
+              title: "1.4 Folders Just-in-Time",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/1.4 Folders Just-in-Time.md",
+            },
+            {
+              id: "tt-notes-1.5",
+              title: "1.5 Initialize Git",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/1.5 Initialize Git.md",
+            },
+            {
+              id: "tt-notes-1.6",
+              title: "1.6 Connect to GitHub and Push",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/1.6 Connect to GitHub and Push.md",
+            },
+            {
+              id: "tt-notes-1.7",
+              title: "1.7 Verify the Build",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/1.7 Verify the Build.md",
+            },
+            {
+              id: "tt-notes-1.8",
+              title: "1.8 Write First DEVLOG Entry",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/1.8 Write First DEVLOG Entry.md",
+            },
+            {
+              id: "tt-notes-1.9",
+              title: "1.9 Verification Checklist",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/1.9 Verification Checklist.md",
+            },
+            {
+              id: "tt-notes-2.1",
+              title: "2.1 What Is TD-2 - Seeded Users",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/2.1 What Is TD-2 - Seeded Users.md",
+            },
+            {
+              id: "tt-notes-2.2",
+              title: "2.2 User Type",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/2.2 User Type.md",
+            },
+            {
+              id: "tt-notes-2.3",
+              title: "2.3 Seed Data",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/2.3 Seed Data.md",
+            },
+            {
+              id: "tt-notes-2.4",
+              title: "2.4 Users Slice with Entity Adapter",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/2.4 Users Slice with Entity Adapter.md",
+            },
+            {
+              id: "tt-notes-2.5",
+              title: "2.5 Store and Redux-Persist",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/2.5 Store and Redux-Persist.md",
+            },
+            {
+              id: "tt-notes-2.6",
+              title: "2.6 Selectors UsersPage and Testing",
+              path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Notes/2.6 Selectors UsersPage and Testing.md",
+            },
+          ],
+        },
       ],
     },
     {
@@ -1073,11 +1236,6 @@ export const reactSubject: Subject = {
           id: "bu-8.4",
           title: "8.4 Architecture and Tradeoffs",
           path: "docs/coding/React JS/Batch 8 - Project Understanding/8.4 Architecture and Tradeoffs.md",
-        },
-        {
-          id: "bu-8.4b",
-          title: "8.4b Design Basics for Developers (Friendly Guide)",
-          path: "docs/coding/React JS/Capstone 3 - Team Task Dashboard/Design Basics for Developers A Friendly Guide (Team Task Dashboard).md",
         },
         {
           id: "bu-8.5",
@@ -1117,8 +1275,14 @@ export const reactSubject: Subject = {
         },
         {
           id: "react-m.2",
-          title: "M.2 Planning — Requirements, Flow & Wireframes",
+          title: "M.2 Planning - Requirements, Flow & Wireframes",
           path: "docs/coding/React JS/Mock Interview - BookShelf Take-Home/M.2 Planning - Requirements, Flow & Wireframes.md",
+        },
+        {
+          id: "react-m-library",
+          title: "BookShelf Library Wireframe (Excalidraw)",
+          path: "docs/coding/React JS/Mock Interview - BookShelf Take-Home/library.excalidraw",
+          isComponent: true,
         },
         {
           id: "react-m.3",

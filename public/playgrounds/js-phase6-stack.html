@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 6 — Call-reminder stack lab</title>
+<meta name="claude:search" content="Interactive Phase 6 call-reminder stack lab: a form that validates and saves people to localStorage as a JSON array, cards rendered only from storage with the first three stacked in a layered pile, up and down buttons rotating the DOM order, and category filters re-rendering from storage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.step{font:12.5px/1.2 "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:4px 10px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.filter:focus-visible,input:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filter{font:13.5px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.filter.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pilewrap{position:relative;margin-top:6px}
+.stack{position:relative;height:300px;margin:0}
+.stack .card{position:absolute;top:14px;left:50%;margin-left:-175px;width:350px;max-width:92%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 10px 26px rgba(15,23,42,.14);opacity:0;transform-origin:top center;transition:transform .22s ease,opacity .22s ease}
+.stack .card .top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.face{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--line);background:var(--code)}
+.face.ph{display:flex;align-items:center;justify-content:center;font:800 22px/1 "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink)}
+.stack .card h3{margin:0;font-size:19px;line-height:1.2}
+.stack .card .meta{margin:2px 0 0;color:var(--mute);font-size:13.5px}
+.stack .card .purpose{margin:0 0 10px;font-size:14.5px}
+.pill{display:inline-block;font:12px/1.2 "JetBrains Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:4px 9px;border:1px solid transparent}
+.pill.cat-red{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.pill.cat-amber{background:#fff3cd;color:#8a5a00;border-color:#e0a800}
+.pill.cat-green{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+@media (prefers-color-scheme:dark){.pill.cat-amber{background:#3a3413;color:#f2d94a;border-color:#b8860b}}
+.empty{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;color:var(--mute);font-size:14.5px;padding:0 24px}
+.empty.show{display:flex}
+.formwrap{display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:14px}
+.formwrap.open{display:block}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--mute)}
+.field input[type=text]{font:14px/1.3 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+.radios{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--ink);margin:10px 0 4px}
+.radios label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.formerr{color:var(--bad);font-size:13.5px;min-height:20px;margin:6px 0 0}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px;max-height:220px;overflow:auto}
+.countline{font-size:14px;color:var(--mute);margin:6px 0 0}
+.countline b{color:var(--ink)}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:180px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}.logline.ev{color:#3563d6}
+@media (prefers-color-scheme:dark){.logline.ev{color:#8fb3ff}}
+</style>
+</head>
+<body>
+<main>
+<h1>Call-reminder stack lab</h1>
+<p class="sub">The phase project, live and inspectable: a form saves a person to localStorage as JSON, the stack is rebuilt from storage every time, only the top three cards get the layered look, the up and down buttons rotate the DOM children, and the filters re-render from storage.</p>
+
+<div class="steps" id="steps">
+<span class="step">1 · cards from the form</span>
+<span class="step">2 · save to localStorage</span>
+<span class="step">3 · render from storage</span>
+<span class="step">4 · up / down</span>
+<span class="step">5 · category filters</span>
+</div>
+
+<div class="stage">
+<h2>The pile</h2>
+<p class="hint">Only the first three cards are styled into a visible pile (<code>zIndex</code>, <code>translateY</code> + <code>scale</code>, <code>opacity</code> by index). Cards past index 2 stay behind the pile. Up and down move the real DOM nodes and re-run <code>updateStack()</code>.</p>
+<div class="btnrow">
+<button class="btn primary" id="openForm">+ Add person</button>
+<button class="btn" id="upBtn">Up (last to front)</button>
+<button class="btn" id="downBtn">Down (first to end)</button>
+<span style="flex:1"></span>
+<button class="filter on" data-filter="all">All</button>
+<button class="filter" data-filter="red">Red</button>
+<button class="filter" data-filter="amber">Amber</button>
+<button class="filter" data-filter="green">Green</button>
+</div>
+<div class="pilewrap">
+<div class="stack" id="stack"></div>
+<div class="empty" id="emptyMsg">The stack is empty. Press "+ Add person" to save the first card to localStorage.</div>
+</div>
+<p class="countline" id="countLine"><b>0</b> cards stored · <b>0</b> visible on top of the pile</p>
+
+<div class="formwrap" id="formwrap">
+<h2 style="font-size:17px">New call reminder</h2>
+<form id="taskForm">
+<div class="formgrid">
+<label class="field">Image URL (optional)
+<input type="text" id="imgUrl" placeholder="https://...">
+</label>
+<label class="field">Full name
+<input type="text" id="fullName" placeholder="Asha">
+</label>
+<label class="field">Hometown
+<input type="text" id="hometown" placeholder="Pune">
+</label>
+<label class="field">Purpose
+<input type="text" id="purpose" placeholder="Follow up about the loan">
+</label>
+</div>
+<div class="radios">
+<span style="color:var(--mute);font-size:13.5px">Category:</span>
+<label><input type="radio" name="category" value="red"> Red</label>
+<label><input type="radio" name="category" value="amber"> Amber</label>
+<label><input type="radio" name="category" value="green"> Green</label>
+</div>
+<p class="formerr" id="formError"></p>
+<div class="btnrow">
+<button class="btn primary" type="submit" id="saveBtn">Save to localStorage</button>
+<button class="btn" type="button" id="closeForm">Cancel</button>
+</div>
+</form>
+</div>
+</div>
+
+<div class="stage">
+<h2>What localStorage holds</h2>
+<p class="hint"><code>localStorage.getItem("tasks")</code> - the single source of truth. Every render reads it back; storage is written first, then <code>showCards()</code> redraws the pile.</p>
+<div class="readout" id="storageOut"></div>
+<div class="btnrow">
+<button class="btn" id="reloadBtn">Reload from storage (showCards)</button>
+<button class="btn" id="demoBtn">Reset to demo people</button>
+<button class="btn" id="clearBtn">removeItem("tasks")</button>
+</div>
+<p class="hint" style="margin:8px 0 0">Add a person, press Up and Down, switch filters - then open DevTools &rarr; Application &rarr; Local Storage and find the same JSON array. Refresh the page: the pile comes back from storage.</p>
+</div>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+var logBox = document.getElementById('log');
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 60) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+var STORAGE_KEY = 'tasks';
+var stack = document.getElementById('stack');
+var storageOut = document.getElementById('storageOut');
+var countLine = document.getElementById('countLine');
+var emptyMsg = document.getElementById('emptyMsg');
+var formwrap = document.getElementById('formwrap');
+var formError = document.getElementById('formError');
+var taskForm = document.getElementById('taskForm');
+var currentFilter = 'all';
+
+/* ---------- storage: the single source of truth ---------- */
+function getTasks() {
+  var raw = localStorage.getItem(STORAGE_KEY);
+  return raw ? JSON.parse(raw) : [];
+}
+function saveToLocalStorage(task) {
+  var raw = localStorage.getItem(STORAGE_KEY);
+  var tasks = raw ? JSON.parse(raw) : [];
+  tasks.push(task);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+}
+function readStorage() {
+  var raw = localStorage.getItem(STORAGE_KEY);
+  if (raw === null) {
+    storageOut.textContent = 'getItem("tasks") -> null   (no key yet)';
+    return;
+  }
+  try {
+    storageOut.textContent = JSON.stringify(JSON.parse(raw), null, 2);
+  } catch (err) {
+    storageOut.textContent = raw;
+  }
+}
+
+/* ---------- one card, built from one task ---------- */
+function buildCard(task) {
+  var card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.id = String(task.id);
+  card.dataset.category = task.category;
+  card.setAttribute('data-id', String(task.id));
+
+  var top = document.createElement('div');
+  top.className = 'top';
+
+  if (task.img) {
+    var img = document.createElement('img');
+    img.className = 'face';
+    img.src = task.img;
+    img.alt = task.name;
+    top.appendChild(img);
+  } else {
+    var ph = document.createElement('div');
+    ph.className = 'face ph';
+    ph.textContent = task.name ? task.name.charAt(0).toUpperCase() : '?';
+    top.appendChild(ph);
+  }
+
+  var head = document.createElement('div');
+  var h3 = document.createElement('h3');
+  h3.textContent = task.name;
+  var meta = document.createElement('p');
+  meta.className = 'meta';
+  meta.textContent = task.hometown;
+  head.appendChild(h3);
+  head.appendChild(meta);
+  top.appendChild(head);
+  card.appendChild(top);
+
+  var purpose = document.createElement('p');
+  purpose.className = 'purpose';
+  purpose.textContent = 'Call about: ' + task.purpose;
+  card.appendChild(purpose);
+
+  var pill = document.createElement('span');
+  pill.className = 'pill cat-' + task.category;
+  pill.textContent = task.category;
+  card.appendChild(pill);
+
+  return card;
+}
+
+/* ---------- the layered look: only the first three cards ---------- */
+function updateStack() {
+  var cards = document.querySelectorAll('.stack .card');
+  for (var i = 0; i < 3 && i < cards.length; i++) {
+    cards[i].style.zIndex = String(3 - i);
+    cards[i].style.transform = 'translateY(' + (i * 10) + 'px) scale(' + (1 - i * 0.02) + ')';
+    cards[i].style.opacity = String(1 - i * 0.15);
+  }
+  for (var j = 3; j < cards.length; j++) {
+    cards[j].style.zIndex = '0';
+    cards[j].style.transform = 'translateY(20px) scale(0.94)';
+    cards[j].style.opacity = '0';
+  }
+}
+
+/* ---------- render from storage: clear first, rebuild, restack ---------- */
+function renderList(list) {
+  stack.innerHTML = '';
+  list.forEach(function (task) {
+    stack.appendChild(buildCard(task));
+  });
+  updateStack();
+  var visible = Math.min(3, list.length);
+  countLine.innerHTML = '<b>' + list.length + '</b> cards in this view (' + currentFilter + ') · <b>' + visible + '</b> visible on top of the pile';
+  emptyMsg.classList.toggle('show', list.length === 0);
+  readStorage();
+}
+function showCards() {
+  renderList(getTasks());
+}
+function applyFilter(name) {
+  currentFilter = name;
+  Array.prototype.slice.call(document.querySelectorAll('.filter')).forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-filter') === name);
+  });
+  if (name === 'all') {
+    showCards();
+    logLine('filter "all" -> showCards() rebuilds from storage', 'ev');
+    return;
+  }
+  var filtered = getTasks().filter(function (t) { return t.category === name; });
+  renderList(filtered);
+  logLine('filter "' + name + '" -> getTasks().filter(...) -> ' + filtered.length + ' card(s), rebuilt from storage', 'ev');
+}
+
+/* ---------- demo seed (first visit only) ---------- */
+function demoPeople() {
+  var now = Date.now();
+  return [
+    { id: now - 2000, img: '', name: 'Asha', hometown: 'Pune', purpose: 'Follow up about the loan', category: 'red' },
+    { id: now - 1000, img: '', name: 'Ravi', hometown: 'Nashik', purpose: 'Confirm the meeting time', category: 'amber' },
+    { id: now, img: '', name: 'Meera', hometown: 'Mumbai', purpose: 'Share the documents checklist', category: 'green' }
+  ];
+}
+
+/* ---------- open / close the form ---------- */
+document.getElementById('openForm').onclick = function () {
+  formwrap.classList.add('open');
+  formError.textContent = '';
+  logLine('form opened (wrapper display none -> block)', 'note');
+};
+document.getElementById('closeForm').onclick = function () {
+  formwrap.classList.remove('open');
+  formError.textContent = '';
+  logLine('form closed', 'note');
+};
+
+/* ---------- submit: validate, save, reset, showCards ---------- */
+taskForm.onsubmit = function (e) {
+  if (e && e.preventDefault) e.preventDefault();
+  formError.textContent = '';
+
+  var img = document.getElementById('imgUrl').value.trim();
+  var name = document.getElementById('fullName').value.trim();
+  var hometown = document.getElementById('hometown').value.trim();
+  var purpose = document.getElementById('purpose').value.trim();
+
+  if (!name || !hometown || !purpose) {
+    formError.textContent = 'Fill all required fields';
+    logLine('submit stopped: "Fill all required fields" (early return)', 'bad');
+    return;
+  }
+
+  var category = '';
+  Array.prototype.slice.call(document.querySelectorAll('input[name="category"]')).forEach(function (r) {
+    if (r.checked) category = r.value;
+  });
+  if (!category) {
+    formError.textContent = 'Pick a category';
+    logLine('submit stopped: "Pick a category" (early return)', 'bad');
+    return;
+  }
+
+  var task = { id: Date.now(), img: img, name: name, hometown: hometown, purpose: purpose, category: category };
+  saveToLocalStorage(task);
+  logLine('saved task ' + task.id + ' (' + name + ', ' + category + ') -> JSON.stringify + setItem("tasks")', 'ok');
+
+  taskForm.reset();
+  formwrap.classList.remove('open');
+  currentFilter = 'all';
+  Array.prototype.slice.call(document.querySelectorAll('.filter')).forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-filter') === 'all');
+  });
+  showCards();
+  logLine('form.reset() -> form hidden -> showCards() redraws the pile from storage', 'ok');
+};
+
+/* ---------- up / down: rotate the DOM children ---------- */
+document.getElementById('upBtn').onclick = function () {
+  if (!stack.children.length) {
+    logLine('up pressed with an empty stack - nothing to rotate', 'note');
+    return;
+  }
+  stack.insertBefore(stack.lastElementChild, stack.firstElementChild);
+  updateStack();
+  logLine('UP: insertBefore(lastElementChild, firstElementChild) -> updateStack()', 'ev');
+};
+document.getElementById('downBtn').onclick = function () {
+  if (!stack.children.length) {
+    logLine('down pressed with an empty stack - nothing to rotate', 'note');
+    return;
+  }
+  stack.appendChild(stack.firstElementChild);
+  updateStack();
+  logLine('DOWN: appendChild(firstElementChild) -> updateStack()', 'ev');
+};
+
+/* ---------- filters ---------- */
+Array.prototype.slice.call(document.querySelectorAll('.filter')).forEach(function (btn) {
+  btn.onclick = function () {
+    applyFilter(btn.getAttribute('data-filter'));
+  };
+});
+
+/* ---------- storage bench buttons ---------- */
+document.getElementById('reloadBtn').onclick = function () {
+  showCards();
+  logLine('showCards(): cleared the stack, rebuilt from getTasks()', 'note');
+};
+document.getElementById('demoBtn').onclick = function () {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(demoPeople()));
+  currentFilter = 'all';
+  Array.prototype.slice.call(document.querySelectorAll('.filter')).forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-filter') === 'all');
+  });
+  showCards();
+  logLine('demo people written to localStorage -> showCards()', 'ok');
+};
+document.getElementById('clearBtn').onclick = function () {
+  localStorage.removeItem(STORAGE_KEY);
+  currentFilter = 'all';
+  Array.prototype.slice.call(document.querySelectorAll('.filter')).forEach(function (b) {
+    b.classList.toggle('on', b.getAttribute('data-filter') === 'all');
+  });
+  showCards();
+  logLine('removeItem("tasks") -> key gone -> getTasks() falls back to []', 'ok');
+};
+
+/* ---------- first render ---------- */
+if (localStorage.getItem(STORAGE_KEY) === null) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(demoPeople()));
+  logLine('first visit: no "tasks" key -> demo people seeded', 'note');
+}
+showCards();
+</script>
+</body>
+</html>

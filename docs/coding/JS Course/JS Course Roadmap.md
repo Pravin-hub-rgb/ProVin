@@ -113,23 +113,41 @@ Video 1, closing stretch. The tools you will use every day — and the object bl
 
 Video 2, first half. The page stops being static. **(Lectures written.)**
 
-- 5.1 DOM mindset & selection (querySelector family, `console.dir`)
-- 5.2 Text / HTML / attributes
-- 5.3 Dynamic DOM & CSS from JS (`createElement`, `classList`)
-- 5.4 Events fundamentals (listener, event object, common events)
-- 5.5 Bubbling, delegation, capturing
-- 5.6 Forms, validation, regex
-- 5.7 Timers (`setTimeout`, `setInterval`, clear them)
+- 5.1 The live DOM tree (file vs tree, `console.dir`, View Page Source vs Inspect)
+- 5.2 Selecting elements (`querySelector` family, CSS selectors, NodeList)
+- 5.3 The text trio (`textContent` vs `innerText` vs `innerHTML`)
+- 5.4 Attributes (get / set / remove, the `disabled` presence quirk)
+- 5.5 Creating and removing elements (`createElement`, `appendChild`, `before`/`after`/`remove`)
+- 5.6 Styling from JavaScript (`style` + camelCase, `classList`, inline beats class)
+- 5.7 Events fundamentals (listener, the event object, `input` vs `change`, named handlers)
+- 5.8 Common events (hover pair, file picker + `change`, the `on...` menu)
+- 5.9 Bubbling and capturing (the round trip, `e.target`, the `true` switch)
+- 5.10 Delegation (one listener on the parent, `matches` guard, future children + DOM lab)
+- 5.11 Forms and the submit event (`preventDefault`, read at submit, trim, the browser's layer)
+- 5.12 Validation layers (attributes → JavaScript → backend, branching, on-page messages)
+- 5.13 Regex (slashes as syntax, `.test`, pins, the two-rule password)
+- 5.14 Timers (`setTimeout` / `setInterval`, clear partners, ids)
+- 5.15 The engine (call stack, Web APIs, callback queue, event loop)
+- 5.16 The countdown build (three bugs: stacked timers, `disabled` quirk, off-by-one)
+- 5.17 Debounce (cancel the old timer, start the new, final-state-only work)
+- 5.18 Throttle (the `busy` flag, rate windows + timers lab)
+- 5.19 Live search filter (data → `filter` → render: `showUsers(list)`, clear-first, `input`)
+- 5.20 Profile Card Builder (the full app: validation, delegation, sync, counter, hint, bar)
+- 5.21 Phase 5 wrap (the nine-point recap, the spine of the phase)
 
 ## Phase 6 — Storage & Projects
 
-Video 2, second half. Remember data, then build the two projects. **(Lectures written.)**
+Video 2, second half. Remember data, then build the projects on top of it. **(Lectures written.)**
 
-- 6.1 localStorage / sessionStorage / cookies
-- 6.2 Theme preference (matchMedia + storage)
-- 6.3 Project — Real-time search filter
-- 6.4 Project — Call-reminder stack (cards, up/down, filters)
-- 6.5 Storage Q&A (strings only — `JSON.stringify` / `JSON.parse`)
+- 6.1 The page that forgets (localStorage, the four methods, `getItem`'s `null`, strings in / strings out)
+- 6.2 Strings only (the string rule, JSON round trip, safe-load pattern, read → parse → push → stringify → set)
+- 6.3 Cleaning house (`removeItem` vs `clear`, the origin wall, delete-one via `filter` + rewrite, item ids)
+- 6.4 Session storage (same API, one tab's lifetime, the duplicate-tab trap)
+- 6.5 Cookies (`document.cookie`, `max-age`, `getCookie`, sent on every request)
+- 6.6 Choosing the shelf (three questions, the comparison table, scenarios + storage lab)
+- 6.7 Theme preference (matchMedia, saved wins over system, live OS changes)
+- 6.8 Call-reminder stack (form → storage → render, three-card pile, up/down, filters)
+- 6.9 Phase 6 wrap (the walk back + storage Q&A)
 
 ## Phase 7 — Advanced JS
 

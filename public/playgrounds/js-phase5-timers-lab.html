@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 5 — Timers, debounce &amp; throttle lab</title>
+<meta name="claude:search" content="Interactive Phase 5 timers lab: watch the call stack and event loop order a five-line snippet correctly, run a countdown with its double-start bug on demand, and feel debounce vs throttle on a live event stream with counters and a timeline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.panel{display:none}.panel.on{display:block}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+pre{margin:0 0 12px;padding:12px 14px;background:var(--code);border-left:4px solid var(--hl);border-radius:4px;overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px}
+.console{background:#0f1626;border-radius:8px;padding:10px 12px;min-height:132px;font:13.5px/1.8 "JetBrains Mono",ui-monospace,monospace;color:#dfe7f7}
+.cl{display:block;white-space:pre-wrap}
+.cl .t{color:#7f93b8}
+.cl.sync{color:#9fe8c6}.cl.micro{color:#ffe45c}.cl.timer{color:#8fb3ff}.cl.head{color:#ff8aa0}
+.foot{color:var(--mute);font-size:13.5px;margin-top:12px;max-width:64ch}
+.big{font-size:64px;font-weight:800;text-align:center;letter-spacing:-.03em;margin:6px 0 2px;font-family:"JetBrains Mono",monospace}
+.cdlabel{text-align:center;color:var(--mute);font-size:13.5px;margin:0 0 8px}
+input[type=number]{font:14px/1.3 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;width:90px}
+.pad{position:relative;height:132px;border:2px dashed var(--line);border-radius:10px;background:var(--code);display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14.5px;cursor:crosshair;user-select:none;touch-action:none}
+.pad.hot{border-color:var(--hl);background:#fff8d6}
+@media (prefers-color-scheme:dark){.pad.hot{background:#3a3413}}
+.counts{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 8px}
+.count{flex:1;min-width:150px;background:var(--code);border-radius:8px;padding:8px 12px;font-size:13.5px;color:var(--mute)}
+.count b{display:block;font-size:26px;font-weight:800;color:var(--ink);font-family:"JetBrains Mono",monospace}
+.count.raw b{color:var(--mute)}.count.db b{color:#b8860b}.count.th b{color:var(--ok)}
+@media (prefers-color-scheme:dark){.count.db b{color:#f2d94a}}
+.strip{position:relative;height:34px;background:var(--code);border-radius:8px;overflow:hidden;margin:4px 0 10px}
+.tick{position:absolute;bottom:4px;width:3px;height:14px;border-radius:2px;background:var(--mute);opacity:.55}
+.tick.db{background:#e0a800;height:22px;opacity:1}
+.tick.th{background:var(--ok);height:28px;opacity:1}
+.legend{font-size:12.5px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:180px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}.logline.ev{color:#3563d6}
+@media (prefers-color-scheme:dark){.logline.ev{color:#8fb3ff}}
+</style>
+</head>
+<body>
+<main>
+<h1>Timers, debounce &amp; throttle lab</h1>
+<p class="sub">Three benches: the order puzzle that proves the event loop exists, a countdown with its double-start bug on demand, and a live event stream you can starve or steady with debounce and throttle.</p>
+
+<div class="bar"><div class="chips" id="chips">
+<button class="chip" aria-pressed="true" data-panel="order">1 · The order puzzle</button>
+<button class="chip" aria-pressed="false" data-panel="cd">2 · Countdown</button>
+<button class="chip" aria-pressed="false" data-panel="dt">3 · Debounce vs throttle</button>
+</div></div>
+
+<!-- 1 · ORDER PUZZLE -->
+<section class="panel on" data-panel="order">
+<h2>Five lines, one correct order</h2>
+<p class="hint">Read it, predict the order in your head, then hit Run. The console prints each line with its delay from the start.</p>
+<pre>console.log('start');
+setTimeout(() => console.log('timeout 0ms'), 0);
+Promise.resolve().then(() => console.log('promise'));
+setTimeout(() => console.log('timeout 100ms'), 100);
+console.log('end');</pre>
+<div class="btnrow">
+<button class="btn" id="runOrder">▶ Run</button>
+<button class="btn" id="clearOrder">Clear console</button>
+</div>
+<div class="console" id="orderOut"><span class="cl head">— press Run —</span></div>
+<div class="readout" id="orderWhy" style="margin-top:10px">Predict it first: which lines jump the queue, and which timer wins?</div>
+<p class="foot">The whole story: synchronous lines run first, in order. A <code>setTimeout(…, 0)</code> does <em>not</em> mean “immediately” — it means “not now, when the stack is empty.” Microtasks (promises) drain before the timer queue, which is why <code>promise</code> beats <code>timeout 0ms</code>. Between two timers, the smaller delay wins.</p>
+</section>
+
+<!-- 2 · COUNTDOWN -->
+<section class="panel" data-panel="cd">
+<h2>Countdown, and the bug you will one day write</h2>
+<p class="hint">Start the countdown, then try to start it twice. The guard stops the second Start — the bug button shows what happens without it: two intervals, the number falling twice as fast.</p>
+<div class="stage">
+<div class="big" id="cdOut">10</div>
+<p class="cdlabel" id="cdLabel">setInterval id: none running</p>
+<div class="row" style="justify-content:center">
+<label style="font-size:14.5px">seconds <input type="number" id="cdSec" value="10" min="1" max="60"></label>
+</div>
+<div class="btnrow" style="justify-content:center">
+<button class="btn" id="cdStart">Start (guarded)</button>
+<button class="btn" id="cdDouble">Start AGAIN — no guard</button>
+<button class="btn" id="cdStop">Stop — clearInterval both</button>
+<button class="btn" id="cdReset">Reset</button>
+</div>
+<div class="readout" id="cdState">Nothing running. The guard lives in a single boolean + one stored id.</div>
+<p class="foot">Two rules the countdown taught: store the interval id the moment you create it (the return value of <code>setInterval</code>), and keep a “is it already running?” flag so a double-click cannot fork the timer. <code>clearInterval(id)</code> takes the id — a timer you never stored is a timer you can never stop.</p>
+</div>
+</section>
+
+<!-- 3 · DEBOUNCE VS THROTTLE -->
+<section class="panel" data-panel="dt">
+<h2>Starve it or steady it</h2>
+<p class="hint">Move your pointer across the pad — every movement is a raw event. Debounce waits for <em>silence</em> (it fires once, after you stop). Throttle fires on a <em>heartbeat</em> (once per window, no matter what). No mouse? Mash the synthetic button.</p>
+<div class="pad" id="pad">hover / drag here — or press the button below</div>
+<div class="btnrow">
+<button class="btn" id="synth">Fire 15 events, 50ms apart</button>
+<button class="btn" id="dtReset">Reset counters</button>
+</div>
+<div class="counts">
+<div class="count raw">raw events<b id="rawN">0</b></div>
+<div class="count db">debounced (500ms quiet)<b id="dbN">0</b></div>
+<div class="count th">throttled (250ms window)<b id="thN">0</b></div>
+</div>
+<div class="strip" id="strip"></div>
+<div class="legend"><span><i class="sw" style="background:#5d6b88;opacity:.55"></i>raw event</span><span><i class="sw" style="background:#e0a800"></i>debounce fired</span><span><i class="sw" style="background:#16825a"></i>throttle fired</span></div>
+<div class="readout" id="dtOut">Move on the pad — the counters and the timeline fill in live.</div>
+<p class="foot">Debounce is the search box: it only asks the server when you have gone quiet. Throttle is the scroll handler: it keeps a steady pulse so the page never freezes. This build's throttle also schedules one <em>trailing</em> call at the end of the window, so your last movement is never dropped — that trailing edge is exactly where the parked 98% flaw lives, and the fix is in note 5.18.</p>
+</section>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+var logBox = document.getElementById('log');
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 60) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ---------- panel switching ---------- */
+var chips = Array.prototype.slice.call(document.querySelectorAll('#chips .chip'));
+var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+chips.forEach(function (c) {
+  c.onclick = function () {
+    chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+    panels.forEach(function (p) {
+      p.classList.toggle('on', p.getAttribute('data-panel') === c.getAttribute('data-panel'));
+    });
+  };
+});
+
+/* ---------- 1 · order puzzle ---------- */
+var orderOut = document.getElementById('orderOut');
+var orderWhy = document.getElementById('orderWhy');
+var orderT0 = 0;
+function print(cls, text, delay) {
+  var line = document.createElement('span');
+  line.className = 'cl ' + cls;
+  line.textContent = (delay === undefined ? '   · ' : '+' + String(delay).padStart(4, ' ') + 'ms  ') + text;
+  orderOut.appendChild(line);
+}
+document.getElementById('clearOrder').onclick = function () {
+  orderOut.textContent = '';
+  orderWhy.textContent = 'Console cleared. Predict again, then Run.';
+};
+document.getElementById('runOrder').onclick = function () {
+  orderOut.textContent = '';
+  orderWhy.textContent = 'Running… watch the order, not the code.';
+  logLine('order puzzle running', 'note');
+  var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  var stamp = function () { return Math.round(((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0); };
+  print('sync', 'start', stamp());
+  setTimeout(function () { print('timer', 'timeout 0ms', stamp()); check(); }, 0);
+  Promise.resolve().then(function () {
+    print('micro', 'promise (microtask)', stamp());
+  });
+  setTimeout(function () { print('timer', 'timeout 100ms', stamp()); check(); }, 100);
+  print('sync', 'end', stamp());
+  var done = 0;
+  function check() {
+    done++;
+    if (done === 2) {
+      orderWhy.textContent = 'Actual order: start → end → promise → timeout 0ms → timeout 100ms. Sync lines first; the promise is a microtask and drains before any timer; between timers the shorter delay wins — even 0ms waits for an empty stack.';
+      logLine('order: sync → microtask → timers (0ms before 100ms)', 'ok');
+    }
+  }
+};
+
+/* ---------- 2 · countdown ---------- */
+var cdOut = document.getElementById('cdOut');
+var cdLabel = document.getElementById('cdLabel');
+var cdState = document.getElementById('cdState');
+var cdSec = document.getElementById('cdSec');
+var cdIds = [];
+var cdGuard = false;
+var cdValue = 10;
+function cdRender() { cdOut.textContent = String(cdValue); }
+function cdStartCore() {
+  var n = Math.max(1, Math.min(60, parseInt(cdSec.value, 10) || 10));
+  cdValue = n;
+  cdRender();
+  var id = setInterval(function () {
+    cdValue--;
+    if (cdValue <= 0) {
+      cdValue = 0;
+      cdRender();
+      cdIds.forEach(clearInterval);
+      cdIds = [];
+      cdGuard = false;
+      cdLabel.textContent = 'setInterval id: none running';
+      cdState.textContent = 'Done — the interval cleared itself at zero. No orphan timer left behind.';
+      logLine('countdown reached 0 → clearInterval(' + id + ') called by the timer itself', 'ok');
+      return;
+    }
+    cdRender();
+  }, 1000);
+  cdIds.push(id);
+  return id;
+}
+document.getElementById('cdStart').onclick = function () {
+  if (cdGuard) {
+    cdState.textContent = 'Guard said no: an interval is already running (id ' + cdIds.join(', ') + '). A double-click here would fork the timer.';
+    logLine('second Start refused by the guard — the bug that never shipped', 'bad');
+    return;
+  }
+  cdGuard = true;
+  var id = cdStartCore();
+  cdLabel.textContent = 'setInterval id: ' + id + ' · 1 tick / second';
+  cdState.textContent = 'Running. Start again to see the guard do its job; use the bug button to see what happens without it.';
+  logLine('setInterval started → id ' + id + ' (id stored, guard set)', 'ok');
+};
+document.getElementById('cdDouble').onclick = function () {
+  var id = cdStartCore();
+  cdGuard = true;
+  cdLabel.textContent = 'setInterval ids: ' + cdIds.join(', ') + ' — TWO intervals fighting';
+  cdState.textContent = 'Two intervals now decrement the same number — it falls twice as fast. Only clearInterval on BOTH ids saves you.';
+  logLine('bug: second interval id ' + id + ' created — the number now drops 2/sec', 'bad');
+};
+document.getElementById('cdStop').onclick = function () {
+  if (!cdIds.length) {
+    cdState.textContent = 'Nothing to stop — no interval is running.';
+    logLine('stop pressed with no timer running (clearInterval would be a no-op)', 'note');
+    return;
+  }
+  var copy = cdIds.slice();
+  copy.forEach(function (id) { clearInterval(id); });
+  cdIds = [];
+  cdGuard = false;
+  cdLabel.textContent = 'setInterval id: none running';
+  cdState.textContent = 'Stopped. clearInterval(' + copy.join('), clearInterval(') + ') — every forked timer is dead.';
+  logLine('clearInterval called on: ' + copy.join(', '), 'ok');
+};
+document.getElementById('cdReset').onclick = function () {
+  cdIds.forEach(clearInterval);
+  cdIds = [];
+  cdGuard = false;
+  cdValue = Math.max(1, Math.min(60, parseInt(cdSec.value, 10) || 10));
+  cdRender();
+  cdLabel.textContent = 'setInterval id: none running';
+  cdState.textContent = 'Reset to ' + cdValue + '. Nothing running.';
+  logLine('countdown reset', 'note');
+};
+
+/* ---------- 3 · debounce vs throttle ---------- */
+var pad = document.getElementById('pad');
+var strip = document.getElementById('strip');
+var rawN = document.getElementById('rawN');
+var dbN = document.getElementById('dbN');
+var thN = document.getElementById('thN');
+var dtOut = document.getElementById('dtOut');
+var counts = { raw: 0, db: 0, th: 0 };
+var dbTimer = null;
+var thLast = 0;
+var thTrailing = null;
+var DB_WAIT = 500, TH_WINDOW = 250;
+var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+function now() { return ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0; }
+function addTick(kind) {
+  var el = document.createElement('i');
+  el.className = 'tick' + (kind ? ' ' + kind : '');
+  var span = now();
+  el.style.left = Math.min(98, (span / 6000) * 100) + '%';
+  strip.appendChild(el);
+  while (strip.children.length > 140) strip.removeChild(strip.firstChild);
+}
+function fireDb() {
+  counts.db++;
+  dbN.textContent = String(counts.db);
+  addTick('db');
+  dtOut.textContent = 'DEBOUNCE fired after 500ms of quiet — request #' + counts.db + ' sent to "the server". ' + counts.raw + ' raw events collapsed into 1 call.';
+  logLine('debounce → search request #' + counts.db + ' (after ' + DB_WAIT + 'ms silence)', 'ok');
+}
+function fireTh() {
+  thLast = now();
+  counts.th++;
+  thN.textContent = String(counts.th);
+  addTick('th');
+  dtOut.textContent = 'THROTTLE fired (heartbeat #' + counts.th + ') — it ignored the rush and kept a steady pulse.';
+  logLine('throttle → heartbeat #' + counts.th + ' (one per ' + TH_WINDOW + 'ms window)', 'ok');
+}
+function rawEvent() {
+  counts.raw++;
+  rawN.textContent = String(counts.raw);
+  addTick('');
+  clearTimeout(dbTimer);
+  dbTimer = setTimeout(fireDb, DB_WAIT);
+  var t = now();
+  if (t - thLast >= TH_WINDOW) {
+    if (thTrailing) { clearTimeout(thTrailing); thTrailing = null; }
+    fireTh();
+  } else if (!thTrailing) {
+    thTrailing = setTimeout(function () {
+      thTrailing = null;
+      fireTh();
+    }, TH_WINDOW - (t - thLast));
+  }
+}
+pad.addEventListener('pointermove', function () { rawEvent(); pad.classList.add('hot'); });
+pad.addEventListener('pointerleave', function () { pad.classList.remove('hot'); });
+document.getElementById('synth').onclick = function () {
+  logLine('firing 15 synthetic events, 50ms apart…', 'note');
+  var i = 0;
+  var iv = setInterval(function () {
+    rawEvent();
+    if (++i >= 15) {
+      clearInterval(iv);
+      logLine('burst done: ' + counts.raw + ' raw in — watch who survives', 'note');
+    }
+  }, 50);
+};
+document.getElementById('dtReset').onclick = function () {
+  counts = { raw: 0, db: 0, th: 0 };
+  rawN.textContent = '0'; dbN.textContent = '0'; thN.textContent = '0';
+  strip.textContent = '';
+  clearTimeout(dbTimer);
+  if (thTrailing) { clearTimeout(thTrailing); thTrailing = null; }
+  thLast = 0;
+  dtOut.textContent = 'Counters reset. Move on the pad or press the burst button.';
+  logLine('debounce/throttle counters reset', 'note');
+};
+</script>
+</body>
+</html>

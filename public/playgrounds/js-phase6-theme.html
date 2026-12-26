@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 6 — Theme preference lab</title>
+<meta name="claude:search" content="Interactive Phase 6 theme preference lab: a simulated OS dark-mode switch, a saved localStorage choice that wins on load, a toggle, a simulated refresh, and a policy switch that shows the bug when a live OS change stomps the user's saved choice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+pre{margin:0 0 12px;padding:12px 14px;background:var(--code);border-left:4px solid var(--hl);border-radius:4px;overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px}
+.console{background:#0f1626;border-radius:8px;padding:10px 12px;min-height:132px;font:13.5px/1.8 "JetBrains Mono",ui-monospace,monospace;color:#dfe7f7}
+.cl{display:block;white-space:pre-wrap;word-break:break-word}
+.cl.cmd{color:#9fe8c6}.cl.val{color:#ffe45c}.cl.err{color:#ff8aa0}.cl.note{color:#8fb3ff}
+.foot{color:var(--mute);font-size:13.5px;margin-top:12px;max-width:64ch}
+.state{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:10px 0 0}
+.chipstate{background:var(--code);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--mute)}
+.chipstate b{display:block;font:15px/1.4 "JetBrains Mono",ui-monospace,monospace;color:var(--ink)}
+.chipstate.warn b{color:var(--bad)}
+.preview{border-radius:14px;padding:22px 20px;margin:6px 0 4px;border:1px solid rgba(0,0,0,.12);transition:background .25s ease,color .25s ease}
+.preview.light{background:#f5f5f5;color:#111;--pbg:#ffffff;--pline:#d9d9d9;--pmute:#555}
+.preview.dark{background:#111;color:#f5f5f5;--pbg:#1c1c1c;--pline:#333;--pmute:#aaa}
+.preview h3{margin:0 0 6px;font-size:22px;line-height:1.2}
+.preview p{margin:0 0 14px;color:var(--pmute);font-size:14.5px;max-width:52ch}
+.preview .mockrow{display:flex;gap:8px;flex-wrap:wrap}
+.preview .mock{background:var(--pbg);border:1px solid var(--pline);border-radius:10px;padding:10px 12px;font-size:13.5px;min-width:120px;flex:1}
+.preview .mock b{display:block;font-size:18px}
+.themebtn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:8px 12px;cursor:pointer}
+.policy{display:flex;flex-direction:column;gap:6px;margin:10px 0 2px;font-size:14.5px}
+.policy label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.policy input{margin-top:3px}
+.policy .pnote{color:var(--mute);font-size:13px;display:block;margin-left:24px}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:180px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}.logline.ev{color:#3563d6}
+@media (prefers-color-scheme:dark){.logline.ev{color:#8fb3ff}}
+</style>
+</head>
+<body>
+<main>
+<h1>Theme preference lab</h1>
+<p class="sub">The whole feature in one small room: a simulated OS dark-mode setting, a saved choice that wins on load, a toggle, a simulated refresh - and a policy switch that lets you trigger the classic "my theme flipped by itself" bug on demand.</p>
+
+<div class="stage">
+<h2>The mini page</h2>
+<p class="hint">Only one class sits on this box: <code>light</code> or <code>dark</code>. Every colour inside comes from the stylesheet - JavaScript never writes a colour.</p>
+<div class="preview light" id="miniPage">
+<h3 id="miniTitle">Your dashboard</h3>
+<p id="miniText">This little page is wearing the <code>light</code> class. The toggle button just flips the class - CSS does the rest.</p>
+<div class="mockrow">
+<div class="mock"><b>12</b>saved cards</div>
+<div class="mock"><b>3</b>themes seen</div>
+<div class="mock"><b>1</b>word in storage</div>
+</div>
+</div>
+<p class="readout" id="classNameOut" style="margin-top:12px">preview class: "light"</p>
+</div>
+
+<div class="stage">
+<h2>The controls</h2>
+<div class="btnrow">
+<button class="btn" id="toggleBtn">Toggle theme (the click)</button>
+<button class="btn" id="flipOs">Flip OS setting</button>
+<button class="btn" id="refreshBtn">Simulate refresh</button>
+<button class="btn" id="clearSaved">removeItem("theme")</button>
+<button class="btn" id="resetLab">Reset lab</button>
+</div>
+<div class="cols" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">
+<div class="state">
+<div class="chipstate">localStorage.getItem("theme")<b id="savedState">null</b></div>
+<div class="chipstate">System (matchMedia, simulated)<b id="systemState">light</b></div>
+<div class="chipstate">Preview class<b id="classState">light</b></div>
+</div>
+</div>
+<div class="policy" role="radiogroup" aria-label="Live OS change policy">
+<label><input type="radio" name="policy" value="respect" checked><span><b>OS change respects the saved choice</b> - apply the OS theme only when nothing is saved<span class="pnote">The safe policy: a user who chose a theme by hand never gets stomped.</span></span></label>
+<label><input type="radio" name="policy" value="oswins"><span><b>OS change always wins</b> - apply the OS theme unconditionally<span class="pnote">The bug: the saved choice is silently ignored while the page is open.</span></span></label>
+</div>
+</div>
+
+<div class="stage">
+<h2>Decision trace</h2>
+<div class="console" id="traceOut"><span class="cl note">— flip the OS setting, toggle, or simulate a refresh —</span></div>
+</div>
+
+<p class="foot">Load order: <code>setInitialTheme()</code> reads <code>localStorage.getItem("theme")</code> and calls <code>applyTheme(saved ?? getSystemTheme())</code> - saved wins, system is the fallback. <code>applyTheme</code> removes both classes then adds one. The toggle computes <code>next</code>, applies it, and calls <code>localStorage.setItem("theme", next)</code>. A live OS change (<code>matchMedia(...).addEventListener("change", ...)</code>) must respect the same rule: only apply when no saved choice exists.</p>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+var logBox = document.getElementById('log');
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 60) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+var preview = document.getElementById('miniPage');
+var traceOut = document.getElementById('traceOut');
+var savedState = document.getElementById('savedState');
+var systemState = document.getElementById('systemState');
+var classState = document.getElementById('classState');
+var classNameOut = document.getElementById('classNameOut');
+var miniTitle = document.getElementById('miniTitle');
+var miniText = document.getElementById('miniText');
+var STORAGE_KEY = 'theme';
+
+/* Simulated OS preference - stands in for matchMedia("(prefers-color-scheme: dark)").matches */
+var systemDark = false;
+
+function getSystemTheme() {
+  return systemDark ? 'dark' : 'light';
+}
+function applyTheme(theme) {
+  preview.classList.remove('dark');
+  preview.classList.remove('light');
+  preview.classList.add(theme);
+  miniTitle.textContent = theme === 'dark' ? 'Your dashboard, at night' : 'Your dashboard';
+  miniText.textContent = 'This little page is wearing the ' + theme + ' class. The toggle button just flips the class - CSS does the rest.';
+}
+function trace(kind, text) {
+  if (traceOut.children.length === 1 && traceOut.children[0].textContent.indexOf('flip the OS') > -1) {
+    traceOut.innerHTML = '';
+  }
+  var span = document.createElement('span');
+  span.className = 'cl ' + kind;
+  span.textContent = text;
+  traceOut.appendChild(span);
+  while (traceOut.children.length > 14) traceOut.removeChild(traceOut.firstChild);
+  traceOut.scrollTop = traceOut.scrollHeight;
+}
+function refreshState() {
+  var saved = localStorage.getItem(STORAGE_KEY);
+  savedState.textContent = saved === null ? 'null' : JSON.stringify(saved);
+  systemState.textContent = getSystemTheme();
+  var cls = preview.classList.contains('dark') ? 'dark' : (preview.classList.contains('light') ? 'light' : 'none');
+  classState.textContent = cls;
+  classNameOut.textContent = 'preview class: ' + JSON.stringify(cls);
+  var mismatch = saved !== null && saved !== cls;
+  savedState.parentNode.classList.toggle('warn', mismatch);
+}
+
+/* setInitialTheme reads storage first, falls back to the system */
+function setInitialTheme() {
+  var saved = localStorage.getItem(STORAGE_KEY);
+  if (saved === 'dark' || saved === 'light') {
+    applyTheme(saved);
+    trace('cmd', 'setInitialTheme(): saved = ' + JSON.stringify(saved) + ' -> applyTheme(' + JSON.stringify(saved) + ')');
+    logLine('setInitialTheme: saved choice "' + saved + '" wins', 'ok');
+    return;
+  }
+  var sys = getSystemTheme();
+  applyTheme(sys);
+  trace('cmd', 'setInitialTheme(): saved = null -> fall back to getSystemTheme() -> ' + JSON.stringify(sys) + ' -> applyTheme(' + JSON.stringify(sys) + ')');
+  logLine('setInitialTheme: nothing saved -> system theme "' + sys + '"', 'note');
+}
+
+/* The toggle: work out next, apply it, save it */
+function onToggle() {
+  var next = preview.classList.contains('dark') ? 'light' : 'dark';
+  applyTheme(next);
+  localStorage.setItem(STORAGE_KEY, next);
+  trace('cmd', 'toggle: next = contains("dark") ? "light" : "dark"  ->  ' + JSON.stringify(next));
+  trace('cmd', '        applyTheme(' + JSON.stringify(next) + ')  ->  localStorage.setItem("theme", ' + JSON.stringify(next) + ')');
+  logLine('toggle: applyTheme("' + next + '") + setItem("theme", "' + next + '")', 'ok');
+  refreshState();
+}
+
+/* The live OS change listener - policy decides what it does */
+function currentPolicy() {
+  var policy = 'respect';
+  Array.prototype.slice.call(document.querySelectorAll('input[name="policy"]')).forEach(function (r) {
+    if (r.checked) policy = r.value;
+  });
+  return policy;
+}
+function onSystemChange() {
+  var sys = getSystemTheme();
+  var policy = currentPolicy();
+  var saved = localStorage.getItem(STORAGE_KEY);
+  trace('val', 'matchMedia("(prefers-color-scheme: dark)").matches -> ' + (systemDark ? 'true (dark)' : 'false (light)') + '   [change event]');
+  if (saved !== null) {
+    if (policy === 'respect') {
+      trace('val', '  saved = ' + JSON.stringify(saved) + ' -> listener ignores the OS change (saved choice wins)');
+      logLine('OS change ignored: saved choice "' + saved + '" stays', 'note');
+    } else {
+      applyTheme(sys);
+      trace('err', '  BUG: listener applied getSystemTheme() = ' + JSON.stringify(sys) + ' over the saved choice');
+      trace('err', '  localStorage still holds ' + JSON.stringify(saved) + ' - the page now disagrees with storage until refresh');
+      logLine('OS change stomped the saved choice "' + saved + '" (policy: OS always wins)', 'bad');
+    }
+  } else {
+    applyTheme(sys);
+    trace('val', '  saved = null -> listener applies the system theme ' + JSON.stringify(sys));
+    logLine('OS change applied: nothing was saved, system "' + sys + '" is now showing', 'ok');
+  }
+  refreshState();
+}
+
+/* Wire it up - definitions above, calls only now */
+document.getElementById('toggleBtn').onclick = onToggle;
+document.getElementById('clearSaved').onclick = function () {
+  localStorage.removeItem(STORAGE_KEY);
+  trace('cmd', 'localStorage.removeItem("theme") - the next load will fall back to the system');
+  logLine('removeItem("theme") - saved choice cleared', 'note');
+  refreshState();
+};
+document.getElementById('refreshBtn').onclick = function () {
+  trace('note', '--- simulating a page refresh: script runs from the top ---');
+  setInitialTheme();
+  refreshState();
+};
+document.getElementById('flipOs').onclick = function () {
+  systemDark = !systemDark;
+  trace('note', '--- user flips the OS setting (simulated system -> ' + getSystemTheme() + ') ---');
+  logLine('OS setting flipped -> ' + getSystemTheme(), 'note');
+  onSystemChange();
+};
+Array.prototype.slice.call(document.querySelectorAll('input[name="policy"]')).forEach(function (r) {
+  r.onchange = function () {
+    if (r.checked) {
+      logLine('policy now: ' + (r.value === 'respect' ? 'OS change respects saved choice' : 'OS change always wins (the bug)'), 'note');
+    }
+  };
+});
+document.getElementById('resetLab').onclick = function () {
+  localStorage.removeItem(STORAGE_KEY);
+  systemDark = false;
+  Array.prototype.slice.call(document.querySelectorAll('input[name="policy"]')).forEach(function (r) {
+    r.checked = r.value === 'respect';
+  });
+  traceOut.innerHTML = '';
+  trace('note', '--- lab reset: storage cleared, OS back to light, policy back to respect ---');
+  setInitialTheme();
+  refreshState();
+  logLine('lab reset', 'note');
+};
+
+/* First run - call after all function definitions, exactly like the note */
+setInitialTheme();
+refreshState();
+</script>
+</body>
+</html>

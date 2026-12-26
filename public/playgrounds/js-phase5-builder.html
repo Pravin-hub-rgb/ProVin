@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 5 — Profile Card Builder</title>
+<meta name="claude:search" content="Interactive Phase 5 capstone: a working Profile Card Builder with layered form validation, debounced username availability hint, bio counter, card creation with form.reset, one delegated Remove listener, a success message on a self-cleared timer, and a throttled scroll progress bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 18px;max-width:66ch}
+#progress{position:fixed;top:0;left:0;height:4px;width:0;background:var(--hl);z-index:20;transition:width .1s linear}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+@media (max-width:720px){.layout{grid-template-columns:1fr}}
+form.panel,.gridpanel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:17px;margin:0 0 10px}
+.field{margin:0 0 12px}
+.field label{display:block;font-size:13.5px;font-weight:600;margin:0 0 4px}
+.field input,.field textarea{width:100%;font:14px/1.4 "JetBrains Mono",ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+.field textarea{resize:vertical;min-height:64px}
+.field input:focus,.field textarea:focus{outline:3px solid var(--hl);outline-offset:1px;border-color:var(--ink)}
+.field .err{display:none;color:var(--bad);font-size:12.5px;margin-top:4px}
+.field.bad input,.field.bad textarea{border-color:var(--bad)}
+.field.bad .err{display:block}
+.hint{font-size:12.5px;margin-top:4px;min-height:16px;color:var(--mute)}
+.hint.ok{color:var(--ok)}.hint.bad{color:var(--bad)}
+.counter{font-size:12px;color:var(--mute);text-align:right;margin-top:3px}
+.counter.over{color:var(--bad);font-weight:700}
+.swatches{display:flex;gap:8px;margin-top:4px}
+.swatch{width:30px;height:30px;border-radius:50%;border:2.5px solid transparent;cursor:pointer;padding:0}
+.swatch[aria-pressed="true"]{border-color:var(--ink);outline:2px solid var(--hl)}
+.submit{width:100%;font:inherit;font-weight:700;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:11px;cursor:pointer;margin-top:4px}
+.submit:hover{opacity:.92}
+#okMsg{display:none;margin-top:10px;background:var(--okbg);border:1.5px solid var(--ok);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:13.5px;text-align:center}
+.gridpanel{min-height:320px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.pcard{border:1.5px solid var(--line);border-radius:10px;padding:14px;background:var(--code);position:relative;animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pcard{animation:none}}
+.avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#fff;margin-bottom:8px}
+.pcard h3{margin:0;font-size:16px}
+.pcard .uname{font:12.5px/1.5 "JetBrains Mono",monospace;color:var(--mute);margin:2px 0 6px}
+.pcard .bio{font-size:13.5px;margin:0 0 10px;word-break:break-word}
+.pcard .remove{font:13px/1.2 "JetBrains Mono",monospace;background:none;border:1.5px solid var(--bad);color:var(--bad);border-radius:7px;padding:5px 10px;cursor:pointer}
+.pcard .remove:hover{background:var(--badbg)}
+.empty{color:var(--mute);font-size:14px;border:2px dashed var(--line);border-radius:10px;padding:26px;text-align:center}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:16px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:160px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}
+.foot{color:var(--mute);font-size:13.5px;margin-top:14px;max-width:70ch}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<main>
+<h1>Profile Card Builder</h1>
+<p class="sub">The phase's capstone, live: layered validation before anything is built, a debounced username check, a bio counter, cards appended with <code>form.reset()</code>, <strong>one</strong> delegated listener handling every Remove, and a success message that clears its own timer.</p>
+
+<div class="layout">
+<form class="panel" id="cardForm" novalidate>
+<h2>New card</h2>
+<div class="field" id="fName">
+<label for="name">Display name</label>
+<input type="text" id="name" autocomplete="off" placeholder="Zoya Khan">
+<span class="err" id="eName">A name is required — after trimming the spaces.</span>
+</div>
+<div class="field" id="fUser">
+<label for="username">Username</label>
+<input type="text" id="username" autocomplete="off" placeholder="zoya_k">
+<span class="err" id="eUser">3–16 chars, lowercase letters, numbers and underscores only.</span>
+<span class="hint" id="uHint"></span>
+</div>
+<div class="field" id="fBio">
+<label for="bio">Bio <span style="font-weight:400;color:var(--mute)">(optional)</span></label>
+<textarea id="bio" maxlength="120" placeholder="Weekend hiker, weekday debugger."></textarea>
+<span class="err" id="eBio">Keep it under 120 characters.</span>
+<span class="counter" id="bioCount">0 / 120</span>
+</div>
+<div class="field">
+<label>Pick a color</label>
+<div class="swatches" id="swatches">
+<button type="button" class="swatch" aria-pressed="true" data-c="#3563d6" style="background:#3563d6" aria-label="blue"></button>
+<button type="button" class="swatch" aria-pressed="false" data-c="#16825a" style="background:#16825a" aria-label="green"></button>
+<button type="button" class="swatch" aria-pressed="false" data-c="#c23550" style="background:#c23550" aria-label="red"></button>
+<button type="button" class="swatch" aria-pressed="false" data-c="#9333ea" style="background:#9333ea" aria-label="purple"></button>
+<button type="button" class="swatch" aria-pressed="false" data-c="#d97706" style="background:#d97706" aria-label="amber"></button>
+</div>
+</div>
+<button class="submit" type="submit">Add card</button>
+<div id="okMsg" role="status"></div>
+</form>
+
+<section class="gridpanel">
+<h2>Cards <span style="font-weight:400;color:var(--mute);font-size:13.5px" id="cardCount">(0)</span></h2>
+<div class="cards" id="cards"><div class="empty" id="emptyState">No cards yet. The form on the left builds one — validation first, DOM second.</div></div>
+</section>
+</div>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+<p class="foot">Everything on this page is Phase 5: <code>submit</code> + <code>preventDefault</code>, per-field error layers, a debounced availability check (400ms of quiet), <code>textContent</code> for everything a user typed, one listener on <code>#cards</code> using <code>e.target.closest('.remove')</code>, <code>clearTimeout</code> so a second submit never strands an old message, and a scroll handler throttled to one update per 100ms.</p>
+</main>
+<script>
+var logBox = document.getElementById('log');
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 60) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ---------- swatches ---------- */
+var pickedColor = '#3563d6';
+var swatches = Array.prototype.slice.call(document.querySelectorAll('#swatches .swatch'));
+swatches.forEach(function (s) {
+  s.onclick = function () {
+    swatches.forEach(function (x) { x.setAttribute('aria-pressed', String(x === s)); });
+    pickedColor = s.getAttribute('data-c');
+    logLine('avatar color → ' + pickedColor, 'note');
+  };
+});
+
+/* ---------- bio counter ---------- */
+var bio = document.getElementById('bio');
+var bioCount = document.getElementById('bioCount');
+bio.addEventListener('input', function () {
+  var n = bio.value.length;
+  bioCount.textContent = n + ' / 120';
+  bioCount.classList.toggle('over', n > 120);
+});
+
+/* ---------- debounced username availability ---------- */
+var username = document.getElementById('username');
+var uHint = document.getElementById('uHint');
+var TAKEN = ['admin', 'vin', 'shampy', 'root'];
+var hintTimer = null;
+username.addEventListener('input', function () {
+  var v = username.value.trim().toLowerCase();
+  clearTimeout(hintTimer);
+  if (!v) {
+    uHint.textContent = '';
+    uHint.className = 'hint';
+    return;
+  }
+  uHint.textContent = 'checking…';
+  uHint.className = 'hint';
+  hintTimer = setTimeout(function () {
+    if (TAKEN.indexOf(v) !== -1) {
+      uHint.textContent = '✗ @' + v + ' is already taken';
+      uHint.className = 'hint bad';
+      logLine('debounced hint: @' + v + ' taken (checked after 400ms quiet)', 'bad');
+    } else {
+      uHint.textContent = '✓ @' + v + ' looks free';
+      uHint.className = 'hint ok';
+      logLine('debounced hint: @' + v + ' available (one check, not one per keystroke)', 'ok');
+    }
+  }, 400);
+});
+
+/* ---------- validation + submit ---------- */
+var form = document.getElementById('cardForm');
+var fName = document.getElementById('fName');
+var fUser = document.getElementById('fUser');
+var fBio = document.getElementById('fBio');
+var nameIn = document.getElementById('name');
+var cards = document.getElementById('cards');
+var emptyState = document.getElementById('emptyState');
+var cardCount = document.getElementById('cardCount');
+var okMsg = document.getElementById('okMsg');
+var okTimer = null;
+var cardTotal = 0;
+
+function setErr(field, on) { field.classList.toggle('bad', on); }
+
+form.addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (okTimer) { clearTimeout(okTimer); okTimer = null; logLine('previous success timer cleared by clearTimeout', 'note'); }
+
+  var nameV = nameIn.value.trim();
+  var userV = username.value.trim().toLowerCase();
+  var bioV = bio.value;
+
+  var badName = nameV === '';
+  var badUser = !/^[a-z0-9_]{3,16}$/.test(userV) || TAKEN.indexOf(userV) !== -1;
+  var badBio = bioV.length > 120;
+  setErr(fName, badName);
+  setErr(fUser, badUser);
+  setErr(fBio, badBio);
+
+  if (badName || badUser || badBio) {
+    logLine('submit blocked by validation (' + [badName && 'name', badUser && 'username', badBio && 'bio'].filter(Boolean).join(', ') + ')', 'bad');
+    (badName ? nameIn : badUser ? username : bio).focus();
+    return;
+  }
+
+  /* build the card — textContent everywhere a user's text lands */
+  cardTotal++;
+  var card = document.createElement('div');
+  card.className = 'pcard';
+
+  var av = document.createElement('div');
+  av.className = 'avatar';
+  av.style.background = pickedColor;
+  var initials = nameV.split(/\s+/).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join('');
+  av.textContent = initials;
+
+  var h = document.createElement('h3');
+  h.textContent = nameV;
+  var u = document.createElement('div');
+  u.className = 'uname';
+  u.textContent = '@' + userV;
+  var b = document.createElement('p');
+  b.className = 'bio';
+  b.textContent = bioV || 'No bio yet.';
+  var rm = document.createElement('button');
+  rm.type = 'button';
+  rm.className = 'remove';
+  rm.textContent = 'Remove';
+
+  card.appendChild(av); card.appendChild(h); card.appendChild(u); card.appendChild(b); card.appendChild(rm);
+  if (emptyState && emptyState.parentNode) emptyState.parentNode.removeChild(emptyState);
+  cards.insertBefore(card, cards.firstChild);
+  cardCount.textContent = '(' + cardTotal + ')';
+
+  logLine('card added: ' + nameV + ' (@' + userV + ') — form.reset() next', 'ok');
+  form.reset();
+  bioCount.textContent = '0 / 120';
+  bioCount.classList.remove('over');
+  uHint.textContent = '';
+  uHint.className = 'hint';
+
+  okMsg.textContent = '✓ @' + userV + ' added to the board';
+  okMsg.style.display = 'block';
+  okTimer = setTimeout(function () {
+    okMsg.style.display = 'none';
+    okTimer = null;
+    logLine('success message self-cleared after 2500ms', 'note');
+  }, 2500);
+});
+
+/* ---------- ONE delegated Remove listener ---------- */
+cards.addEventListener('click', function (e) {
+  var btn = e.target.closest ? e.target.closest('.remove') : null;
+  if (!btn) return;
+  var card = btn.parentNode;
+  var handle = card.querySelector('.uname') ? card.querySelector('.uname').textContent : '?';
+  card.parentNode.removeChild(card);
+  cardTotal--;
+  cardCount.textContent = '(' + cardTotal + ')';
+  if (cardTotal === 0) {
+    var empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.id = 'emptyState';
+    empty.textContent = 'No cards yet. The form on the left builds one — validation first, DOM second.';
+    cards.appendChild(empty);
+    emptyState = empty;
+  }
+  logLine('delegated Remove: one listener on #cards removed ' + handle, 'ok');
+});
+
+/* ---------- throttled scroll progress ---------- */
+var progress = document.getElementById('progress');
+var thLast = 0, thPending = null;
+function updateProgress() {
+  thLast = Date.now();
+  var doc = document.documentElement;
+  var max = (doc.scrollHeight - doc.clientHeight) || 1;
+  var pct = Math.min(100, Math.max(0, ((typeof window !== 'undefined' && window.scrollY) || 0) / max * 100));
+  progress.style.width = pct + '%';
+}
+function onScroll() {
+  var t = Date.now();
+  if (t - thLast >= 100) {
+    if (thPending) { clearTimeout(thPending); thPending = null; }
+    updateProgress();
+  } else if (!thPending) {
+    thPending = setTimeout(function () { thPending = null; updateProgress(); }, 100 - (t - thLast));
+  }
+}
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('scroll', onScroll);
+</script>
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 5 — DOM &amp; events lab</title>
+<meta name="claude:search" content="Interactive Phase 5 lab: run real selectors against a mini page, compare textContent and innerHTML, toggle attributes and classes, watch bubbling and capturing order, and switch between direct listeners and event delegation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:62ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.panel{display:none}
+.panel.on{display:block}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+.stage h3{margin:0 0 10px;font-size:17px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mini-card{border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:14.5px;background:var(--code)}
+.badge{display:inline-block;background:var(--hl);color:#1b2a49;border-radius:999px;font-size:12px;padding:1px 8px;margin-right:6px;font-weight:600}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px}
+.flash{outline:3px solid var(--hl);outline-offset:2px;transition:outline-color .2s}
+.flash2{background:var(--hl)!important;color:#1b2a49!important}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:0 0 10px;min-height:46px}
+input[type=text]{font:14px/1.3 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;flex:1;min-width:200px}
+.nest{border:2px dashed var(--line);border-radius:10px;padding:12px;margin:6px 0;background:var(--card)}
+#outer{border-color:#8fb3ff}#middle{border-color:#ffd166}
+.nest{position:relative}
+.nest::before{content:attr(data-name);position:absolute;top:-9px;left:10px;background:var(--bg);padding:0 6px;font-size:12px;color:var(--mute)}
+.inner-btn{font:inherit;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+label.check{display:flex;gap:7px;align-items:center;font-size:14.5px;color:var(--ink);cursor:pointer;margin:6px 0}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:190px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}.logline.ev{color:#3563d6}
+@media (prefers-color-scheme:dark){.logline.ev{color:#8fb3ff}}
+.foot{color:var(--mute);font-size:13.5px;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>DOM &amp; events lab</h1>
+<p class="sub">Five benches, one mini page. Run real selectors, fight <code>innerHTML</code>, watch an event climb the tree, and flip between direct listeners and delegation. Every action lands in the log at the bottom.</p>
+
+<div class="bar"><div class="chips" id="chips">
+<button class="chip" aria-pressed="true" data-panel="sel">1 · Selection</button>
+<button class="chip" aria-pressed="false" data-panel="text">2 · Text trio</button>
+<button class="chip" aria-pressed="false" data-panel="attr">3 · Attributes &amp; style</button>
+<button class="chip" aria-pressed="false" data-panel="ev">4 · Bubbling &amp; capturing</button>
+<button class="chip" aria-pressed="false" data-panel="deleg">5 · Delegation</button>
+</div></div>
+
+<!-- 1 · SELECTION -->
+<section class="panel on" data-panel="sel">
+<h2>Run a selector against the mini page</h2>
+<p class="hint">The little page below is real DOM. Each button runs one query, outlines whatever it found, and reports back.</p>
+<div class="stage" id="selStage">
+<h3 id="pageTitle">Weekend Hike</h3>
+<div id="list">
+<div class="mini-card" data-role="item"><span class="badge">7:00 AM</span>Trailhead meet</div>
+<div class="mini-card" data-role="item"><span class="badge">9:30 AM</span>Summit break</div>
+</div>
+<button class="inner-btn" id="joinBtn">Join the hike</button>
+</div>
+<div class="btnrow" id="selBtns">
+<button class="btn" data-kind="one" data-sel="#pageTitle">getElementById → #pageTitle</button>
+<button class="btn" data-kind="one" data-sel=".badge">querySelector('.badge')</button>
+<button class="btn" data-kind="all" data-sel=".mini-card">querySelectorAll('.mini-card')</button>
+<button class="btn" data-kind="all" data-sel=".badge">querySelectorAll('.badge')</button>
+<button class="btn" data-kind="kids" data-sel="#list">#list.children</button>
+</div>
+<div class="readout" id="selOut">Pick a selector — it runs for real.</div>
+<p class="foot"><code>getElementById</code> hands back one element or <code>null</code>. <code>querySelector</code> is the one-any-selector version (first match or <code>null</code>). <code>querySelectorAll</code> always gives you a list — an empty one when nothing matches, never <code>null</code>.</p>
+</section>
+
+<!-- 2 · TEXT TRIO -->
+<section class="panel" data-panel="text">
+<h2>textContent vs innerHTML — same input, two worlds</h2>
+<p class="hint">Type markup into the box (it starts with some), then send it through both doors and compare what the paragraph shows.</p>
+<div class="stage">
+<p class="demo" id="demo">Original text</p>
+<div class="row">
+<input type="text" id="markup" value="Hello <b>world</b>">
+</div>
+<div class="btnrow">
+<button class="btn" id="tText">demo.textContent = input</button>
+<button class="btn" id="tHtml">demo.innerHTML = input</button>
+<button class="btn" id="tRead">read demo.textContent</button>
+</div>
+<div class="readout" id="tOut">The paragraph still shows the original text.</div>
+<p class="foot"><code>textContent</code> writes the string exactly — angle brackets stay visible as text. <code>innerHTML</code> hands the string to the HTML parser — tags become elements. Anything that came from a user (or a URL) goes through <code>textContent</code>; that is the whole XSS story in one sentence.</p>
+</div>
+</section>
+
+<!-- 3 · ATTRIBUTES & STYLE -->
+<section class="panel" data-panel="attr">
+<h2>Read and poke attributes and styles</h2>
+<p class="hint">The button starts with a secret <code>data-fruit</code>. Probe it, break it, style it.</p>
+<div class="stage">
+<div class="row"><button class="inner-btn" id="attrBtn" data-fruit="mango">Probe target</button></div>
+<div class="btnrow">
+<button class="btn" id="aGet">getAttribute('data-fruit') / ('data-nope')</button>
+<button class="btn" id="aDisabled">toggle .disabled</button>
+<button class="btn" id="aClass">classList.toggle('flash2')</button>
+<button class="btn" id="aStyle">style.borderRadius = '999px'</button>
+<button class="btn" id="aReset">style.cssText = ''</button>
+</div>
+<div class="readout" id="aOut">State of the target button appears here.</div>
+<p class="foot">An attribute that is not there reads back as <code>null</code> — not <code>undefined</code>, not <code>false</code>. CSS properties arrive in camelCase in JS: <code>border-radius</code> becomes <code>style.borderRadius</code>.</p>
+</div>
+</section>
+
+<!-- 4 · BUBBLING -->
+<section class="panel" data-panel="ev">
+<h2>Watch the event make both trips</h2>
+<p class="hint">Click the inner button. With capturing on, the log shows the journey top-down first, then the climb back up. Stop propagation mid-climb and the parents go silent.</p>
+<div class="stage">
+<div class="nest" id="outer" data-name="outer (listener)">
+<div class="nest" id="middle" data-name="middle (listener)">
+<button class="inner-btn" id="innerBtn">Click the inner button</button>
+</div>
+</div>
+<label class="check"><input type="checkbox" id="capToggle"> also log the capture trip (document → outer → middle)</label>
+<label class="check"><input type="checkbox" id="stopToggle"> inner calls e.stopPropagation()</label>
+<div class="readout" id="evOut">Click the button — target vs currentTarget shows here.</div>
+<p class="foot">Every click travels down (capture) to the target, then bubbles back up. <code>e.target</code> is where it started; <code>e.currentTarget</code> is whose listener is speaking. Listeners attached with <code>addEventListener</code> without a third argument only hear the trip back up.</p>
+</div>
+</section>
+
+<!-- 5 · DELEGATION -->
+<section class="panel" data-panel="deleg">
+<h2>One listener vs a listener per chip</h2>
+<p class="hint">Add chips, click them, switch modes. In direct mode a chip added <em>after</em> the wiring code ran is dead — nothing listens to it. Delegation puts one listener on the tray, and it hears every chip, old or new.</p>
+<div class="stage">
+<div class="nest" id="tray" data-name="tray (one delegated listener)">
+<button class="chip-btn" data-chip="1">Chip A</button>
+<button class="chip-btn" data-chip="2">Chip B</button>
+</div>
+<div class="row">
+<button class="btn" id="addChip">＋ Add a chip (added after wiring)</button>
+<button class="btn" id="modeDirect">Mode: direct</button>
+<button class="btn on" id="modeDeleg">Mode: delegation</button>
+</div>
+<div class="readout" id="dOut">Mode: delegation — one listener on the tray.</div>
+<p class="foot">Delegation recipe: one listener on the parent, then <code>e.target.closest('.chip-btn')</code> to ask “which chip was it?” A miss (someone clicks the tray padding) returns <code>null</code> and you simply walk away.</p>
+</div>
+</section>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+var logBox = document.getElementById('log');
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 60) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ---------- panel switching ---------- */
+var chips = Array.prototype.slice.call(document.querySelectorAll('#chips .chip'));
+var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+chips.forEach(function (c) {
+  c.onclick = function () {
+    chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+    panels.forEach(function (p) {
+      p.classList.toggle('on', p.getAttribute('data-panel') === c.getAttribute('data-panel'));
+    });
+  };
+});
+
+/* ---------- 1 · selection ---------- */
+var selOut = document.getElementById('selOut');
+function describe(el) {
+  var s = el.tagName.toLowerCase();
+  if (el.id) s += '#' + el.id;
+  var cls = (el.className || '').split(/\s+/).filter(Boolean);
+  if (cls.length) s += '.' + cls.join('.');
+  return s;
+}
+function flash(list) {
+  Array.prototype.slice.call(list).forEach(function (el) {
+    if (!el || !el.classList) return;
+    el.classList.add('flash');
+    setTimeout(function () { el.classList.remove('flash'); }, 1300);
+  });
+}
+Array.prototype.slice.call(document.querySelectorAll('#selBtns .btn')).forEach(function (b) {
+  b.onclick = function () {
+    var kind = b.getAttribute('data-kind'), sel = b.getAttribute('data-sel');
+    if (kind === 'one') {
+      var el = document.querySelector(sel);
+      if (!el) {
+        selOut.textContent = sel + ' → null (no match — and that is the answer, not an error)';
+        logLine('document.querySelector("' + sel + '") → null', 'bad');
+        return;
+      }
+      flash([el]);
+      selOut.textContent = sel + ' → ' + describe(el);
+      logLine('document.querySelector("' + sel + '") → ' + describe(el), 'ok');
+    } else if (kind === 'all') {
+      var els = document.querySelectorAll(sel);
+      flash(els);
+      var names = Array.prototype.slice.call(els).map(describe).join(', ');
+      selOut.textContent = sel + ' → ' + els.length + ' element' + (els.length === 1 ? '' : 's') + (names ? ': ' + names : ' (empty list, never null)');
+      logLine('document.querySelectorAll("' + sel + '") → ' + els.length + ' element' + (els.length === 1 ? '' : 's'), 'ok');
+    } else {
+      var host = document.querySelector(sel);
+      var kids = Array.prototype.slice.call(host.children);
+      flash(kids);
+      selOut.textContent = sel + '.children → ' + kids.length + ': ' + kids.map(describe).join(', ');
+      logLine(sel + '.children → ' + kids.length + ' (' + kids.map(describe).join(', ') + ')', 'ok');
+    }
+  };
+});
+
+/* ---------- 2 · text trio ---------- */
+var demo = document.getElementById('demo');
+var markup = document.getElementById('markup');
+var tOut = document.getElementById('tOut');
+document.getElementById('tText').onclick = function () {
+  var v = markup.value;
+  demo.textContent = v;
+  tOut.textContent = 'textContent wrote the string byte-for-byte. The paragraph now shows: ' + JSON.stringify(demo.textContent);
+  logLine('demo.textContent = ' + JSON.stringify(v) + ' → tags stay literal text', 'ok');
+};
+document.getElementById('tHtml').onclick = function () {
+  var v = markup.value;
+  demo.innerHTML = v;
+  tOut.textContent = 'innerHTML parsed the string. The paragraph now renders: ' + demo.textContent;
+  logLine('demo.innerHTML = ' + JSON.stringify(v) + ' → the HTML parser ran', 'bad');
+};
+document.getElementById('tRead').onclick = function () {
+  tOut.textContent = 'Reading back with textContent: ' + JSON.stringify(demo.textContent);
+  logLine('read demo.textContent → ' + JSON.stringify(demo.textContent), 'note');
+};
+
+/* ---------- 3 · attributes & style ---------- */
+var attrBtn = document.getElementById('attrBtn');
+var aOut = document.getElementById('aOut');
+function attrReport(prefix) {
+  aOut.textContent = (prefix ? prefix + '\n' : '') +
+    'getAttribute("data-fruit") = ' + JSON.stringify(attrBtn.getAttribute('data-fruit')) + '\n' +
+    'getAttribute("data-nope")  = ' + JSON.stringify(attrBtn.getAttribute('data-nope')) + '\n' +
+    'className = ' + JSON.stringify(attrBtn.className || '') + ' · disabled = ' + attrBtn.disabled +
+    ' · style.borderRadius = ' + JSON.stringify(attrBtn.style.borderRadius || '');
+}
+document.getElementById('aGet').onclick = function () {
+  logLine('getAttribute("data-fruit") → ' + JSON.stringify(attrBtn.getAttribute('data-fruit')), 'ok');
+  logLine('getAttribute("data-nope") → null — absent attributes read back as null', 'note');
+  attrReport('Probe result:');
+};
+document.getElementById('aDisabled').onclick = function () {
+  attrBtn.disabled = !attrBtn.disabled;
+  logLine('button.disabled = ' + attrBtn.disabled, attrBtn.disabled ? 'bad' : 'ok');
+  attrReport('Toggled:');
+};
+document.getElementById('aClass').onclick = function () {
+  var on = attrBtn.classList.toggle('flash2');
+  logLine('classList.toggle("flash2") → ' + on + ' · className now ' + JSON.stringify(attrBtn.className), on ? 'ok' : 'note');
+  attrReport('Class toggled:');
+};
+document.getElementById('aStyle').onclick = function () {
+  attrBtn.style.borderRadius = '999px';
+  logLine('style.borderRadius = "999px" — camelCase, or the parser never hears it', 'ok');
+  attrReport('Styled:');
+};
+document.getElementById('aReset').onclick = function () {
+  attrBtn.style.cssText = '';
+  logLine('style.cssText = "" — inline styles cleared in one move', 'note');
+  attrReport('Reset:');
+};
+
+/* ---------- 4 · bubbling & capturing ---------- */
+var outer = document.getElementById('outer');
+var middle = document.getElementById('middle');
+var innerBtn = document.getElementById('innerBtn');
+var capToggle = document.getElementById('capToggle');
+var stopToggle = document.getElementById('stopToggle');
+var evOut = document.getElementById('evOut');
+
+function bubbleHandler(name) {
+  return function (e) {
+    logLine('bubble · ' + name + ' heard it (target = ' + e.target.tagName.toLowerCase() + (e.target.id ? '#' + e.target.id : '') + ')', 'ev');
+  };
+}
+innerBtn.addEventListener('click', function (e) {
+  logLine('target · inner button fired', 'ev');
+  if (stopToggle.checked) {
+    logLine('inner called e.stopPropagation() — the climb stops here', 'bad');
+    e.stopPropagation();
+  }
+});
+middle.addEventListener('click', bubbleHandler('middle'));
+outer.addEventListener('click', bubbleHandler('outer'));
+
+function captureHandler(name) {
+  return function () { logLine('capture · ' + name + ' (going down)', 'note'); };
+}
+var capDoc = captureHandler('document');
+var capOuter = captureHandler('outer');
+var capMiddle = captureHandler('middle');
+capToggle.addEventListener('change', function () {
+  if (capToggle.checked) {
+    document.addEventListener('click', capDoc, true);
+    outer.addEventListener('click', capOuter, true);
+    middle.addEventListener('click', capMiddle, true);
+    logLine('capture listeners attached on document → outer → middle', 'ok');
+  } else {
+    document.removeEventListener('click', capDoc, true);
+    outer.removeEventListener('click', capOuter, true);
+    middle.removeEventListener('click', capMiddle, true);
+    logLine('capture listeners removed — back to bubble-only', 'note');
+  }
+});
+innerBtn.addEventListener('click', function (e) {
+  evOut.textContent = 'e.target       = ' + e.target.tagName.toLowerCase() + (e.target.id ? '#' + e.target.id : '') +
+    '\ne.currentTarget = ' + e.currentTarget.tagName.toLowerCase() + (e.currentTarget.id ? '#' + e.currentTarget.id : '') +
+    '\ne.defaultPrevented = ' + e.defaultPrevented;
+});
+
+/* ---------- 5 · delegation ---------- */
+var tray = document.getElementById('tray');
+var addChip = document.getElementById('addChip');
+var modeDirect = document.getElementById('modeDirect');
+var modeDeleg = document.getElementById('modeDeleg');
+var dOut = document.getElementById('dOut');
+var mode = 'deleg';
+var chipCount = 2;
+
+function chipLabel(chip) { return (chip.textContent || '').trim(); }
+function wireDirect() {
+  Array.prototype.slice.call(tray.querySelectorAll('.chip-btn')).forEach(function (c) {
+    if (c._wired) return;
+    c._wired = true;
+    c.addEventListener('click', function () {
+      logLine('direct · listener attached to "' + chipLabel(c) + '" fired', 'ok');
+    });
+  });
+}
+tray.addEventListener('click', function (e) {
+  var chip = e.target.closest ? e.target.closest('.chip-btn') : null;
+  if (!chip) return;
+  if (mode === 'deleg') {
+    logLine('delegation · tray matched "' + chipLabel(chip) + '" via e.target.closest(".chip-btn")', 'ok');
+    dOut.textContent = 'Heard "' + chipLabel(chip) + '" — no per-chip listener exists, the tray did all the work.';
+  } else if (!chip._wired) {
+    logLine('direct mode · "' + chipLabel(chip) + '" has no listener of its own → dead click', 'bad');
+    dOut.textContent = 'Dead click: this chip was added after the wiring code ran, so nobody listens to it.';
+  }
+});
+addChip.onclick = function () {
+  chipCount++;
+  var b = document.createElement('button');
+  b.className = 'chip-btn';
+  b.setAttribute('data-chip', String(chipCount));
+  b.textContent = 'Chip ' + String.fromCharCode(64 + Math.min(chipCount, 26));
+  tray.appendChild(b);
+  logLine('added "' + b.textContent + '" — appended after the original wiring', 'note');
+  dOut.textContent = 'Added "' + b.textContent + '" in ' + (mode === 'deleg' ? 'delegation' : 'direct') + ' mode. Now click it.';
+};
+modeDirect.onclick = function () {
+  mode = 'direct';
+  modeDirect.classList.add('on');
+  modeDeleg.classList.remove('on');
+  wireDirect();
+  logLine('mode = direct — every chip needs its own listener (now wired by hand)', 'note');
+  dOut.textContent = 'Direct mode: listeners wired on the chips that exist right now. Add another chip and it will be dead.';
+};
+modeDeleg.onclick = function () {
+  mode = 'deleg';
+  modeDeleg.classList.add('on');
+  modeDirect.classList.remove('on');
+  logLine('mode = delegation — one listener on the tray covers every chip, present and future', 'ok');
+  dOut.textContent = 'Mode: delegation — one listener on the tray, new chips included.';
+};
+</script>
+</body>
+</html>

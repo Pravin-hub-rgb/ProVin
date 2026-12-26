@@ -16,6 +16,26 @@ export const javascriptSubject: Subject = {
       path: "docs/coding/JS/JS-flowchart.excalidraw",
       isComponent: true,
     },
+    {
+      id: "js-notes-1",
+      title: "📝 JavaScript Notes 1 - Foundations",
+      path: "docs/coding/JS/js notes 1.md",
+    },
+    {
+      id: "js-notes-2",
+      title: "📝 JavaScript Notes 2 - DOM, Events, Forms, Timers, Storage",
+      path: "docs/coding/JS/js notes 2.md",
+    },
+    {
+      id: "js-notes-3",
+      title: "📝 JavaScript Notes 3 - Advanced JS",
+      path: "docs/coding/JS/js notes 3.md",
+    },
+    {
+      id: "js-flowchart-mermaid",
+      title: "📊 Course Flowchart (Mermaid)",
+      path: "docs/coding/JS/js-course-flowchart.md",
+    },
   ],
   phases: [
     {
@@ -62,6 +82,31 @@ export const javascriptSubject: Subject = {
           id: "js-lec7",
           title: "1.7 Template Literals",
           path: "docs/coding/JS/Phase 1 - Foundations/1.7 Template Literals.md",
+        },
+        {
+          id: "js-lec51",
+          title: "1.8 Operators",
+          path: "docs/coding/JS/Phase 1 - Foundations/1.8 Operators.md",
+        },
+        {
+          id: "js-lec52",
+          title: "1.9 Conditionals & Loops",
+          path: "docs/coding/JS/Phase 1 - Foundations/1.9 Conditionals & Loops.md",
+        },
+        {
+          id: "js-lec53",
+          title: "1.10 Arrays",
+          path: "docs/coding/JS/Phase 1 - Foundations/1.10 Arrays.md",
+        },
+        {
+          id: "js-lec54",
+          title: "1.11 Objects",
+          path: "docs/coding/JS/Phase 1 - Foundations/1.11 Objects.md",
+        },
+        {
+          id: "js-lec55",
+          title: "1.12 DOM Intro",
+          path: "docs/coding/JS/Phase 1 - Foundations/1.12 DOM Intro.md",
         }
       ]
     },
@@ -99,6 +144,16 @@ export const javascriptSubject: Subject = {
           id: "js-lec13",
           title: "2.6 IIFE",
           path: "docs/coding/JS/Phase 2 - Core Concepts/2.6 IIFE.md",
+        },
+        {
+          id: "js-lec56",
+          title: "2.7 Execution Context",
+          path: "docs/coding/JS/Phase 2 - Core Concepts/2.7 Execution Context.md",
+        },
+        {
+          id: "js-lec57",
+          title: "2.8 new Keyword & OOP",
+          path: "docs/coding/JS/Phase 2 - Core Concepts/2.8 new Keyword & OOP.md",
         }
       ]
     },
@@ -237,9 +292,19 @@ export const javascriptSubject: Subject = {
           path: "docs/coding/JS/Phase 5 - DOM & Browser/5.6 localStorage & sessionStorage.md",
         },
         {
+          id: "js-lec58",
+          title: "5.7 Forms & Validation",
+          path: "docs/coding/JS/Phase 5 - DOM & Browser/5.7 Forms & Validation.md",
+        },
+        {
           id: "js-lec35",
           title: "5.7 Project - Form Submission",
           path: "docs/coding/JS/Phase 5 - DOM & Browser/5.7 Project - Form Submission.md",
+        },
+        {
+          id: "js-lec59",
+          title: "5.8 Cookies",
+          path: "docs/coding/JS/Phase 5 - DOM & Browser/5.8 Cookies.md",
         },
         {
           id: "js-lec48",
@@ -277,6 +342,11 @@ export const javascriptSubject: Subject = {
           id: "js-lec39",
           title: "6.5 Generators",
           path: "docs/coding/JS/Phase 6 - Advanced Topics/6.5 Generators.md",
+        },
+        {
+          id: "js-lec60",
+          title: "6.6 Common Mistakes",
+          path: "docs/coding/JS/Phase 6 - Advanced Topics/6.6 Common Mistakes.md",
         }
       ]
     },

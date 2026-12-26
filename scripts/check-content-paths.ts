@@ -5,6 +5,7 @@ import { cfoSubject } from "../lib/finance-subjects/cfo.subject";
 import { spokenEnglishSubject } from "../lib/general-subjects/spoken-english.subject";
 import { chessSubject } from "../lib/general-subjects/chess-to-1000.subject";
 import { geopoliticsSubject } from "../lib/general-subjects/geopolitics.subject";
+import { engineSubject } from "../lib/general-subjects/engine.subject";
 
 type L = { id: string; title: string; path: string };
 type S = {
@@ -34,6 +35,7 @@ const allSubjects: S[] = [
   spokenEnglishSubject,
   chessSubject,
   geopoliticsSubject,
+  engineSubject,
 ];
 
 const all = allSubjects.flatMap(walk);

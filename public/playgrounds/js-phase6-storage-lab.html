@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 6 — Storage lab: strings, shelves &amp; cookies</title>
+<meta name="claude:search" content="Interactive Phase 6 storage lab: see a number, array and object flatten when setItem is called raw and survive the JSON round trip, run real localStorage, sessionStorage and cookie operations side by side, and answer which-shelf scenarios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.panel{display:none}.panel.on{display:block}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+pre{margin:0 0 12px;padding:12px 14px;background:var(--code);border-left:4px solid var(--hl);border-radius:4px;overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px}
+.console{background:#0f1626;border-radius:8px;padding:10px 12px;min-height:132px;font:13.5px/1.8 "JetBrains Mono",ui-monospace,monospace;color:#dfe7f7}
+.cl{display:block;white-space:pre-wrap;word-break:break-word;opacity:0}
+.cl.show{opacity:1}
+.cl .di{color:#7f93b8}
+.cl.cmd{color:#9fe8c6}.cl.val{color:#ffe45c}.cl.err{color:#ff8aa0}.cl.note{color:#8fb3ff}
+.foot{color:var(--mute);font-size:13.5px;margin-top:12px;max-width:64ch}
+input[type=text],select{font:14px/1.3 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+input[type=text]{width:150px}
+.fieldrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.fieldrow label{font-size:14.5px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}
+.colbox{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px}
+.colbox h3{font-size:15px;margin:0 0 4px;font-family:"JetBrains Mono",ui-monospace,monospace}
+.colbox .tag{font-size:12.5px;color:var(--mute);margin:0 0 8px}
+.colbox .val{font:13px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 9px;word-break:break-word;min-height:36px}
+.shelfrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.shelfrow .colbox{background:var(--card)}
+.shelfrow ul{list-style:none;margin:0;padding:0;font:12.5px/1.7 "JetBrains Mono",ui-monospace,monospace;word-break:break-all}
+.shelfrow li{border-bottom:1px dashed var(--line);padding:2px 0}
+.shelfrow li:last-child{border-bottom:0}
+.shelfrow .empty{color:var(--mute);font-size:13px}
+.scn{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.scn .q{font-weight:600;margin:0 0 8px}
+.scn .opts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.opt{font:13.5px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}
+.opt:hover{border-color:var(--ink)}
+.opt.correct{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.opt:disabled{cursor:default}
+.scn .why{font-size:13.5px;margin:4px 0 0;display:none}
+.scn.done .why{display:block}
+.scn .why.ok{color:var(--ok)}
+.scn .why.bad{color:var(--bad)}
+.score{font-size:14px;color:var(--mute);margin:0 0 10px}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:180px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}.logline.ev{color:#3563d6}
+@media (prefers-color-scheme:dark){.logline.ev{color:#8fb3ff}}
+</style>
+</head>
+<body>
+<main>
+<h1>Storage lab: strings, shelves &amp; cookies</h1>
+<p class="sub">Three benches: watch the string rule flatten an array and the JSON round trip rescue it, run real localStorage, sessionStorage and cookies side by side, and settle which shelf each piece of data belongs in.</p>
+
+<div class="bar"><div class="chips" id="chips">
+<button class="chip" aria-pressed="true" data-panel="strings">1 · Strings only</button>
+<button class="chip" aria-pressed="false" data-panel="shelves">2 · Three shelves</button>
+<button class="chip" aria-pressed="false" data-panel="choose">3 · Choose the shelf</button>
+</div></div>
+
+<!-- 1 · STRINGS ONLY -->
+<section class="panel on" data-panel="strings">
+<h2>One value, two ways through the door</h2>
+<p class="hint">Pick a value, then save it straight to localStorage and save it the JSON way. Watch what <code>getItem</code> hands back - and what type it is.</p>
+<div class="btnrow" id="kindChips">
+<button class="btn on" data-kind="number">42 (Number)</button>
+<button class="btn" data-kind="array">["a", "b"] (Array)</button>
+<button class="btn" data-kind="object">{ name: "Asha" }</button>
+<button class="btn" data-kind="boolean">true (Boolean)</button>
+</div>
+<div class="btnrow">
+<button class="btn" id="saveRaw">setItem raw</button>
+<button class="btn" id="saveJson">setItem + JSON.stringify</button>
+<button class="btn" id="safeLoad">safe load a missing key</button>
+</div>
+<div class="console" id="strOut"><span class="cl note show">Pick a value and a door. Storage only speaks strings - what does it do to the others?</span></div>
+<div class="readout" id="strShelf" style="margin-top:10px">localStorage key "score" currently: (not set)</div>
+<p class="foot">Straight to <code>setItem</code>: numbers become text, arrays flatten into comma-joined text (<code>"a,b"</code>), and every plain object becomes <code>"[object Object]"</code> - silently, no error. Through <code>JSON.stringify</code> on save and <code>JSON.parse</code> on load, the shape survives in both directions.</p>
+</section>
+
+<!-- 2 · THREE SHELVES -->
+<section class="panel" data-panel="shelves">
+<h2>Real shelves, real operations</h2>
+<p class="hint">These buttons call the real browser APIs on this page. Set, read, remove - and watch the shelf inspector at the bottom change. The hint under the cookies explains how the cookie's lifetime works.</p>
+
+<div class="cols">
+<div class="colbox">
+<h3>localStorage</h3>
+<p class="tag">survives refresh, tab close and restart (until cleared)</p>
+<div class="fieldrow">
+<label>draft</label><input type="text" id="lsVal" value="hello">
+</div>
+<div class="btnrow">
+<button class="btn" id="lsSet">setItem</button>
+<button class="btn" id="lsGet">getItem</button>
+<button class="btn" id="lsRemove">removeItem</button>
+</div>
+<div class="val" id="lsOut">getItem("draft") has not been read yet.</div>
+</div>
+
+<div class="colbox">
+<h3>sessionStorage</h3>
+<p class="tag">same API - but lives only as long as this tab</p>
+<div class="fieldrow">
+<label>draft</label><input type="text" id="ssVal" value="hello">
+</div>
+<div class="btnrow">
+<button class="btn" id="ssSet">setItem</button>
+<button class="btn" id="ssGet">getItem</button>
+<button class="btn" id="ssRemove">removeItem</button>
+</div>
+<div class="val" id="ssOut">getItem("draft") has not been read yet.</div>
+</div>
+
+<div class="colbox">
+<h3>document.cookie</h3>
+<p class="tag">~4 KB, sent to the server on every request to this site</p>
+<div class="fieldrow">
+<label>name</label><input type="text" id="ckName" value="username" style="width:110px">
+<label>value</label><input type="text" id="ckValue" value="Asha" style="width:100px">
+</div>
+<div class="fieldrow">
+<label for="ckAge">max-age</label>
+<select id="ckAge">
+<option value="session">none (session cookie)</option>
+<option value="60" selected>60 (one minute)</option>
+<option value="3600">3600 (one hour)</option>
+<option value="86400">86400 (one day)</option>
+</select>
+</div>
+<div class="btnrow">
+<button class="btn" id="ckSet">set cookie</button>
+<button class="btn" id="ckGet">getCookie(name)</button>
+<button class="btn" id="ckRaw">read document.cookie</button>
+<button class="btn" id="ckDel">delete (max-age=0)</button>
+</div>
+<div class="val" id="ckOut">document.cookie is not read yet.</div>
+<div class="val" id="ckTimers" style="margin-top:8px">No timed cookie set by this lab.</div>
+</div>
+</div>
+
+<div class="stage">
+<p class="hint" style="margin-bottom:8px"><strong>Shelf inspector</strong> - what this origin holds right now. Quote marks show that every value is text. <button class="btn" id="shelfRefresh" style="padding:4px 8px;font-size:12.5px">Refresh</button></p>
+<div class="shelfrow">
+<div class="colbox"><div class="tag">localStorage keys</div><ul id="shelfLs"></ul></div>
+<div class="colbox"><div class="tag">sessionStorage keys</div><ul id="shelfSs"></ul></div>
+<div class="colbox"><div class="tag">document.cookie</div><ul id="shelfCk"></ul></div>
+</div>
+</div>
+<p class="foot">Every local and session value is stored as text. <code>localStorage.clear()</code> wipes <em>every</em> key on the origin - including settings other apps on the same site saved - which is why the clean-up here uses <code>removeItem</code> one key at a time. <code>getCookie</code> splits <code>document.cookie</code> on <code>"; "</code> and then each entry on <code>"="</code>, returning the matching value or <code>null</code>.</p>
+</section>
+
+<!-- 3 · CHOOSE THE SHELF -->
+<section class="panel" data-panel="choose">
+<h2>Which shelf?</h2>
+<p class="hint">Three questions decide: how long should it live, how much is there, who needs to read it. Pick a shelf for each scenario, then read why.</p>
+<p class="score" id="quizScore">0 of 6 answered.</p>
+<div id="scenarios"></div>
+<div class="btnrow"><button class="btn" id="quizReset">Reset quiz</button></div>
+</section>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+var logBox = document.getElementById('log');
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 60) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ---------- panel switching ---------- */
+var chips = Array.prototype.slice.call(document.querySelectorAll('#chips .chip'));
+var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+chips.forEach(function (c) {
+  c.onclick = function () {
+    chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+    panels.forEach(function (p) {
+      p.classList.toggle('on', p.getAttribute('data-panel') === c.getAttribute('data-panel'));
+    });
+  };
+});
+
+/* ---------- shared: shelf inspector ---------- */
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function renderShelf() {
+  var ulL = document.getElementById('shelfLs');
+  var ulS = document.getElementById('shelfSs');
+  var ulC = document.getElementById('shelfCk');
+  ulL.innerHTML = ''; ulS.innerHTML = ''; ulC.innerHTML = '';
+
+  function fill(ul, store, empty) {
+    var any = false;
+    for (var i = 0; i < store.length; i++) {
+      var k = store.key(i);
+      var li = document.createElement('li');
+      li.textContent = k + ' : ' + JSON.stringify(store.getItem(k));
+      ul.appendChild(li);
+      any = true;
+    }
+    if (!any) {
+      var li2 = document.createElement('li');
+      li2.className = 'empty';
+      li2.textContent = empty;
+      ul.appendChild(li2);
+    }
+  }
+  fill(ulL, localStorage, 'empty');
+  fill(ulS, sessionStorage, 'empty');
+
+  var raw = document.cookie;
+  if (!raw) {
+    var li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = 'no cookies';
+    ulC.appendChild(li);
+  } else {
+    raw.split('; ').forEach(function (part) {
+      var li = document.createElement('li');
+      li.textContent = part;
+      ulC.appendChild(li);
+    });
+  }
+}
+function refreshAll() { renderShelf(); }
+
+/* ---------- 1 · strings only ---------- */
+var SAMPLES = {
+  number: { code: '42', value: 42 },
+  array: { code: '["a", "b"]', value: ['a', 'b'] },
+  object: { code: '{ name: "Asha" }', value: { name: 'Asha' } },
+  boolean: { code: 'true', value: true }
+};
+var currentKind = 'number';
+var strOut = document.getElementById('strOut');
+var strShelf = document.getElementById('strShelf');
+
+function printLines(lines) {
+  strOut.innerHTML = '';
+  lines.forEach(function (item, idx) {
+    var span = document.createElement('span');
+    span.className = 'cl ' + item[0] + ' show';
+    span.textContent = item[1];
+    strOut.appendChild(span);
+  });
+}
+function typeLabel(v) {
+  if (v === null) return 'null';
+  if (Array.isArray(v)) return 'object (Array.isArray: true)';
+  return typeof v;
+}
+function showShelfScore() {
+  var raw = localStorage.getItem('score');
+  if (raw === null) {
+    strShelf.textContent = 'localStorage key "score" currently: (not set)';
+  } else {
+    strShelf.textContent = 'localStorage key "score" holds the string ' + JSON.stringify(raw) +
+      '  (typeof ' + (typeof raw) + ', length ' + raw.length + ')';
+  }
+}
+
+Array.prototype.slice.call(document.querySelectorAll('#kindChips .btn')).forEach(function (b) {
+  b.onclick = function () {
+    currentKind = b.getAttribute('data-kind');
+    Array.prototype.slice.call(document.querySelectorAll('#kindChips .btn')).forEach(function (x) {
+      x.classList.toggle('on', x === b);
+    });
+    logLine('value picked: ' + currentKind + ' — ' + SAMPLES[currentKind].code, 'note');
+  };
+});
+
+document.getElementById('saveRaw').onclick = function () {
+  var s = SAMPLES[currentKind];
+  localStorage.setItem('score', s.value);
+  var back = localStorage.getItem('score');
+  var note = '';
+  if (currentKind === 'array') note = '  <- the array was flattened into comma-joined text';
+  if (currentKind === 'object') note = '  <- every plain object reports this same text';
+  if (currentKind === 'number' || currentKind === 'boolean') note = '  <- coerced to text on the way in';
+  printLines([
+    ['cmd', 'localStorage.setItem("score", ' + s.code + ');'],
+    ['di', '  // saved. value was typeof ' + typeLabel(s.value)],
+    ['cmd', 'const back = localStorage.getItem("score");'],
+    ['val', '  back      -> ' + JSON.stringify(back) + note],
+    ['val', '  typeof back -> "string"'],
+    ['note', 'Raw save: the type did not survive. Only text comes out.']
+  ]);
+  logLine('raw setItem("score", ' + s.code + ') -> getItem = ' + JSON.stringify(back), 'bad');
+  showShelfScore();
+  renderShelf();
+};
+
+document.getElementById('saveJson').onclick = function () {
+  var s = SAMPLES[currentKind];
+  var encoded = JSON.stringify(s.value);
+  localStorage.setItem('score', encoded);
+  var raw = localStorage.getItem('score');
+  var parsed = JSON.parse(raw);
+  var lines = [
+    ['cmd', 'const value = ' + s.code + ';'],
+    ['cmd', 'localStorage.setItem("score", JSON.stringify(value));'],
+    ['cmd', 'const raw = localStorage.getItem("score");'],
+    ['val', '  raw    -> ' + JSON.stringify(raw) + '   (text, always)'],
+    ['cmd', 'const parsed = JSON.parse(raw);'],
+    ['val', '  parsed -> ' + JSON.stringify(parsed) + '   typeof: ' + typeLabel(parsed)]
+  ];
+  if (currentKind === 'array') lines.push(['note', 'Array.isArray(parsed) is true — the array is whole again.']);
+  if (currentKind === 'object') lines.push(['note', 'parsed.name is ' + JSON.stringify(parsed.name) + ' — a real object, not "[object Object]".']);
+  if (currentKind === 'number') lines.push(['note', 'typeof parsed is "number" — arithmetic works on it again.']);
+  if (currentKind === 'boolean') lines.push(['note', 'typeof parsed is "boolean" — the boolean survived too.']);
+  lines.push(['note', 'JSON keeps the shape; setItem still stored text.']);
+  printLines(lines);
+  logLine('JSON round trip(' + s.code + '): raw ' + JSON.stringify(raw) + ' -> parsed typeof ' + typeLabel(parsed), 'ok');
+  showShelfScore();
+  renderShelf();
+};
+
+document.getElementById('safeLoad').onclick = function () {
+  var key = 'nope';
+  var raw = localStorage.getItem(key);
+  var parsed = JSON.parse(raw);
+  var fallback = raw ? JSON.parse(raw) : [];
+  var errMsg = '';
+  try {
+    JSON.parse(raw).forEach(function () {});
+  } catch (err) {
+    errMsg = String(err && err.message ? err.message : err);
+  }
+  printLines([
+    ['cmd', 'const raw = localStorage.getItem("nope");'],
+    ['val', '  raw -> ' + JSON.stringify(raw) + '   (missing key: null, no error)'],
+    ['cmd', 'JSON.parse(raw);'],
+    ['val', '  -> ' + JSON.stringify(parsed) + '   (quietly null — not a crash)'],
+    ['cmd', 'raw ? JSON.parse(raw) : [];   // the safe load'],
+    ['val', '  -> ' + JSON.stringify(fallback) + '   (an empty array the page can walk)'],
+    ['cmd', 'JSON.parse(raw).forEach(...);'],
+    ['err', '  -> TypeError: ' + errMsg],
+    ['note', 'The crash comes one step later, when code calls an array method on null. The safe load stops it at the door.']
+  ]);
+  logLine('safe load("nope"): getItem = null, JSON.parse(null) = null, fallback = []', 'ok');
+  renderShelf();
+};
+showShelfScore();
+
+/* ---------- 2 · three shelves ---------- */
+var lsOut = document.getElementById('lsOut');
+var ssOut = document.getElementById('ssOut');
+
+document.getElementById('lsSet').onclick = function () {
+  var v = document.getElementById('lsVal').value;
+  localStorage.setItem('draft', v);
+  lsOut.textContent = 'setItem("draft", ' + JSON.stringify(v) + ') — saved. Read it back or refresh the page first.';
+  logLine('localStorage.setItem("draft", ' + JSON.stringify(v) + ')', 'ok');
+  renderShelf();
+};
+document.getElementById('lsGet').onclick = function () {
+  var v = localStorage.getItem('draft');
+  lsOut.textContent = 'localStorage.getItem("draft") -> ' + JSON.stringify(v) + '   typeof: ' + (v === null ? 'null' : typeof v);
+  logLine('localStorage.getItem("draft") -> ' + JSON.stringify(v), 'ev');
+  renderShelf();
+};
+document.getElementById('lsRemove').onclick = function () {
+  localStorage.removeItem('draft');
+  lsOut.textContent = 'removeItem("draft") done. getItem("draft") now -> null. (The other keys on this origin are untouched.)';
+  logLine('localStorage.removeItem("draft") — one key gone, the rest survive', 'ok');
+  renderShelf();
+};
+
+document.getElementById('ssSet').onclick = function () {
+  var v = document.getElementById('ssVal').value;
+  sessionStorage.setItem('draft', v);
+  ssOut.textContent = 'setItem("draft", ' + JSON.stringify(v) + ') — saved. Refresh keeps it; a brand-new tab starts empty.';
+  logLine('sessionStorage.setItem("draft", ' + JSON.stringify(v) + ')', 'ok');
+  renderShelf();
+};
+document.getElementById('ssGet').onclick = function () {
+  var v = sessionStorage.getItem('draft');
+  ssOut.textContent = 'sessionStorage.getItem("draft") -> ' + JSON.stringify(v) + '   typeof: ' + (v === null ? 'null' : typeof v);
+  logLine('sessionStorage.getItem("draft") -> ' + JSON.stringify(v), 'ev');
+  renderShelf();
+};
+document.getElementById('ssRemove').onclick = function () {
+  sessionStorage.removeItem('draft');
+  ssOut.textContent = 'removeItem("draft") done. getItem("draft") now -> null.';
+  logLine('sessionStorage.removeItem("draft") — one key gone', 'ok');
+  renderShelf();
+};
+
+var ckOut = document.getElementById('ckOut');
+var ckTimers = document.getElementById('ckTimers');
+var watchedCookies = [];
+
+function getCookie(name) {
+  var parts = document.cookie.split('; ');
+  for (var i = 0; i < parts.length; i++) {
+    var kv = parts[i].split('=');
+    if (kv[0] === name) {
+      return kv[1];
+    }
+  }
+  return null;
+}
+function renderCookieTimers() {
+  var now = Date.now();
+  var alive = [];
+  watchedCookies.forEach(function (w) {
+    if (w.expiresAt > now) alive.push(w);
+  });
+  watchedCookies = alive;
+  if (!watchedCookies.length) {
+    ckTimers.textContent = 'No timed cookie set by this lab.';
+    return;
+  }
+  ckTimers.textContent = watchedCookies.map(function (w) {
+    var left = Math.max(0, Math.ceil((w.expiresAt - now) / 1000));
+    return w.name + ' expires in ~' + left + 's (max-age=' + w.age + ')';
+  }).join('   ·   ');
+}
+setInterval(renderCookieTimers, 1000);
+
+document.getElementById('ckSet').onclick = function () {
+  var name = document.getElementById('ckName').value.trim() || 'username';
+  var value = document.getElementById('ckValue').value;
+  var age = document.getElementById('ckAge').value;
+  var line = name + '=' + value;
+  if (age !== 'session') {
+    line += '; max-age=' + age;
+    watchedCookies = watchedCookies.filter(function (w) { return w.name !== name; });
+    watchedCookies.push({ name: name, age: Number(age), expiresAt: Date.now() + Number(age) * 1000 });
+    logLine('document.cookie = "' + line + '" — one cookie added, lives ' + age + 's', 'ok');
+  } else {
+    watchedCookies = watchedCookies.filter(function (w) { return w.name !== name; });
+    logLine('document.cookie = "' + line + '" — session cookie (gone when the browser session ends)', 'ok');
+  }
+  document.cookie = line;
+  ckOut.textContent = 'Set: document.cookie = "' + line + '"   — reading document.cookie gives ' + JSON.stringify(document.cookie);
+  renderCookieTimers();
+  renderShelf();
+};
+document.getElementById('ckGet').onclick = function () {
+  var name = document.getElementById('ckName').value.trim() || 'username';
+  var val = getCookie(name);
+  ckOut.textContent = 'getCookie(' + JSON.stringify(name) + ') -> ' + JSON.stringify(val) + (val === null ? '  (missing key -> null, same as getItem)' : '  (your getCookie helper parsed the long string)');
+  logLine('getCookie(' + JSON.stringify(name) + ') -> ' + JSON.stringify(val), 'ev');
+};
+document.getElementById('ckRaw').onclick = function () {
+  var raw = document.cookie;
+  ckOut.textContent = 'document.cookie -> ' + JSON.stringify(raw) + '   (all cookies in one "; "-joined string, no settings visible)';
+  logLine('document.cookie -> ' + JSON.stringify(raw), 'ev');
+  renderShelf();
+};
+document.getElementById('ckDel').onclick = function () {
+  var name = document.getElementById('ckName').value.trim() || 'username';
+  document.cookie = name + '=; max-age=0';
+  watchedCookies = watchedCookies.filter(function (w) { return w.name !== name; });
+  ckOut.textContent = 'Deleted: document.cookie = "' + name + '=; max-age=0"   — reading now gives ' + JSON.stringify(document.cookie);
+  logLine('delete cookie ' + name + ' with max-age=0', 'ok');
+  renderCookieTimers();
+  renderShelf();
+};
+
+document.getElementById('shelfRefresh').onclick = function () {
+  renderShelf();
+  logLine('shelf inspector refreshed', 'note');
+};
+renderShelf();
+
+/* ---------- 3 · choose the shelf ---------- */
+var SCENARIOS = [
+  { q: 'Theme preference — remembered across visits', a: 'local', why: 'Long-lived (until cleared), tiny, page-only. No expiry clock, and no server ever needs to see it.' },
+  { q: 'Login token the backend must check on every request', a: 'cookie', why: 'The server must receive it automatically on every request — that is exactly what cookies are for.' },
+  { q: 'Filter you apply while comparing two tabs side by side', a: 'session', why: 'Each tab has its own sessionStorage; a new tab starts clean and the filter dies with the tab.' },
+  { q: 'Half-typed draft that should survive a refresh tomorrow', a: 'local', why: 'Must outlive the tab, too big for a cookie, and the server has no business reading it.' },
+  { q: 'Welcome banner flag that should expire after one hour', a: 'cookie', why: 'Small and needs a built-in clock: max-age=3600 does it. (A localStorage entry with a saved timestamp also works.)' },
+  { q: 'High-score list for a browser game', a: 'local', why: 'A JSON array of records, page-only, must survive restarts: localStorage with JSON.stringify/parse.' }
+];
+var LABELS = { local: 'localStorage', session: 'sessionStorage', cookie: 'cookie' };
+var quizState = [];
+var scnWrap = document.getElementById('scenarios');
+var quizScore = document.getElementById('quizScore');
+
+function updateScore() {
+  var answered = quizState.filter(function (s) { return s.answered; }).length;
+  var right = quizState.filter(function (s) { return s.correct; }).length;
+  quizScore.textContent = answered + ' of ' + SCENARIOS.length + ' answered — ' + right + ' right.';
+}
+function buildQuiz() {
+  scnWrap.innerHTML = '';
+  quizState = [];
+  SCENARIOS.forEach(function (s, i) {
+    var card = document.createElement('div');
+    card.className = 'scn';
+    card.setAttribute('data-scn', String(i));
+    var q = document.createElement('p');
+    q.className = 'q';
+    q.textContent = (i + 1) + '. ' + s.q;
+    card.appendChild(q);
+
+    var opts = document.createElement('div');
+    opts.className = 'opts';
+    var why = document.createElement('p');
+    why.className = 'why';
+
+    var state = { answered: false, correct: false };
+    quizState.push(state);
+
+    ['local', 'session', 'cookie'].forEach(function (choice) {
+      var b = document.createElement('button');
+      b.className = 'opt';
+      b.setAttribute('data-choice', choice);
+      b.textContent = LABELS[choice];
+      b.onclick = function () {
+        if (state.answered) return;
+        state.answered = true;
+        state.correct = choice === s.a;
+        var buttons = Array.prototype.slice.call(opts.querySelectorAll('.opt'));
+        buttons.forEach(function (x) { x.disabled = true; });
+        b.classList.add(state.correct ? 'correct' : 'wrong');
+        buttons.forEach(function (x) {
+          if (x.getAttribute('data-choice') === s.a) x.classList.add('correct');
+        });
+        card.classList.add('done');
+        why.classList.add(state.correct ? 'ok' : 'bad');
+        why.textContent = (state.correct ? 'Right. ' : 'Not quite — ' + LABELS[s.a] + '. ') + s.why;
+        logLine('choose-the-shelf: ' + (state.correct ? 'correct' : 'wrong') + ' for "' + s.q + '" -> ' + LABELS[s.a], state.correct ? 'ok' : 'bad');
+        updateScore();
+      };
+      opts.appendChild(b);
+    });
+
+    card.appendChild(opts);
+    card.appendChild(why);
+    scnWrap.appendChild(card);
+  });
+  updateScore();
+}
+document.getElementById('quizReset').onclick = function () {
+  buildQuiz();
+  logLine('quiz reset', 'note');
+};
+buildQuiz();
+</script>
+</body>
+</html>

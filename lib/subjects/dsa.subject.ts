@@ -1,4 +1,4 @@
-﻿import type { Subject } from "../coding-data";
+import type { Subject } from "../coding-data";
 
 export const dsaSubject: Subject = {
   id: "dsa",
@@ -30,6 +30,16 @@ export const dsaSubject: Subject = {
       id: "dsa-tier-2",
       title: "📋 Tier 2 - Core (132 problems)",
       path: "docs/coding/DSA/DSA-Tier-2-Core.md",
+    },
+    {
+      id: "dsa-tier-3",
+      title: "📋 Tier 3 - Advanced (83 problems)",
+      path: "docs/coding/DSA/DSA-Tier-3-Advanced.md",
+    },
+    {
+      id: "dsa-tier-3-plus",
+      title: "📋 Tier 3 - Plus Extra Practice (274 problems)",
+      path: "docs/coding/DSA/DSA-Tier-3-Plus-Extra-Practice.md",
     },
   ],
   phases: [
@@ -296,6 +306,7 @@ export const dsaSubject: Subject = {
       openByDefault: true,
       lectures: [
         { id: "dsa-12.1", title: "12.1 Bit Manipulation — The Pattern", path: "docs/coding/DSA/Module 12 - Bit Manipulation/12.1 Bit Manipulation — The Pattern.md" },
+        { id: "dsa-12.1b", title: "12.1b Common Bit Tricks", path: "docs/coding/DSA/Module 12 - Bit Manipulation/12.2 Bit Manipulation — Common Bit Tricks.md" },
         { id: "dsa-12.2", title: "12.2 Single Number", tier: 1, path: "docs/coding/DSA/Module 12 - Bit Manipulation/12.2 Single Number.md" },
         { id: "dsa-12.3", title: "12.3 Number of 1 Bits", tier: 1, path: "docs/coding/DSA/Module 12 - Bit Manipulation/12.3 Number of 1 Bits.md" },
         { id: "dsa-12.4", title: "12.4 Power of Two", tier: 1, path: "docs/coding/DSA/Module 12 - Bit Manipulation/12.4 Power of Two.md" },

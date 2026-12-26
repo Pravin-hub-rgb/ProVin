@@ -85,11 +85,27 @@ export default function CodingPage({selectedSubject, setSelectedSubject, selecte
   
   const [markdownContent, setMarkdownContent] = useState<string>('')
   const [isLoading, setIsLoading] = useState(false)
+  // Which lecture the content currently in `markdownContent` belongs to.
+  // Loading happens in an effect (after paint), so without this the first
+  // render after a click still shows the *previous* lecture's notes under the
+  // new title — for a diagram page that means one frame of the whole
+  // .excalidraw JSON being parsed as markdown.
+  const [contentLectureId, setContentLectureId] = useState<string | null>(null)
   // Full height of an embedded playground, reported by the frame itself —
   // used to grow the iframe to fit instead of letting it scroll internally.
   const [embedHeight, setEmbedHeight] = useState<number | null>(null)
   const [progress, setProgress] = useState<Record<string, boolean>>({})
   const [allProgress, setAllProgress] = useState<Record<string, Record<string, boolean>>>({})
+
+  // Spinner from the very first render after a switch: the content load only
+  // starts inside an effect (after paint), so `isLoading` alone is one paint
+  // too late — that paint would render the previous lecture's notes under the
+  // new title (for a diagram page: the whole .excalidraw JSON parsed as
+  // markdown). Embeds render their own iframe and never read this content.
+  const showLoading =
+    !!currentLecture &&
+    !currentLecture.isEmbed &&
+    (isLoading || contentLectureId !== selectedLecture)
 
   const saveProgress = useCallback(async (lectureId: string, completed: boolean) => {
     setProgress(prev => ({ ...prev, [lectureId]: completed }))
@@ -215,6 +231,7 @@ export default function CodingPage({selectedSubject, setSelectedSubject, selecte
     if (currentLecture.isEmbed) {
       requestIdRef.current++
       setHasHinglish(false)
+      setContentLectureId(currentLecture.id)
       setIsLoading(false)
       return
     }
@@ -227,9 +244,11 @@ export default function CodingPage({selectedSubject, setSelectedSubject, selecte
         const content = await loadMarkdownContent(currentLecture.path, language)
         if (thisRequestId !== requestIdRef.current) return
         setMarkdownContent(content)
+        setContentLectureId(currentLecture.id)
       } catch (error) {
         if (thisRequestId !== requestIdRef.current) return
         setMarkdownContent(`# Error Loading Notes\n\n${error instanceof Error ? error.message : 'Unknown error'}`)
+        setContentLectureId(currentLecture.id)
       } finally {
         if (thisRequestId === requestIdRef.current) setIsLoading(false)
       }
@@ -603,7 +622,7 @@ export default function CodingPage({selectedSubject, setSelectedSubject, selecte
               </div>
               
               {/* Lecture Content */}
-              {isLoading ? (
+              {showLoading ? (
                 <div className="text-center py-8">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
                   <p className="mt-4 text-muted-foreground">Loading notes...</p>
