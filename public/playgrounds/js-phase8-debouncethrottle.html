@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 8 — Debounce vs throttle lab</title>
+<meta name="claude:search" content="Interactive Phase 8 performance lab: feel debounce and throttle on a live event stream - every pointer move is a raw event, debounce collapses the flood into one call after 500ms of quiet, throttle keeps a 250ms heartbeat, with counters, a timeline and a synthetic 15-event burst.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.panel{display:none}.panel.on{display:block}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+pre{margin:0 0 12px;padding:12px 14px;background:var(--code);border-left:4px solid var(--hl);border-radius:4px;overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px}
+.foot{color:var(--mute);font-size:13.5px;margin-top:12px;max-width:64ch}
+.pad{position:relative;height:132px;border:2px dashed var(--line);border-radius:10px;background:var(--code);display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14.5px;cursor:crosshair;user-select:none;touch-action:none}
+.pad.hot{border-color:var(--hl);background:#fff8d6}
+@media (prefers-color-scheme:dark){.pad.hot{background:#3a3413}}
+.counts{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 8px}
+.count{flex:1;min-width:150px;background:var(--code);border-radius:8px;padding:8px 12px;font-size:13.5px;color:var(--mute)}
+.count b{display:block;font-size:26px;font-weight:800;color:var(--ink);font-family:"JetBrains Mono",monospace}
+.count.raw b{color:var(--mute)}.count.db b{color:#b8860b}.count.th b{color:var(--ok)}
+@media (prefers-color-scheme:dark){.count.db b{color:#f2d94a}}
+.strip{position:relative;height:34px;background:var(--code);border-radius:8px;overflow:hidden;margin:4px 0 10px}
+.tick{position:absolute;bottom:4px;width:3px;height:14px;border-radius:2px;background:var(--mute);opacity:.55}
+.tick.db{background:#e0a800;height:22px;opacity:1}
+.tick.th{background:var(--ok);height:28px;opacity:1}
+.legend{font-size:12.5px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.state{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.state div{flex:1;min-width:200px;background:var(--code);border-radius:8px;padding:8px 12px;font:13px/1.6 "JetBrains Mono",ui-monospace,monospace;color:var(--mute)}
+.state b{color:var(--ink);font-weight:600}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:140px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Debounce vs throttle lab</h1>
+<p class="sub">One flood, two answers. Every pointer move on the pad is a raw event - debounce waits for 500ms of silence and fires once, throttle fires on a 250ms heartbeat no matter how hard you push. Watch the counters, the timeline and the timer state underneath.</p>
+
+<div class="bar"><div class="chips" id="chips">
+<button class="chip" aria-pressed="true" data-panel="stream">1 · The flood</button>
+<button class="chip" aria-pressed="false" data-panel="search">2 · Search box</button>
+</div></div>
+
+<!-- 1 · THE FLOOD -->
+<section class="panel on" data-panel="stream">
+<h2>Starve it or steady it</h2>
+<p class="hint">Move your pointer across the pad - every movement is a raw event. No mouse? Mash the synthetic button to fire 15 events, 50ms apart.</p>
+<div class="pad" id="pad">hover / drag here - or press the button below</div>
+<div class="btnrow">
+<button class="btn" id="synth">Fire 15 events, 50ms apart</button>
+<button class="btn" id="dtReset">Reset counters</button>
+</div>
+<div class="counts">
+<div class="count raw">raw events<b id="rawN">0</b></div>
+<div class="count db">debounced (500ms quiet)<b id="dbN">0</b></div>
+<div class="count th">throttled (250ms window)<b id="thN">0</b></div>
+</div>
+<div class="strip" id="strip"></div>
+<div class="legend"><span><i class="sw" style="background:#5d6b88;opacity:.55"></i>raw event</span><span><i class="sw" style="background:#e0a800"></i>debounce fired</span><span><i class="sw" style="background:#16825a"></i>throttle fired</span></div>
+<div class="state">
+<div>debounce timer id: <b id="dbId">none</b></div>
+<div>throttle gate: <b id="thGate">open</b> · last run: <b id="thLast">never</b></div>
+</div>
+<div class="readout" id="dtOut">Move on the pad - the counters and the timeline fill in live.</div>
+<p class="foot">Debounce is the search box: it only asks the server when you have gone quiet - every event cancels the pending timer and starts a fresh one, so the work runs once, at the end. Throttle is the scroll handler: it keeps a steady pulse so the page never freezes - its timer is never cancelled, its only job is to reopen the gate. This build's throttle also schedules one <em>trailing</em> call at the end of the window, so your last movement is never dropped - that trailing edge is exactly where the parked 98% flaw lives.</p>
+</section>
+
+<!-- 2 · SEARCH BOX -->
+<section class="panel" data-panel="search">
+<h2>Six keystrokes, one request</h2>
+<p class="hint">Type quickly in the box. Without debounce you would send one request per keystroke; here the pending timer id is shown live, cancelled and restarted on every key, so only the final word reaches "the server".</p>
+<pre>let timerId; // outside the handler: remembers the pending timer
+
+search.addEventListener('input', function (e) {
+  clearTimeout(timerId);                 // 1. cancel the old timer (if any)
+  timerId = setTimeout(function () {     // 2. start a new one...
+    check(e.target.value);               // 3. ...reads the value at FIRE time
+  }, 500);
+});</pre>
+<div class="btnrow">
+<input id="searchInput" type="text" placeholder="type a username..." style="font:14px/1.3 'JetBrains Mono',ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;flex:1;min-width:200px">
+<button class="btn" id="sReset">Reset</button>
+</div>
+<div class="counts">
+<div class="count raw">keystrokes<b id="keyN">0</b></div>
+<div class="count db">requests sent (debounced)<b id="reqN">0</b></div>
+<div class="count th">requests WITHOUT debounce<b id="naiveN">0</b></div>
+</div>
+<div class="state">
+<div>pending timer id: <b id="sTimerId">none</b> · status: <b id="sStatus">idle</b></div>
+<div>last checked value: <b id="sValue">-</b></div>
+</div>
+<div class="readout" id="sOut">Type in the box. Watch keystrokes race ahead of requests.</div>
+<p class="foot">Two things to notice. The timer id lives <em>outside</em> the handler - that is the closure from Phase 7 doing its job, letting each keystroke cancel the previous one. And the value is read when the timer <em>fires</em>, not when the key was pressed: type <code>CCV</code> very fast and the single request still carries the full word. The naive counter shows what you would pay per keystroke - six checks to learn one fact.</p>
+</section>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+var logBox = document.getElementById('log');
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 60) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ---------- panel switching ---------- */
+var chips = Array.prototype.slice.call(document.querySelectorAll('#chips .chip'));
+var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+chips.forEach(function (c) {
+  c.onclick = function () {
+    chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+    panels.forEach(function (p) {
+      p.classList.toggle('on', p.getAttribute('data-panel') === c.getAttribute('data-panel'));
+    });
+  };
+});
+
+/* ---------- 1 · the flood: debounce vs throttle ---------- */
+var pad = document.getElementById('pad');
+var strip = document.getElementById('strip');
+var rawN = document.getElementById('rawN');
+var dbN = document.getElementById('dbN');
+var thN = document.getElementById('thN');
+var dbIdOut = document.getElementById('dbId');
+var thGate = document.getElementById('thGate');
+var thLastOut = document.getElementById('thLast');
+var dtOut = document.getElementById('dtOut');
+var counts = { raw: 0, db: 0, th: 0 };
+var dbTimer = null;
+var thLast = 0;
+var thTrailing = null;
+var DB_WAIT = 500, TH_WINDOW = 250;
+var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+function now() { return ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0; }
+function addTick(kind) {
+  var el = document.createElement('i');
+  el.className = 'tick' + (kind ? ' ' + kind : '');
+  var span = now();
+  el.style.left = Math.min(98, (span / 6000) * 100) + '%';
+  strip.appendChild(el);
+  while (strip.children.length > 140) strip.removeChild(strip.firstChild);
+}
+function fireDb() {
+  dbTimer = null;
+  dbIdOut.textContent = 'none (fired)';
+  counts.db++;
+  dbN.textContent = String(counts.db);
+  addTick('db');
+  dtOut.textContent = 'DEBOUNCE fired after 500ms of quiet - request #' + counts.db + ' sent to "the server". ' + counts.raw + ' raw events collapsed into ' + counts.db + ' call(s).';
+  logLine('debounce -> search request #' + counts.db + ' (after ' + DB_WAIT + 'ms silence)', 'ok');
+}
+function fireTh() {
+  thLast = now();
+  thGate.textContent = 'closed for ' + TH_WINDOW + 'ms';
+  thLastOut.textContent = Math.round(thLast) + 'ms';
+  counts.th++;
+  thN.textContent = String(counts.th);
+  addTick('th');
+  dtOut.textContent = 'THROTTLE fired (heartbeat #' + counts.th + ') - it ignored the rush and kept a steady pulse.';
+  logLine('throttle -> heartbeat #' + counts.th + ' (one per ' + TH_WINDOW + 'ms window)', 'ok');
+  setTimeout(function () { thGate.textContent = 'open'; }, TH_WINDOW);
+}
+function rawEvent() {
+  counts.raw++;
+  rawN.textContent = String(counts.raw);
+  addTick('');
+  if (dbTimer) clearTimeout(dbTimer); // cancel the old timer (if any)
+  dbTimer = setTimeout(fireDb, DB_WAIT); // start a new one, save its ticket
+  dbIdOut.textContent = 'pending (#' + counts.raw + ')';
+  var t = now();
+  if (t - thLast >= TH_WINDOW) {
+    if (thTrailing) { clearTimeout(thTrailing); thTrailing = null; }
+    fireTh();
+  } else if (!thTrailing) {
+    thGate.textContent = 'closed (trailing call queued)';
+    thTrailing = setTimeout(function () {
+      thTrailing = null;
+      fireTh();
+    }, TH_WINDOW - (t - thLast));
+  }
+}
+pad.addEventListener('pointermove', function () { rawEvent(); pad.classList.add('hot'); });
+pad.addEventListener('pointerleave', function () { pad.classList.remove('hot'); });
+document.getElementById('synth').onclick = function () {
+  logLine('firing 15 synthetic events, 50ms apart...', 'note');
+  var i = 0;
+  var iv = setInterval(function () {
+    rawEvent();
+    if (++i >= 15) {
+      clearInterval(iv);
+      logLine('burst done: ' + counts.raw + ' raw in - watch who survives', 'note');
+    }
+  }, 50);
+};
+document.getElementById('dtReset').onclick = function () {
+  counts = { raw: 0, db: 0, th: 0 };
+  rawN.textContent = '0'; dbN.textContent = '0'; thN.textContent = '0';
+  strip.textContent = '';
+  if (dbTimer) { clearTimeout(dbTimer); dbTimer = null; }
+  if (thTrailing) { clearTimeout(thTrailing); thTrailing = null; }
+  thLast = 0;
+  dbIdOut.textContent = 'none';
+  thGate.textContent = 'open';
+  thLastOut.textContent = 'never';
+  dtOut.textContent = 'Counters reset. Move on the pad or press the burst button.';
+  logLine('debounce/throttle counters reset', 'note');
+};
+
+/* ---------- 2 · search box ---------- */
+var searchInput = document.getElementById('searchInput');
+var keyN = document.getElementById('keyN');
+var reqN = document.getElementById('reqN');
+var naiveN = document.getElementById('naiveN');
+var sTimerId = document.getElementById('sTimerId');
+var sStatus = document.getElementById('sStatus');
+var sValue = document.getElementById('sValue');
+var sOut = document.getElementById('sOut');
+var sKeys = 0, sReq = 0, sNaive = 0, sPending = null;
+searchInput.addEventListener('input', function (e) {
+  sKeys++;
+  keyN.textContent = String(sKeys);
+  sNaive++;
+  naiveN.textContent = String(sNaive); // what one-request-per-keystroke would cost
+  sStatus.textContent = 'waiting for 500ms of quiet...';
+  if (sPending) clearTimeout(sPending); // cancel the old timer
+  sPending = setTimeout(function () {
+    sPending = null;
+    sTimerId.textContent = 'none (fired)';
+    sStatus.textContent = 'fired';
+    sReq++;
+    reqN.textContent = String(sReq);
+    sValue.textContent = JSON.stringify(e.target.value);
+    sOut.textContent = 'REQUEST #' + sReq + ' sent with value ' + JSON.stringify(e.target.value) + ' - read at FIRE time, after ' + sKeys + ' keystrokes collapsed into one call.';
+    logLine('debounced request #' + sReq + ' with ' + JSON.stringify(e.target.value) + ' (' + sKeys + ' keystrokes so far)', 'ok');
+  }, 500);
+  sTimerId.textContent = 'pending (#' + sKeys + ')';
+});
+document.getElementById('sReset').onclick = function () {
+  if (sPending) { clearTimeout(sPending); sPending = null; }
+  sKeys = 0; sReq = 0; sNaive = 0;
+  keyN.textContent = '0'; reqN.textContent = '0'; naiveN.textContent = '0';
+  sTimerId.textContent = 'none';
+  sStatus.textContent = 'idle';
+  sValue.textContent = '-';
+  searchInput.value = '';
+  sOut.textContent = 'Reset. Type in the box again.';
+  logLine('search bench reset', 'note');
+};
+</script>
+</body>
+</html>

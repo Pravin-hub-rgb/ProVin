@@ -2,7 +2,7 @@ Four odds and ends share this note, and they share more than a folder: each is s
 
 ## ARIA Roles: The Vocabulary for What HTML Lacks
 
-You met the first rule of ARIA in `1.26` — *don't use ARIA if a native element does the job* — so this shelf file covers the second half: the cases where no native tag fits, and the handful of roles that come up constantly.
+You met the first rule of ARIA in `2.6` — *don't use ARIA if a native element does the job* — so this shelf file covers the second half: the cases where no native tag fits, and the handful of roles that come up constantly.
 
 A role is a machine-readable statement of what an element *is*: `role="button"` on a `<div>` says "announce me as a button" (but note what it does *not* give you — keyboard handling and click semantics are still your job, which is exactly why the native `<button>` remains the better answer). The roles worth recognizing:
 

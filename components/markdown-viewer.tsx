@@ -250,7 +250,7 @@ export function MarkdownViewer({ content, theme = 'light' }: MarkdownViewerProps
   }, [])
 
   return (
-    <div className="prose prose-lg dark:prose-invert max-w-none">
+    <div className="prose dark:prose-invert max-w-none">
       <MarkdownHooks
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[escapeRawHtml, rehypeRaw, stripReactProps]}

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 7 — User manager lab</title>
+<meta name="claude:search" content="Interactive Phase 7 lab on this and bind: a userManager object validates a name/role/bio form, render() rebuilds user cards with arrow-function Remove buttons, a checkbox re-wires the submit listener with or without .bind(userManager) so students watch this flip from userManager to the form, plus a live this inspector, demo seed, clear all, and a timestamped event log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;background:var(--code);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.step{font:12.5px/1.2 "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:4px 10px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.filter:focus-visible,input:focus-visible,label.bindbox:focus-within{outline:3px solid var(--hl);outline-offset:2px}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--mute)}
+.field input[type=text]{font:14px/1.3 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+.formerr{color:var(--bad);font-size:13.5px;min-height:20px;margin:6px 0 0}
+.fail{display:none;background:var(--badbg);border:1.5px solid var(--bad);color:var(--bad);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0 0}
+.fail.show{display:block}
+.fail b{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600}
+.ucards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:6px}
+.ucard{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+.ucard h3{margin:0;font-size:18px;line-height:1.2}
+.ucard h5{margin:3px 0 6px;font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.ucard p{margin:0 0 10px;font-size:14px;color:var(--ink)}
+.bindbox{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;max-width:64ch}
+.bindbox input{width:18px;height:18px;accent-color:var(--bad);cursor:pointer}
+.modestate{font:13px/1.6 "JetBrains Mono",ui-monospace,monospace;color:var(--mute);margin:6px 0 0}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px;max-height:220px;overflow:auto}
+.countline{font-size:14px;color:var(--mute);margin:6px 0 0}
+.countline b{color:var(--ink)}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:180px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}.logline.ev{color:#3563d6}
+@media (prefers-color-scheme:dark){.logline.ev{color:#8fb3ff}}
+</style>
+</head>
+<body>
+<main>
+<h1>User manager lab</h1>
+<p class="sub">One <code>userManager</code> object owns the <code>users</code> array: the form validates and pushes into it, <code>render()</code> wipes the list and rebuilds one card per user, and a single checkbox decides whether the submit listener keeps its owner through <code>.bind(userManager)</code>. Flip the toggle and watch <code>this</code> change live from <code>userManager</code> to the <code>&lt;form&gt;</code> itself - the exact bug the notes warn about.</p>
+
+<div class="steps" id="steps">
+<span class="step">1 · manager object</span>
+<span class="step">2 · render cards</span>
+<span class="step">3 · bind toggle</span>
+<span class="step">4 · this inspector</span>
+<span class="step">5 · seed / clear</span>
+</div>
+
+<div class="stage">
+<h2>The form (form in, cards out)</h2>
+<p class="hint">Submit calls <code>userManager.handleSubmit(e)</code>. Name and role are required, bio is optional. A failed validation shows the inline message and returns early - nothing is pushed. A valid submit calls <code>this.addUser(...)</code>, which pushes into <code>this.users</code> and re-renders.</p>
+<form id="userForm" novalidate>
+<div class="formgrid">
+<label class="field">Name (required)
+<input type="text" id="fName" placeholder="Asha" autocomplete="off">
+</label>
+<label class="field">Role (required)
+<input type="text" id="fRole" placeholder="Frontend dev" autocomplete="off">
+</label>
+<label class="field">Bio (optional)
+<input type="text" id="fBio" placeholder="Loves CSS grid" autocomplete="off">
+</label>
+</div>
+<p class="formerr" id="formError" role="status"></p>
+<div class="fail" id="failBanner" role="alert"></div>
+<div class="btnrow">
+<button class="btn primary" type="submit">Add user (submit)</button>
+</div>
+</form>
+</div>
+
+<div class="stage">
+<h2>The roster</h2>
+<p class="hint">Every card is rebuilt from <code>userManager.users</code>: name in an <code>h3</code>, role in an <code>h5</code>, bio in a <code>p</code>, plus a Remove button wired with an <strong>arrow function</strong> so <code>this</code> stays the manager inside the click handler. The log prints <code>this === userManager -&gt; true</code> to prove it.</p>
+<div class="ucards" id="userList"></div>
+<p class="hint" id="emptyRoster" style="margin:8px 0 0">No users yet. Add one from the form above, or seed three demo users.</p>
+<p class="countline" id="countLine"><b>0</b> users in the roster</p>
+<div class="btnrow">
+<button class="btn" id="seedBtn">Add 3 demo users</button>
+<button class="btn" id="clearBtn">Clear all</button>
+</div>
+</div>
+
+<div class="stage">
+<h2>The bind toggle (the heart of the lab)</h2>
+<p class="hint">Unchecked (the default) wires the listener as <code>form.addEventListener("submit", userManager.handleSubmit.bind(userManager))</code> - the bound copy remembers its owner, so <code>this</code> is the manager. Checked wires it as <code>form.addEventListener("submit", userManager.handleSubmit)</code> with no bind: the function arrives detached, the browser hands it the event target, and inside the handler <code>this</code> is the <code>&lt;form&gt;</code>. Switching the box removes the old listener and adds a fresh one.</p>
+<label class="bindbox"><input type="checkbox" id="bindToggle"> Wire submit WITHOUT bind (break it)</label>
+<p class="modestate" id="bindState"></p>
+
+<h2 style="font-size:17px;margin-top:16px">this inspector</h2>
+<p class="hint">Every submit attempt records what <code>this</code> was inside <code>handleSubmit</code>: <code>userManager</code>, <code>FORM</code>, or <code>window</code>. Fill the form, submit, then flip the toggle and submit again - only the readout changes.</p>
+<div class="readout" id="inspector">No submit yet. Submit the form to see what `this` is inside handleSubmit.</div>
+</div>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+/* ---------- console-style log, one line per event, with a timestamp ---------- */
+var logBox = document.getElementById('log');
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  var stamp = new Date().toTimeString().slice(0, 8);
+  row.textContent = '[' + stamp + '] ' + msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 60) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ---------- element refs ---------- */
+var form = document.getElementById('userForm');
+var fName = document.getElementById('fName');
+var fRole = document.getElementById('fRole');
+var fBio = document.getElementById('fBio');
+var formError = document.getElementById('formError');
+var failBanner = document.getElementById('failBanner');
+var listEl = document.getElementById('userList');
+var emptyRoster = document.getElementById('emptyRoster');
+var countLine = document.getElementById('countLine');
+var bindToggle = document.getElementById('bindToggle');
+var bindState = document.getElementById('bindState');
+var inspector = document.getElementById('inspector');
+
+/* ---------- describe whatever `this` happens to be ---------- */
+function describeThis(t) {
+  if (t === userManager) return 'userManager';
+  if (t === window) return 'window';
+  if (t === form) return 'FORM';
+  if (t === undefined) return 'undefined (strict mode)';
+  if (t === null) return 'null';
+  if (t && t.tagName) return String(t.tagName).toUpperCase();
+  return typeof t;
+}
+
+/* ---------- the small readout: what `this` was on this attempt ---------- */
+function showInspector(t, label) {
+  var lines = [];
+  lines.push('this inside handleSubmit : ' + label);
+  lines.push('this === userManager     -> ' + (t === userManager));
+  lines.push('this === window          -> ' + (t === window));
+  if (t && t.tagName) lines.push('tagName                  -> ' + t.tagName);
+  inspector.textContent = lines.join('\n');
+}
+
+function showFail(who) {
+  failBanner.innerHTML = 'Submit failed: inside the handler <b>this</b> was <b>' + who +
+    '</b>, not <b>userManager</b>. The listener was attached without <b>.bind(userManager)</b>, so the function lost its owner and <b>this.addUser</b> is undefined. Uncheck "Wire submit WITHOUT bind (break it)" to fix it.';
+  failBanner.classList.add('show');
+}
+function hideFail() { failBanner.classList.remove('show'); }
+
+/* ---------- the manager: one object, four methods, one array ---------- */
+var userManager = {
+  users: [],
+
+  addUser: function (name, role, bio) {
+    this.users.push({ name: name, role: role, bio: bio });
+    logLine('addUser("' + name + '") -> users.push(...) -> this.users.length = ' + this.users.length, 'ok');
+    this.render();
+  },
+
+  removeUser: function (index) {
+    var gone = this.users.splice(index, 1)[0];
+    logLine('removeUser(' + index + ') -> spliced "' + gone.name + '" -> ' + this.users.length + ' user(s) left', 'ok');
+    this.render();
+  },
+
+  handleSubmit: function (e) {
+    if (e && e.preventDefault) e.preventDefault();
+
+    /* 1. the this inspector: report what `this` is before anything else */
+    var who = describeThis(this);
+    showInspector(this, who);
+    logLine('submit attempt -> inside handleSubmit this is ' + who, 'ev');
+
+    var name = fName.value.trim();
+    var role = fRole.value.trim();
+    var bio = fBio.value.trim();
+
+    /* 2. the bind guard - if the listener was attached detached, `this` is the
+          form, so this.addUser is undefined. We still make the real call inside
+          try/catch so the browser prints the genuine TypeError text. */
+    if (this !== userManager) {
+      try {
+        this.addUser(name, role, bio);
+      } catch (err) {
+        logLine(err.message + ' - this is ' + who + (who === 'FORM' ? ' (<form>)' : ''), 'bad');
+      }
+      showFail(who);
+      return;
+    }
+
+    /* 3. validation - only reached when `this` really is the manager */
+    if (!name || !role) {
+      formError.textContent = 'Name and role are required (bio is optional)';
+      logLine('validation failed -> early return, nothing pushed to users[]', 'bad');
+      return;
+    }
+    formError.textContent = '';
+
+    /* 4. the happy path: this === userManager, so the call works */
+    this.addUser(name, role, bio);
+    form.reset();
+    hideFail();
+    logLine('valid submit -> this.addUser(...) worked because this === userManager', 'ok');
+  },
+
+  render: function () {
+    /* clear first, then rebuild every card from this.users */
+    listEl.innerHTML = '';
+
+    this.users.forEach((user, index) => {
+      var card = document.createElement('div');
+      card.className = 'ucard';
+
+      var h3 = document.createElement('h3');
+      h3.textContent = user.name;
+
+      var h5 = document.createElement('h5');
+      h5.textContent = user.role;
+
+      var p = document.createElement('p');
+      p.textContent = user.bio || '(no bio)';
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn';
+      btn.textContent = 'Remove';
+
+      /* ARROW function: `this` is inherited lexically from render(), which runs
+         as userManager.render() - so `this` stays the manager, never the button */
+      btn.addEventListener('click', () => {
+        logLine('Remove clicked -> ARROW handler -> this === userManager -> ' + (this === userManager), 'ok');
+        userManager.removeUser(index);
+      });
+
+      card.appendChild(h3);
+      card.appendChild(h5);
+      card.appendChild(p);
+      card.appendChild(btn);
+      listEl.appendChild(card);
+    });
+
+    countLine.innerHTML = '<b>' + this.users.length + '</b> user(s) in the roster';
+    emptyRoster.style.display = this.users.length ? 'none' : 'block';
+  }
+};
+
+/* ---------- the bind toggle: remove the old listener, add a fresh one ---------- */
+var currentHandler = null;
+function wireSubmit() {
+  if (currentHandler) form.removeEventListener('submit', currentHandler);
+
+  if (bindToggle.checked) {
+    /* detached: no owner. When the browser fires it, `this` is the event target */
+    currentHandler = userManager.handleSubmit;
+    bindState.textContent = 'mode: WITHOUT bind -> inside handleSubmit, this is the <form>';
+    logLine('wired: form.addEventListener("submit", userManager.handleSubmit)  [detached]', 'bad');
+  } else {
+    /* bound: the copy below keeps `userManager` as its permanent `this` */
+    currentHandler = userManager.handleSubmit.bind(userManager);
+    bindState.textContent = 'mode: WITH bind -> inside handleSubmit, this is userManager';
+    logLine('wired: form.addEventListener("submit", userManager.handleSubmit.bind(userManager))', 'ok');
+  }
+
+  form.addEventListener('submit', currentHandler);
+  hideFail();
+}
+bindToggle.addEventListener('change', wireSubmit);
+
+/* ---------- extras: seed, clear, first paint ---------- */
+document.getElementById('seedBtn').onclick = function () {
+  var demo = [
+    { name: 'Asha', role: 'Frontend dev', bio: 'Loves CSS grid and chai' },
+    { name: 'Ravi', role: 'QA engineer', bio: 'Breaks it before users do' },
+    { name: 'Meera', role: 'Designer', bio: 'Keeps the spacing honest' }
+  ];
+  demo.forEach(function (u) { userManager.addUser(u.name, u.role, u.bio); });
+  logLine('seed: 3 demo users pushed through userManager.addUser()', 'ok');
+};
+
+document.getElementById('clearBtn').onclick = function () {
+  userManager.users.length = 0;
+  userManager.render();
+  logLine('Clear all -> users.length = 0 -> render()', 'ok');
+};
+
+/* ---------- start up: bound by default, empty roster ---------- */
+wireSubmit();
+userManager.render();
+logLine('ready: default listener uses .bind(userManager) - this will be userManager', 'note');
+</script>
+</body>
+</html>

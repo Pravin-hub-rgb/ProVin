@@ -17,6 +17,11 @@ export const jsLearningSubject: Subject = {
       title: "JS Course Roadmap",
       path: "docs/coding/JS Course/JS Course Roadmap.md",
     },
+    {
+      id: "jslearn-interview-js",
+      title: "JavaScript Interview Questions",
+      path: "docs/coding/JS Course/Interview Prep/Interview 01 - JavaScript Interview Questions.md",
+    },
   ],
   phases: [
     {
@@ -370,16 +375,6 @@ export const jsLearningSubject: Subject = {
           path: "docs/coding/JS Course/Phase 5 - DOM and Events/5.16 The countdown build.md",
         },
         {
-          id: "jslearn-5-17",
-          title: "5.17 Debounce",
-          path: "docs/coding/JS Course/Phase 5 - DOM and Events/5.17 Debounce.md",
-        },
-        {
-          id: "jslearn-5-18",
-          title: "5.18 Throttle",
-          path: "docs/coding/JS Course/Phase 5 - DOM and Events/5.18 Throttle.md",
-        },
-        {
           id: "jslearn-5-19",
           title: "5.19 Live search filter",
           path: "docs/coding/JS Course/Phase 5 - DOM and Events/5.19 Live search filter.md",
@@ -455,8 +450,8 @@ export const jsLearningSubject: Subject = {
       lectures: [
         {
           id: "jslearn-7-1",
-          title: "7.1 Scope, execution context, lexical scoping",
-          path: "docs/coding/JS Course/Phase 7 - Advanced JS/7.1 Scope execution context lexical scoping.md",
+          title: "7.1 The box the engine builds",
+          path: "docs/coding/JS Course/Phase 7 - Advanced JS/7.1 The box the engine builds.md",
         },
         {
           id: "jslearn-7-2",
@@ -470,8 +465,8 @@ export const jsLearningSubject: Subject = {
         },
         {
           id: "jslearn-7-4",
-          title: "7.4 this keyword",
-          path: "docs/coding/JS Course/Phase 7 - Advanced JS/7.4 this keyword.md",
+          title: "7.4 The this keyword",
+          path: "docs/coding/JS Course/Phase 7 - Advanced JS/7.4 The this keyword.md",
         },
         {
           id: "jslearn-7-5",
@@ -480,8 +475,8 @@ export const jsLearningSubject: Subject = {
         },
         {
           id: "jslearn-7-6",
-          title: "7.6 Project — User manager",
-          path: "docs/coding/JS Course/Phase 7 - Advanced JS/7.6 Project User manager.md",
+          title: "7.6 User manager",
+          path: "docs/coding/JS Course/Phase 7 - Advanced JS/7.6 User manager.md",
         },
         {
           id: "jslearn-7-7",
@@ -490,13 +485,23 @@ export const jsLearningSubject: Subject = {
         },
         {
           id: "jslearn-7-8",
-          title: "7.8 Async",
-          path: "docs/coding/JS Course/Phase 7 - Advanced JS/7.8 Async.md",
+          title: "7.8 How JavaScript runs",
+          path: "docs/coding/JS Course/Phase 7 - Advanced JS/7.8 How JavaScript runs.md",
         },
         {
           id: "jslearn-7-9",
-          title: "7.9 Fetch + random-user project",
-          path: "docs/coding/JS Course/Phase 7 - Advanced JS/7.9 Fetch and random-user project.md",
+          title: "7.9 Async",
+          path: "docs/coding/JS Course/Phase 7 - Advanced JS/7.9 Async.md",
+        },
+        {
+          id: "jslearn-7-10",
+          title: "7.10 Fetch and the random-user card",
+          path: "docs/coding/JS Course/Phase 7 - Advanced JS/7.10 Fetch and the random-user card.md",
+        },
+        {
+          id: "jslearn-7-11",
+          title: "7.11 Phase 7 wrap",
+          path: "docs/coding/JS Course/Phase 7 - Advanced JS/7.11 Phase 7 wrap.md",
         },
       ],
     },

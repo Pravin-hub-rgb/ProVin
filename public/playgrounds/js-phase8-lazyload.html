@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 8 — Lazy loading lab</title>
+<meta name="claude:search" content="Interactive Phase 8 lazy loading lab: 60 images stored in data-src with none downloaded up front, an IntersectionObserver loads only near-viewport images and unobserves them, with live loaded/pending counters, a zero-height bug toggle and a network-style activity log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+pre{margin:0 0 12px;padding:12px 14px;background:var(--code);border-left:4px solid var(--hl);border-radius:4px;overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px}
+.foot{color:var(--mute);font-size:13.5px;margin-top:12px;max-width:64ch}
+.counts{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 8px}
+.count{flex:1;min-width:150px;background:var(--code);border-radius:8px;padding:8px 12px;font-size:13.5px;color:var(--mute)}
+.count b{display:block;font-size:26px;font-weight:800;color:var(--ink);font-family:"JetBrains Mono",monospace}
+.count.ok b{color:var(--ok)}.count.wait b{color:#b8860b}
+@media (prefers-color-scheme:dark){.count.wait b{color:#f2d94a}}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ph{position:relative;border:1px dashed var(--line);border-radius:8px;background:var(--code);display:flex;align-items:center;justify-content:center;color:var(--mute);font:12.5px/1.4 "JetBrains Mono",ui-monospace,monospace;overflow:hidden}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph .badge{position:absolute;top:4px;left:6px;background:rgba(15,22,38,.72);color:#dfe7f7;border-radius:4px;padding:1px 6px;font-size:11px}
+.ph.loaded{border-style:solid;border-color:var(--ok)}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:160px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Lazy loading lab</h1>
+<p class="sub">Sixty images, and the page must not download them all up front. Every image keeps its real address in <code>data-src</code>; the Intersection Observer loads it only when it nears the viewport, then <code>unobserve</code>s it. Scroll the gallery and watch the network-style log fill in one image at a time.</p>
+
+<h2>The gallery</h2>
+<p class="hint">Only images near the visible area should load. The counters show what has loaded versus what is still waiting.</p>
+<div class="btnrow">
+<button class="btn" id="reload">&#8635; Rebuild all 60 (reset)</button>
+<button class="btn" id="bug">Toggle the zero-height bug</button>
+<button class="btn" id="eager">Load everything now (eager)</button>
+</div>
+<div class="counts">
+<div class="count ok">loaded<b id="loadedN">0</b></div>
+<div class="count wait">still waiting<b id="pendingN">60</b></div>
+<div class="count">observer callbacks<b id="cbN">0</b></div>
+</div>
+<div class="stage"><div class="grid" id="grid"></div></div>
+<div class="readout" id="loOut">Nothing loaded yet - the addresses are stored in data-src but no src is set, so the network sees zero image requests.</div>
+<p class="foot">The bug toggle reproduces the trap from the notes: an image with no size has no height, so all sixty stack at zero height at the top of the page - technically all "on screen" - and the observer loads everything at once. Give them width and height before they load, and only the nearby ones fetch.</p>
+
+<h2>The code this lab runs</h2>
+<pre>const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      const img = entry.target;
+      img.src = img.dataset.src;   // copy the real address in
+      observer.unobserve(img);     // done with this one - stop watching
+    }
+  });
+});
+
+// in the build loop: store the address, never set src
+img.dataset.src = url;
+observer.observe(img);             // register this one image</pre>
+
+<div class="logbox">
+<div class="loghead"><span>Network-style log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+var logBox = document.getElementById('log');
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 80) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ---------- gallery ---------- */
+var TOTAL = 60;
+var grid = document.getElementById('grid');
+var loadedN = document.getElementById('loadedN');
+var pendingN = document.getElementById('pendingN');
+var cbN = document.getElementById('cbN');
+var loOut = document.getElementById('loOut');
+var observer = null;
+var loaded = 0;
+var callbacks = 0;
+var bugOn = false;
+
+// An inline SVG per image: no network needed, but each one is a real image request
+// from the page's point of view (the src assignment is what the lab counts).
+function makeUrl(i) {
+  var hues = ['#3563d6', '#16825a', '#c23550', '#b8860b', '#7c4dcc'];
+  var c = hues[i % hues.length];
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200">' +
+    '<rect width="300" height="200" fill="' + c + '"/>' +
+    '<text x="150" y="105" font-family="monospace" font-size="34" fill="#ffffff" text-anchor="middle">#' + (i + 1) + '</text>' +
+    '</svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function counters() {
+  loadedN.textContent = String(loaded);
+  pendingN.textContent = String(TOTAL - loaded);
+  cbN.textContent = String(callbacks);
+}
+
+function build() {
+  if (observer) observer.disconnect();
+  observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        callbacks++;
+        var img = entry.target;
+        img.src = img.dataset.src;   // the moment the address becomes a request
+        img.parentElement.classList.add('loaded');
+        img.onload = null;
+        loaded++;
+        counters();
+        logLine('GET ' + img.dataset.label + ' (image #' + img.dataset.n + ')', 'ok');
+        loOut.textContent = 'Loaded image #' + img.dataset.n + ' as it entered the viewport - ' + loaded + ' of ' + TOTAL + ' fetched, ' + (TOTAL - loaded) + ' still waiting.';
+        observer.unobserve(img);     // done - stop watching this one
+      }
+    });
+  }, { rootMargin: '120px 0px' }); // start a little before the edge
+
+  grid.textContent = '';
+  loaded = 0;
+  callbacks = 0;
+  counters();
+  for (var i = 1; i <= TOTAL; i++) {
+    var ph = document.createElement('div');
+    ph.className = 'ph';
+    if (bugOn) {
+      ph.style.height = '12px'; // the trap: zero-ish height, everything "on screen"
+    } else {
+      ph.style.height = '110px'; // sized before load, so the page is genuinely long
+    }
+    var badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.textContent = 'data-src #' + i;
+    ph.appendChild(badge);
+    var img = document.createElement('img');
+    img.alt = 'placeholder ' + i;
+    img.dataset.src = makeUrl(i - 1);
+    img.dataset.n = String(i);
+    img.dataset.label = 'img/' + i + '.svg';
+    ph.appendChild(img);
+    grid.appendChild(ph);
+    observer.observe(img);           // register this one image
+  }
+  counters();
+  logLine('built ' + TOTAL + ' images with data-src, src unset - ' + TOTAL + ' pending, 0 requests', 'note');
+  loOut.textContent = bugOn
+    ? 'BUG MODE on: images are 12px tall, so they all sit at the top - expect everything to load at once.'
+    : 'Nothing loaded yet - the addresses are stored in data-src but no src is set, so the network sees zero image requests.';
+}
+
+document.getElementById('reload').onclick = function () {
+  logLine('rebuilding gallery', 'note');
+  build();
+};
+document.getElementById('bug').onclick = function (e) {
+  bugOn = !bugOn;
+  e.target.classList.toggle('on', bugOn);
+  e.target.textContent = bugOn ? 'Zero-height bug: ON' : 'Toggle the zero-height bug';
+  logLine('zero-height bug ' + (bugOn ? 'ON - images have no size' : 'OFF - images sized before load'), bugOn ? 'bad' : 'note');
+  build();
+};
+document.getElementById('eager').onclick = function () {
+  var imgs = grid.querySelectorAll('img');
+  Array.prototype.forEach.call(imgs, function (img) {
+    if (img.src) return;
+    img.src = img.dataset.src;
+    img.parentElement.classList.add('loaded');
+    loaded++;
+    logLine('GET ' + img.dataset.label + ' (eager)', 'ok');
+  });
+  counters();
+  loOut.textContent = 'Eager mode: all ' + TOTAL + ' loaded - this is the default behaviour the lab is fighting.';
+  logLine('eager load complete: ' + loaded + ' requests', 'bad');
+};
+
+build();
+</script>
+</body>
+</html>

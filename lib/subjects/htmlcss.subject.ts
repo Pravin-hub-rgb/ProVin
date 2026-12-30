@@ -57,7 +57,6 @@ export const htmlcssSubject: Subject = {
         { id: "hc-1-19-semantic-html", title: "1.19 Semantic HTML", path: "docs/coding/HTML + CSS/Module 1 - HTML Basics/1.19 Semantic HTML.md" },
         { id: "hc-1-20-seo-basics", title: "1.20 SEO Basics", path: "docs/coding/HTML + CSS/Module 1 - HTML Basics/1.20 SEO Basics.md" },
         { id: "hc-1-25-async-defer", title: "1.25 async, defer & How the Browser Fixes Your Mistakes", path: "docs/coding/HTML + CSS/Module 1 - HTML Basics/1.25 async, defer & How the Browser Fixes Your Mistakes.md" },
-        { id: "hc-1-26-accessibility", title: "1.26 Accessibility From HTML", path: "docs/coding/HTML + CSS/Module 1 - HTML Basics/1.26 Accessibility From HTML.md" },
       ],
     },
     {
@@ -71,6 +70,7 @@ export const htmlcssSubject: Subject = {
         { id: "hc-2-3-input-types", title: "2.3 Input Types", path: "docs/coding/HTML + CSS/Module 2 - HTML Forms/2.3 Input Types.md" },
         { id: "hc-2-4-input-attributes", title: "2.4 Input Attributes", path: "docs/coding/HTML + CSS/Module 2 - HTML Forms/2.4 Input Attributes.md" },
         { id: "hc-2-5-input-form-attributes", title: "2.5 Input Form Attributes", path: "docs/coding/HTML + CSS/Module 2 - HTML Forms/2.5 Input Form Attributes.md" },
+        { id: "hc-2-6-accessibility", title: "2.6 Accessibility", path: "docs/coding/HTML + CSS/Module 2 - HTML Forms/2.6 Accessibility.md" },
       ],
     },
     {

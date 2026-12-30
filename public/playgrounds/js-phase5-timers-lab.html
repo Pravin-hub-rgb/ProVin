@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Phase 5 — Timers, debounce &amp; throttle lab</title>
-<meta name="claude:search" content="Interactive Phase 5 timers lab: watch the call stack and event loop order a five-line snippet correctly, run a countdown with its double-start bug on demand, and feel debounce vs throttle on a live event stream with counters and a timeline.">
+<title>Phase 5 — Timers lab</title>
+<meta name="claude:search" content="Interactive Phase 5 timers lab: watch the event loop order a five-line snippet correctly, and run a countdown with its double-start bug on demand - the guard, the stored id and clearInterval in action.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
@@ -40,20 +40,6 @@ pre{margin:0 0 12px;padding:12px 14px;background:var(--code);border-left:4px sol
 .big{font-size:64px;font-weight:800;text-align:center;letter-spacing:-.03em;margin:6px 0 2px;font-family:"JetBrains Mono",monospace}
 .cdlabel{text-align:center;color:var(--mute);font-size:13.5px;margin:0 0 8px}
 input[type=number]{font:14px/1.3 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;width:90px}
-.pad{position:relative;height:132px;border:2px dashed var(--line);border-radius:10px;background:var(--code);display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14.5px;cursor:crosshair;user-select:none;touch-action:none}
-.pad.hot{border-color:var(--hl);background:#fff8d6}
-@media (prefers-color-scheme:dark){.pad.hot{background:#3a3413}}
-.counts{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 8px}
-.count{flex:1;min-width:150px;background:var(--code);border-radius:8px;padding:8px 12px;font-size:13.5px;color:var(--mute)}
-.count b{display:block;font-size:26px;font-weight:800;color:var(--ink);font-family:"JetBrains Mono",monospace}
-.count.raw b{color:var(--mute)}.count.db b{color:#b8860b}.count.th b{color:var(--ok)}
-@media (prefers-color-scheme:dark){.count.db b{color:#f2d94a}}
-.strip{position:relative;height:34px;background:var(--code);border-radius:8px;overflow:hidden;margin:4px 0 10px}
-.tick{position:absolute;bottom:4px;width:3px;height:14px;border-radius:2px;background:var(--mute);opacity:.55}
-.tick.db{background:#e0a800;height:22px;opacity:1}
-.tick.th{background:var(--ok);height:28px;opacity:1}
-.legend{font-size:12.5px;color:var(--mute);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px}
-.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
 .loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
 .loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
@@ -65,13 +51,12 @@ input[type=number]{font:14px/1.3 "JetBrains Mono",ui-monospace,monospace;backgro
 </head>
 <body>
 <main>
-<h1>Timers, debounce &amp; throttle lab</h1>
-<p class="sub">Three benches: the order puzzle that proves the event loop exists, a countdown with its double-start bug on demand, and a live event stream you can starve or steady with debounce and throttle.</p>
+<h1>Timers lab</h1>
+<p class="sub">Two benches: the order puzzle that proves the event loop exists, and a countdown with its double-start bug on demand. Debounce and throttle moved to the Phase 8 performance lab, where their flood lives.</p>
 
 <div class="bar"><div class="chips" id="chips">
 <button class="chip" aria-pressed="true" data-panel="order">1 · The order puzzle</button>
 <button class="chip" aria-pressed="false" data-panel="cd">2 · Countdown</button>
-<button class="chip" aria-pressed="false" data-panel="dt">3 · Debounce vs throttle</button>
 </div></div>
 
 <!-- 1 · ORDER PUZZLE -->
@@ -111,26 +96,6 @@ console.log('end');</pre>
 <div class="readout" id="cdState">Nothing running. The guard lives in a single boolean + one stored id.</div>
 <p class="foot">Two rules the countdown taught: store the interval id the moment you create it (the return value of <code>setInterval</code>), and keep a “is it already running?” flag so a double-click cannot fork the timer. <code>clearInterval(id)</code> takes the id — a timer you never stored is a timer you can never stop.</p>
 </div>
-</section>
-
-<!-- 3 · DEBOUNCE VS THROTTLE -->
-<section class="panel" data-panel="dt">
-<h2>Starve it or steady it</h2>
-<p class="hint">Move your pointer across the pad — every movement is a raw event. Debounce waits for <em>silence</em> (it fires once, after you stop). Throttle fires on a <em>heartbeat</em> (once per window, no matter what). No mouse? Mash the synthetic button.</p>
-<div class="pad" id="pad">hover / drag here — or press the button below</div>
-<div class="btnrow">
-<button class="btn" id="synth">Fire 15 events, 50ms apart</button>
-<button class="btn" id="dtReset">Reset counters</button>
-</div>
-<div class="counts">
-<div class="count raw">raw events<b id="rawN">0</b></div>
-<div class="count db">debounced (500ms quiet)<b id="dbN">0</b></div>
-<div class="count th">throttled (250ms window)<b id="thN">0</b></div>
-</div>
-<div class="strip" id="strip"></div>
-<div class="legend"><span><i class="sw" style="background:#5d6b88;opacity:.55"></i>raw event</span><span><i class="sw" style="background:#e0a800"></i>debounce fired</span><span><i class="sw" style="background:#16825a"></i>throttle fired</span></div>
-<div class="readout" id="dtOut">Move on the pad — the counters and the timeline fill in live.</div>
-<p class="foot">Debounce is the search box: it only asks the server when you have gone quiet. Throttle is the scroll handler: it keeps a steady pulse so the page never freezes. This build's throttle also schedules one <em>trailing</em> call at the end of the window, so your last movement is never dropped — that trailing edge is exactly where the parked 98% flaw lives, and the fix is in note 5.18.</p>
 </section>
 
 <div class="logbox">
@@ -272,84 +237,6 @@ document.getElementById('cdReset').onclick = function () {
   cdLabel.textContent = 'setInterval id: none running';
   cdState.textContent = 'Reset to ' + cdValue + '. Nothing running.';
   logLine('countdown reset', 'note');
-};
-
-/* ---------- 3 · debounce vs throttle ---------- */
-var pad = document.getElementById('pad');
-var strip = document.getElementById('strip');
-var rawN = document.getElementById('rawN');
-var dbN = document.getElementById('dbN');
-var thN = document.getElementById('thN');
-var dtOut = document.getElementById('dtOut');
-var counts = { raw: 0, db: 0, th: 0 };
-var dbTimer = null;
-var thLast = 0;
-var thTrailing = null;
-var DB_WAIT = 500, TH_WINDOW = 250;
-var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-function now() { return ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0; }
-function addTick(kind) {
-  var el = document.createElement('i');
-  el.className = 'tick' + (kind ? ' ' + kind : '');
-  var span = now();
-  el.style.left = Math.min(98, (span / 6000) * 100) + '%';
-  strip.appendChild(el);
-  while (strip.children.length > 140) strip.removeChild(strip.firstChild);
-}
-function fireDb() {
-  counts.db++;
-  dbN.textContent = String(counts.db);
-  addTick('db');
-  dtOut.textContent = 'DEBOUNCE fired after 500ms of quiet — request #' + counts.db + ' sent to "the server". ' + counts.raw + ' raw events collapsed into 1 call.';
-  logLine('debounce → search request #' + counts.db + ' (after ' + DB_WAIT + 'ms silence)', 'ok');
-}
-function fireTh() {
-  thLast = now();
-  counts.th++;
-  thN.textContent = String(counts.th);
-  addTick('th');
-  dtOut.textContent = 'THROTTLE fired (heartbeat #' + counts.th + ') — it ignored the rush and kept a steady pulse.';
-  logLine('throttle → heartbeat #' + counts.th + ' (one per ' + TH_WINDOW + 'ms window)', 'ok');
-}
-function rawEvent() {
-  counts.raw++;
-  rawN.textContent = String(counts.raw);
-  addTick('');
-  clearTimeout(dbTimer);
-  dbTimer = setTimeout(fireDb, DB_WAIT);
-  var t = now();
-  if (t - thLast >= TH_WINDOW) {
-    if (thTrailing) { clearTimeout(thTrailing); thTrailing = null; }
-    fireTh();
-  } else if (!thTrailing) {
-    thTrailing = setTimeout(function () {
-      thTrailing = null;
-      fireTh();
-    }, TH_WINDOW - (t - thLast));
-  }
-}
-pad.addEventListener('pointermove', function () { rawEvent(); pad.classList.add('hot'); });
-pad.addEventListener('pointerleave', function () { pad.classList.remove('hot'); });
-document.getElementById('synth').onclick = function () {
-  logLine('firing 15 synthetic events, 50ms apart…', 'note');
-  var i = 0;
-  var iv = setInterval(function () {
-    rawEvent();
-    if (++i >= 15) {
-      clearInterval(iv);
-      logLine('burst done: ' + counts.raw + ' raw in — watch who survives', 'note');
-    }
-  }, 50);
-};
-document.getElementById('dtReset').onclick = function () {
-  counts = { raw: 0, db: 0, th: 0 };
-  rawN.textContent = '0'; dbN.textContent = '0'; thN.textContent = '0';
-  strip.textContent = '';
-  clearTimeout(dbTimer);
-  if (thTrailing) { clearTimeout(thTrailing); thTrailing = null; }
-  thLast = 0;
-  dtOut.textContent = 'Counters reset. Move on the pad or press the burst button.';
-  logLine('debounce/throttle counters reset', 'note');
 };
 </script>
 </body>

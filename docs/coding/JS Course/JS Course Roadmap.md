@@ -129,8 +129,6 @@ Video 2, first half. The page stops being static. **(Lectures written.)**
 - 5.14 Timers (`setTimeout` / `setInterval`, clear partners, ids)
 - 5.15 The engine (call stack, Web APIs, callback queue, event loop)
 - 5.16 The countdown build (three bugs: stacked timers, `disabled` quirk, off-by-one)
-- 5.17 Debounce (cancel the old timer, start the new, final-state-only work)
-- 5.18 Throttle (the `busy` flag, rate windows + timers lab)
 - 5.19 Live search filter (data → `filter` → render: `showUsers(list)`, clear-first, `input`)
 - 5.20 Profile Card Builder (the full app: validation, delegation, sync, counter, hint, bar)
 - 5.21 Phase 5 wrap (the nine-point recap, the spine of the phase)
@@ -153,15 +151,17 @@ Video 2, second half. Remember data, then build the projects on top of it. **(Le
 
 Video 3. The ideas interviews and real apps actually use. **(Lectures written.)**
 
-- 7.1 Scope, execution context, lexical scoping
-- 7.2 Closures
+- 7.1 The box the engine builds (execution context, two phases, lexical scoping)
+- 7.2 Closures (the remember-what-it-was-made-in rule, private state, configured factories)
 - 7.3 Closure projects (click limiter, toast notifications)
-- 7.4 `this` keyword
-- 7.5 call / apply / bind
-- 7.6 Project — User manager
-- 7.7 OOP (constructors, prototypes, classes, inheritance)
-- 7.8 Async (callbacks → promises → async/await)
-- 7.9 Fetch + random-user project
+- 7.4 The `this` keyword (call site decides, arrows borrow the written location)
+- 7.5 call / apply / bind (pin the receiver when the call site is wrong)
+- 7.6 User manager (form, validation, bind on submit, arrow `this` on remove)
+- 7.7 OOP (constructors, `new`, prototypes, classes, inheritance)
+- 7.8 How JavaScript runs (call stack, Web APIs, task queue, event loop)
+- 7.9 Async (callbacks → promises → microtasks → async/await)
+- 7.10 Fetch and the random-user card (four beats, `res.ok`, loading/error states)
+- 7.11 Phase 7 wrap (the walk back + Q&A)
 
 ## Phase 8 — Engineer Mindset
 

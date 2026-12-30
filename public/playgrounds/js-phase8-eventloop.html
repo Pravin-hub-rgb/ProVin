@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 8 — Event loop prediction lab</title>
+<meta name="claude:search" content="Interactive Phase 8 event loop lab: predict the print order of three real snippets (the classic sync/micro/timer order, a busy stack that delays a zero timer, and a two-then microtask chain), then run them for the timestamped actual order and a correct-or-not verdict.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.panel{display:none}.panel.on{display:block}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+pre{margin:0 0 12px;padding:12px 14px;background:var(--code);border-left:4px solid var(--hl);border-radius:4px;overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.picked{background:var(--hl);border-color:var(--hl);color:#1b2a49}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px}
+.readout.good{border-color:var(--ok);background:var(--okbg)}
+.readout.bad{border-color:var(--bad);background:var(--badbg)}
+.console{background:#0f1626;border-radius:8px;padding:10px 12px;min-height:120px;font:13.5px/1.8 "JetBrains Mono",ui-monospace,monospace;color:#dfe7f7}
+.cl{display:block;white-space:pre-wrap}
+.cl.sync{color:#9fe8c6}.cl.micro{color:#ffe45c}.cl.timer{color:#8fb3ff}.cl.head{color:#ff8aa0}
+.foot{color:var(--mute);font-size:13.5px;margin-top:12px;max-width:64ch}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:140px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Event loop prediction lab</h1>
+<p class="sub">Three snippets, one ritual: click the lines in the order you think they print, then hit Run. The console shows the real order with timestamps, and the verdict tells you if you saw the queue coming.</p>
+
+<div class="bar"><div class="chips" id="chips">
+<button class="chip" aria-pressed="true" data-panel="classic">1 · The classic</button>
+<button class="chip" aria-pressed="false" data-panel="busy">2 · The busy stack</button>
+<button class="chip" aria-pressed="false" data-panel="chain">3 · The microtask chain</button>
+</div></div>
+
+<!-- 1 · THE CLASSIC -->
+<section class="panel on" data-panel="classic">
+<h2>Start, end, promise, timeout</h2>
+<p class="hint">Click the four lines in the order you think they hit the console. Click a picked line again to un-pick. Then Run it for real.</p>
+<pre>console.log('start');
+setTimeout(() => console.log('timeout'), 0);
+Promise.resolve().then(() => console.log('promise'));
+console.log('end');</pre>
+<div class="btnrow" id="classicPicks">
+<button class="btn" data-label="start">start</button>
+<button class="btn" data-label="timeout">timeout</button>
+<button class="btn" data-label="promise">promise</button>
+<button class="btn" data-label="end">end</button>
+</div>
+<div class="btnrow">
+<button class="btn" id="classicRun">&#9654; Run</button>
+<button class="btn" id="classicReset">Clear prediction</button>
+</div>
+<div class="readout" id="classicOut">Your prediction: (none yet)</div>
+<div class="console" id="classicLog" style="margin-top:10px"><span class="cl head">— press Run —</span></div>
+<p class="foot">The whole story: synchronous lines run first, in written order. The <code>setTimeout(…, 0)</code> hands its callback to the browser, which drops it in the task queue - it can only run when the stack is empty. The promise's <code>then</code> lands in the faster microtask queue, and the event loop drains that queue completely before taking one task, which is why <code>promise</code> beats <code>timeout</code>.</p>
+</section>
+
+<!-- 2 · THE BUSY STACK -->
+<section class="panel" data-panel="busy">
+<h2>A zero timer, blocked by a wall</h2>
+<p class="hint">The timer is set for 0ms, so it "should" run right away. But synchronous code is a wall: nothing behind it moves until it finishes. Predict, then Run - the page will genuinely freeze for a second, and that freeze is the lesson.</p>
+<pre>setTimeout(() => console.log('timeout'), 0);
+
+const t = Date.now();
+while (Date.now() - t < 1000) {} // busy for 1 second
+
+console.log('done');</pre>
+<div class="btnrow" id="busyPicks">
+<button class="btn" data-label="timeout">timeout</button>
+<button class="btn" data-label="done">done</button>
+</div>
+<div class="btnrow">
+<button class="btn" id="busyRun">&#9654; Run (freezes ~1s)</button>
+<button class="btn" id="busyReset">Clear prediction</button>
+</div>
+<div class="readout" id="busyOut">Your prediction: (none yet)</div>
+<div class="console" id="busyLog" style="margin-top:10px"><span class="cl head">— press Run —</span></div>
+<p class="foot">The <code>setTimeout</code> line itself is synchronous - it runs, hands the callback off, and finishes instantly. The callback waits in the queue, but the event loop only pushes it onto the stack when the stack is empty, and the busy loop keeps it non-empty for a full second. Written order is not finished order.</p>
+</section>
+
+<!-- 3 · THE MICROTASK CHAIN -->
+<section class="panel" data-panel="chain">
+<h2>Two thens, one drain</h2>
+<p class="hint">A chain of two <code>then</code>s creates two microtasks, and a second <code>then</code> can only be queued after the first resolves. Predict all five lines, then Run.</p>
+<pre>console.log('A');
+setTimeout(() => console.log('B'), 0);
+Promise.resolve().then(() => console.log('C'))
+                 .then(() => console.log('D'));
+console.log('E');</pre>
+<div class="btnrow" id="chainPicks">
+<button class="btn" data-label="A">A</button>
+<button class="btn" data-label="B">B</button>
+<button class="btn" data-label="C">C</button>
+<button class="btn" data-label="D">D</button>
+<button class="btn" data-label="E">E</button>
+</div>
+<div class="btnrow">
+<button class="btn" id="chainRun">&#9654; Run</button>
+<button class="btn" id="chainReset">Clear prediction</button>
+</div>
+<div class="readout" id="chainOut">Your prediction: (none yet)</div>
+<div class="console" id="chainLog" style="margin-top:10px"><span class="cl head">— press Run —</span></div>
+<p class="foot">Sync lines first (<code>A</code>, <code>E</code>). Then the microtask queue drains completely: <code>C</code> runs, its return value queues <code>D</code>, and <code>D</code> is drained too - still before any timer. Only then does the event loop take one task from the regular queue: <code>B</code>. The whole microtask queue beats one macrotask, every time.</p>
+</section>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+var logBox = document.getElementById('log');
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 60) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ---------- panel switching ---------- */
+var chips = Array.prototype.slice.call(document.querySelectorAll('#chips .chip'));
+var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+chips.forEach(function (c) {
+  c.onclick = function () {
+    chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+    panels.forEach(function (p) {
+      p.classList.toggle('on', p.getAttribute('data-panel') === c.getAttribute('data-panel'));
+    });
+  };
+});
+
+/* ---------- prediction picking (shared) ---------- */
+function makePicker(rowId, outId) {
+  var row = document.getElementById(rowId);
+  var out = document.getElementById(outId);
+  var picked = [];
+  var buttons = Array.prototype.slice.call(row.querySelectorAll('.btn'));
+  function render(verdict, actual) {
+    var text = 'Your prediction: ' + (picked.length ? picked.join(' -> ') : '(none yet)');
+    if (verdict === 'ok') {
+      out.className = 'readout good';
+      out.textContent = 'CORRECT. ' + text + '\nActual: ' + actual.join(' -> ');
+    } else if (verdict === 'bad') {
+      out.className = 'readout bad';
+      out.textContent = 'NOT QUITE. ' + text + '\nActual:   ' + actual.join(' -> ');
+    } else {
+      out.className = 'readout';
+      out.textContent = text;
+    }
+  }
+  buttons.forEach(function (b) {
+    b.onclick = function () {
+      var label = b.getAttribute('data-label');
+      var at = picked.indexOf(label);
+      if (at >= 0) {
+        picked.splice(at, 1);
+      } else if (picked.length < buttons.length) {
+        picked.push(label);
+      }
+      buttons.forEach(function (x) {
+        var i = picked.indexOf(x.getAttribute('data-label'));
+        x.classList.toggle('picked', i >= 0);
+        x.textContent = x.getAttribute('data-label') + (i >= 0 ? ' #' + (i + 1) : '');
+      });
+      render(null);
+      logLine('prediction: ' + (picked.length ? picked.join(' > ') : 'cleared'), 'note');
+    };
+  });
+  return {
+    prediction: function () { return picked.slice(); },
+    clear: function () {
+      picked = [];
+      buttons.forEach(function (x) {
+        x.classList.remove('picked');
+        x.textContent = x.getAttribute('data-label');
+      });
+      render(null);
+    },
+    judge: function (actual) {
+      var p = picked;
+      var ok = p.length === actual.length && p.every(function (v, i) { return v === actual[i]; });
+      render(ok ? 'ok' : 'bad', actual);
+      logLine(ok ? 'prediction correct: ' + actual.join(' -> ') : 'prediction wrong - actual: ' + actual.join(' -> '), ok ? 'ok' : 'bad');
+      return ok;
+    }
+  };
+}
+
+/* ---------- run helpers ---------- */
+function startConsole(el) { el.textContent = ''; }
+function makePrinter(el) {
+  var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  var actual = [];
+  return function (cls, text) {
+    var stamp = Math.round(((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0);
+    var line = document.createElement('span');
+    line.className = 'cl ' + cls;
+    line.textContent = '+' + String(stamp).padStart(5, ' ') + 'ms  ' + text;
+    el.appendChild(line);
+    actual.push(text);
+  };
+}
+
+/* ---------- 1 · classic ---------- */
+var classicPick = makePicker('classicPicks', 'classicOut');
+document.getElementById('classicReset').onclick = function () {
+  classicPick.clear();
+  document.getElementById('classicLog').innerHTML = '<span class="cl head">— press Run —</span>';
+};
+document.getElementById('classicRun').onclick = function () {
+  var logEl = document.getElementById('classicLog');
+  startConsole(logEl);
+  var print = makePrinter(logEl);
+  logLine('classic snippet running', 'note');
+  print('sync', 'start');
+  setTimeout(function () { print('timer', 'timeout'); }, 0);
+  Promise.resolve().then(function () { print('micro', 'promise'); });
+  print('sync', 'end');
+  setTimeout(function () {
+    var lines = Array.prototype.slice.call(logEl.querySelectorAll('.cl')).map(function (s) {
+      return s.textContent.replace(/^\+\s*\d+ms\s+/, '');
+    });
+    classicPick.judge(lines);
+  }, 30);
+};
+
+/* ---------- 2 · busy stack ---------- */
+var busyPick = makePicker('busyPicks', 'busyOut');
+document.getElementById('busyReset').onclick = function () {
+  busyPick.clear();
+  document.getElementById('busyLog').innerHTML = '<span class="cl head">— press Run —</span>';
+};
+document.getElementById('busyRun').onclick = function () {
+  var logEl = document.getElementById('busyLog');
+  startConsole(logEl);
+  var print = makePrinter(logEl);
+  logLine('busy snippet running - the page will freeze ~1s', 'note');
+  setTimeout(function () { print('timer', 'timeout'); }, 0);
+  var t = Date.now();
+  while (Date.now() - t < 1000) { /* the wall */ }
+  print('sync', 'done');
+  setTimeout(function () {
+    var lines = Array.prototype.slice.call(logEl.querySelectorAll('.cl')).map(function (s) {
+      return s.textContent.replace(/^\+\s*\d+ms\s+/, '');
+    });
+    busyPick.judge(lines);
+  }, 30);
+};
+
+/* ---------- 3 · microtask chain ---------- */
+var chainPick = makePicker('chainPicks', 'chainOut');
+document.getElementById('chainReset').onclick = function () {
+  chainPick.clear();
+  document.getElementById('chainLog').innerHTML = '<span class="cl head">— press Run —</span>';
+};
+document.getElementById('chainRun').onclick = function () {
+  var logEl = document.getElementById('chainLog');
+  startConsole(logEl);
+  var print = makePrinter(logEl);
+  logLine('chain snippet running', 'note');
+  print('sync', 'A');
+  setTimeout(function () { print('timer', 'B'); }, 0);
+  Promise.resolve().then(function () { print('micro', 'C'); })
+    .then(function () { print('micro', 'D'); });
+  print('sync', 'E');
+  setTimeout(function () {
+    var lines = Array.prototype.slice.call(logEl.querySelectorAll('.cl')).map(function (s) {
+      return s.textContent.replace(/^\+\s*\d+ms\s+/, '');
+    });
+    chainPick.judge(lines);
+  }, 30);
+};
+</script>
+</body>
+</html>

@@ -50,8 +50,7 @@ HTML + CSS
 │   ├── 1.18 Iframes
 │   ├── 1.19 Semantic HTML
 │   ├── 1.20 SEO Basics
-│   ├── 1.25 async, defer & How the Browser Fixes Your Mistakes
-│   └── 1.26 Accessibility From HTML
+│   └── 1.25 async, defer & How the Browser Fixes Your Mistakes
 │
 ├── Module 2 — HTML Forms  (project: a complete form)
 │   ├── 2.0 Forms
@@ -59,7 +58,8 @@ HTML + CSS
 │   ├── 2.2 Form Elements
 │   ├── 2.3 Input Types
 │   ├── 2.4 Input Attributes
-│   └── 2.5 Input Form Attributes
+│   ├── 2.5 Input Form Attributes
+│   └── 2.6 Accessibility
 │
 ├── Module 4 — HTML Media & APIs
 │   ├── 4.0 Media
@@ -177,7 +177,7 @@ HTML + CSS
 
 ## How to Walk It
 
-1. **Module 0 → 1 → 2 → 4** in order: how the web works, then structure, then forms, then media and browser APIs. Every file opens with a problem the previous one left, so the order is the point.
+1. **Module 0 → 1 → 2 → 4** in order: how the web works, then structure, then forms (ending with accessibility), then media and browser APIs. Every file opens with a problem the previous one left, so the order is the point.
 2. **Good to Know — HTML** sits here because the HTML side is done — browse it once for recognition, or leave it for when a job post points at it.
 3. **Module 5 → 6 → 7 → 8 → 9**: CSS from one rule to a full responsive project. Module 6's files are sequenced by cause and effect (each starts from the last file's open problem), so don't shuffle them.
 4. **Good to Know — CSS** closes the course: the stepped-out lectures plus the two awareness notes (`Modern CSS Features`, `Tools From Job Posts`) that cover what's new in the language and what job posts name.

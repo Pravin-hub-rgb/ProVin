@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 7 — Random user card lab</title>
+<meta name="claude:search" content="Interactive Phase 7 fetch lab: an async loadUser() walks four beats (URL, response, res.ok check, .json()) to build a random user card, with loading and error states, a force-failure URL, a simulate-offline fake fetch, and a timestamped event log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.step{font:12.5px/1.2 "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:4px 10px}
+.step.on{background:var(--hl);border-color:var(--hl);color:#1b2a49;font-weight:600}
+.step.done{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.step.bad{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.chk:focus-visible,input:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.chk{display:inline-flex;align-items:center;gap:6px;font:13.5px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer;user-select:none}
+.chk.on{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.chk input{accent-color:var(--bad);cursor:pointer}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px;max-height:220px;overflow:auto}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:180px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}.logline.ev{color:#3563d6}
+@media (prefers-color-scheme:dark){.logline.ev{color:#8fb3ff}}
+/* --- user card: loading / error / filled --- */
+.ucard{min-height:280px;border:1.5px dashed var(--line);border-radius:12px;background:var(--code);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;gap:8px}
+.ucard.filled{border-style:solid;background:var(--card);text-align:left;align-items:stretch;padding:18px}
+.ustate{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--mute);font-size:15px}
+.ustate.err{color:var(--bad)}
+.ustate.err b{display:block;font-size:17px}
+.spin{width:36px;height:36px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--ink);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.uhead{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.uphoto{width:96px;height:96px;border-radius:12px;object-fit:cover;border:2px solid var(--line);background:var(--code);flex:none}
+.uname{margin:0;font-size:22px;line-height:1.2}
+.umail{margin:2px 0 0;color:var(--mute);font-size:14px;word-break:break-all}
+.urow{display:flex;justify-content:space-between;gap:14px;border-top:1px dashed var(--line);padding:7px 0;font-size:14.5px}
+.urow span{color:var(--mute)}
+.urow b{font:14px/1.4 "JetBrains Mono",ui-monospace,monospace;font-weight:600;text-align:right}
+/* --- code panel with the current beat highlighted --- */
+.code{background:var(--code);border:1px solid var(--line);border-left:4px solid var(--hl);border-radius:6px;margin:0;padding:10px 0;overflow-x:auto;font:13px/1.75 "JetBrains Mono",ui-monospace,monospace}
+.code .ln{display:block;padding:0 12px;white-space:pre}
+.code .ln.hot{background:var(--hl);color:#1b2a49}
+.code .cm{color:var(--mute)}
+.code .kw{color:#3563d6}
+@media (prefers-color-scheme:dark){.code .kw{color:#8fb3ff}}
+</style>
+</head>
+<body>
+<main>
+<h1>Random user card lab</h1>
+<p class="sub">The fetch walkthrough, live: <code>loadUser()</code> moves through four beats (URL -&gt; response -&gt; <code>res.ok</code> -&gt; <code>.json()</code>) plus the render, the card never sits blank while waiting, and the failure paths are one checkbox away.</p>
+
+<div class="steps" id="steps">
+<span class="step" data-step="1">1 &middot; URL</span>
+<span class="step" data-step="2">2 &middot; response</span>
+<span class="step" data-step="3">3 &middot; res.ok?</span>
+<span class="step" data-step="4">4 &middot; .json()</span>
+<span class="step" data-step="5">5 &middot; render</span>
+</div>
+
+<div class="stage">
+<h2>The card</h2>
+<p class="hint">Starts in an empty state. Press <b>Load random user</b> and watch it flip to <b>Loading...</b> before the network is even touched, then either fill with a real person from randomuser.me or fall back to the error UI. <b>Refresh</b> is wired to the exact same handler - nothing is duplicated.</p>
+<div class="btnrow">
+<button class="btn primary" id="loadBtn">Load random user</button>
+<button class="btn" id="refreshBtn">Refresh</button>
+<label class="chk" id="failChkWrap"><input type="checkbox" id="failChk"> Force failure (bad URL)</label>
+<label class="chk" id="offChkWrap"><input type="checkbox" id="offChk"> Simulate offline</label>
+</div>
+<div class="ucard" id="ucard">
+<div class="ustate" id="ustate">
+<b>No user loaded yet</b>
+Press "Load random user" to run the four beats.
+</div>
+</div>
+<p class="readout" id="urlOut">url: https://randomuser.me/api/   mode: live   state: idle</p>
+</div>
+
+<div class="stage">
+<h2><code>loadUser()</code> - the four beats</h2>
+<p class="hint">The highlighted line is the beat currently executing. Watch the pills above, this panel, and the log move together. Every failure ends in the same <code>catch</code>: a user-visible fallback plus a <code>console.error</code>-style line in the log.</p>
+<pre class="code" id="codePanel"><code><span class="ln" data-beat="0"><span class="kw">async function</span> loadUser() {</span>
+<span class="ln" data-beat="0">  setCard(<span class="cm">"Loading..."</span>);              <span class="cm">// card first - never blank</span></span>
+<span class="ln" data-beat="1 2">  <span class="kw">try</span> {</span>
+<span class="ln" data-beat="1 2">    <span class="kw">const</span> res = <span class="kw">await</span> fetch(url);    <span class="cm">// beat 1: URL, beat 2: response</span></span>
+<span class="ln" data-beat="3">    <span class="kw">if</span> (!res.ok) <span class="kw">throw new</span> Error(<span class="cm">"HTTP "</span> + res.status);</span>
+<span class="ln" data-beat="4">    <span class="kw">const</span> data = <span class="kw">await</span> res.json();     <span class="cm">// beat 4: parse the body</span></span>
+<span class="ln" data-beat="4">    <span class="kw">const</span> user = data.results[0];</span>
+<span class="ln" data-beat="5">    renderCard(user);                  <span class="cm">// beat 5: createElement</span></span>
+<span class="ln" data-beat="1 2 3 4 5">  } <span class="kw">catch</span> (err) {</span>
+<span class="ln" data-beat="err">    console.error(<span class="cm">"loadUser failed:"</span>, err);</span>
+<span class="ln" data-beat="err">    setCard(<span class="cm">"Could not load user - try again"</span>);</span>
+<span class="ln" data-beat="0">  }</span>
+<span class="ln" data-beat="0">}</span></code></pre>
+<p class="hint" id="phaseNow" style="margin:8px 0 0">current beat: idle - press a button to start.</p>
+</div>
+
+<div class="stage">
+<h2>What the beats mean</h2>
+<p class="hint"><b>1 URL</b> - <code>fetch(url)</code> takes a string and starts a request; nothing has come back yet. <b>2 response</b> - the promise resolves with a <code>Response</code> object that only has headers and a status, the body is still unread. <b>3 res.ok?</b> - a 404 still "resolves" happily, so this manual check is what turns a bad status into a thrown error. <b>4 .json()</b> - the body is read and parsed, and only now do we have data. <b>5 render</b> - the data is shaped into DOM nodes with <code>createElement</code>.</p>
+<p class="hint" style="margin:0">The readout above always shows the URL that will actually be requested: live, swapped to the bogus endpoint when Force failure is ticked, or rejected outright by the fake fetch when Simulate offline is ticked.</p>
+</div>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+var logBox = document.getElementById('log');
+function ts() {
+  var d = new Date();
+  function p(n, w) { n = String(n); while (n.length < w) n = '0' + n; return n; }
+  return p(d.getHours(), 2) + ':' + p(d.getMinutes(), 2) + ':' + p(d.getSeconds(), 2) + '.' + p(d.getMilliseconds(), 3);
+}
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = ts() + '  ' + msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 80) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ---------- elements ---------- */
+var ucard = document.getElementById('ucard');
+var ustate = document.getElementById('ustate');
+var urlOut = document.getElementById('urlOut');
+var phaseNow = document.getElementById('phaseNow');
+var loadBtn = document.getElementById('loadBtn');
+var refreshBtn = document.getElementById('refreshBtn');
+var failChk = document.getElementById('failChk');
+var offChk = document.getElementById('offChk');
+var failChkWrap = document.getElementById('failChkWrap');
+var offChkWrap = document.getElementById('offChkWrap');
+var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+var lines = Array.prototype.slice.call(document.querySelectorAll('.code .ln'));
+
+var GOOD_URL = 'https://randomuser.me/api/';
+var BAD_URL = 'https://randomuser.me/api/invalid-endpoint-xyz';
+
+/* ---------- beat tracker: pills + code-panel highlight ---------- */
+function clearBeats() {
+  steps.forEach(function (s) { s.className = 'step'; });
+  lines.forEach(function (l) { l.classList.remove('hot'); });
+}
+function highlight(beat) {
+  lines.forEach(function (l) {
+    var toks = (l.getAttribute('data-beat') || '').split(' ');
+    l.classList.toggle('hot', toks.indexOf(beat) !== -1);
+  });
+}
+/* light a pill: on = currently executing, done = passed, bad = failed here */
+function setBeat(n, state) {
+  var pill = steps[n - 1];
+  if (!pill) return;
+  pill.className = 'step ' + (state || 'on');
+  highlight(String(n));   // the code panel follows the same beat
+}
+function setPhase(text) { phaseNow.textContent = 'current beat: ' + text; }
+
+/* ---------- card states: idle / loading / error / filled ---------- */
+function setCardLoading() {
+  ucard.classList.remove('filled');
+  ucard.textContent = '';
+  var wrap = document.createElement('div');
+  wrap.className = 'ustate';
+  var spin = document.createElement('div');
+  spin.className = 'spin';
+  var txt = document.createElement('div');
+  txt.textContent = 'Loading...';
+  wrap.appendChild(spin);
+  wrap.appendChild(txt);
+  ucard.appendChild(wrap);
+}
+function setCardError() {
+  ucard.classList.remove('filled');
+  ucard.textContent = '';
+  var wrap = document.createElement('div');
+  wrap.className = 'ustate err';
+  var b = document.createElement('b');
+  b.textContent = 'Could not load user - try again';
+  var small = document.createElement('div');
+  small.textContent = 'The catch block ran. Uncheck "Force failure" / "Simulate offline" and retry.';
+  wrap.appendChild(b);
+  wrap.appendChild(small);
+  ucard.appendChild(wrap);
+}
+function setCardIdle() {
+  ucard.classList.remove('filled');
+  ucard.textContent = '';
+  var wrap = document.createElement('div');
+  wrap.className = 'ustate';
+  var b = document.createElement('b');
+  b.textContent = 'No user loaded yet';
+  var small = document.createElement('div');
+  small.textContent = 'Press "Load random user" to run the four beats.';
+  wrap.appendChild(b);
+  wrap.appendChild(small);
+  ucard.appendChild(wrap);
+}
+
+/* ---------- the readout: what will actually be requested ---------- */
+function currentUrl() { return failChk.checked ? BAD_URL : GOOD_URL; }
+function refreshReadout(state) {
+  var mode = failChk.checked ? 'forced failure' : (offChk.checked ? 'offline (fake fetch)' : 'live');
+  urlOut.textContent = 'url: ' + currentUrl() + '\n' +
+                       'mode: ' + mode + '\n' +
+                       'state: ' + (state || 'idle');
+}
+function syncChk() {
+  failChkWrap.classList.toggle('on', failChk.checked);
+  offChkWrap.classList.toggle('on', offChk.checked);
+}
+
+/* ---------- the fetch itself, with the offline override ---------- */
+function doFetch(url) {
+  if (offChk.checked) {
+    logLine('Simulate offline ON -> fake fetch rejects with "network down"', 'note');
+    return Promise.reject(new TypeError('network down'));
+  }
+  return fetch(url);
+}
+
+/* ---------- render: createElement, never innerHTML with API data ---------- */
+function renderCard(u) {
+  ucard.textContent = '';
+  ucard.classList.add('filled');
+
+  var head = document.createElement('div');
+  head.className = 'uhead';
+
+  var photo = document.createElement('img');
+  photo.className = 'uphoto';
+  photo.src = u.picture.large;
+  photo.alt = u.name.first + ' ' + u.name.last;
+
+  var who = document.createElement('div');
+  var name = document.createElement('h3');
+  name.className = 'uname';
+  name.textContent = u.name.first + ' ' + u.name.last;
+  var mail = document.createElement('p');
+  mail.className = 'umail';
+  mail.textContent = u.email;
+  who.appendChild(name);
+  who.appendChild(mail);
+
+  head.appendChild(photo);
+  head.appendChild(who);
+  ucard.appendChild(head);
+
+  function row(label, value) {
+    var r = document.createElement('div');
+    r.className = 'urow';
+    var l = document.createElement('span');
+    l.textContent = label;
+    var v = document.createElement('b');
+    v.textContent = value;
+    r.appendChild(l);
+    r.appendChild(v);
+    ucard.appendChild(r);
+  }
+  row('Location', u.location.city + ', ' + u.location.country);
+  row('Age', u.dob.age + ' years');
+}
+
+/* ---------- loadUser: the four beats + render ---------- */
+async function loadUser() {
+  clearBeats();
+  highlight('0');
+  setCardLoading();
+  refreshReadout('loading');
+  var url = currentUrl();
+  logLine('loadUser() entered -> card = "Loading..." (before any network work)', 'note');
+
+  /* beat 1: the URL goes out */
+  setBeat(1);
+  setPhase('1 URL - fetch(' + url + ') pending');
+  logLine('fetch("' + url + '") -> awaiting response...', 'ev');
+
+  try {
+    var res = await doFetch(url);
+
+    /* beat 2: a Response object came back (status only, body still unread) */
+    setBeat(2, 'done');
+    setPhase('2 response - status ' + res.status + ', body unread');
+    logLine('GET ' + url + ' -> ' + res.status, res.ok ? 'ev' : 'bad');
+
+    /* beat 3: the manual res.ok check - a 404 resolves "fine", so we must look */
+    setBeat(3, res.ok ? 'on' : 'bad');
+    if (!res.ok) {
+      setPhase('3 res.ok? -> false (' + res.status + ') -> throw');
+      logLine('res.ok -> false (' + res.status + ') -> throw new Error("HTTP ' + res.status + '")', 'bad');
+      throw new Error('HTTP ' + res.status);
+    }
+    setBeat(3, 'done');
+    setPhase('3 res.ok? -> true -> reading the body');
+    logLine('res.ok -> true', 'ok');
+
+    /* beat 4: read + parse the body, then dig into the payload */
+    setBeat(4, 'on');
+    setPhase('4 .json() - reading the body...');
+    var data = await res.json();
+    setBeat(4, 'done');
+    setPhase('4 .json() -> data.results[0]');
+    logLine('await res.json() -> parsed -> results[0]', 'ev');
+
+    /* beat 5: turn the data into DOM */
+    setBeat(5, 'on');
+    setPhase('5 render - createElement from results[0]');
+    renderCard(data.results[0]);
+    setBeat(5, 'done');
+    setPhase('5 render - done, card filled');
+    refreshReadout('ready: ' + data.results[0].name.first + ' ' + data.results[0].name.last);
+    logLine('render -> createElement: photo, name, email, city/country, age', 'ok');
+  } catch (err) {
+    /* every failure lands here: pills show where it stopped, card shows the fallback */
+    highlight('err');
+    setPhase('catch - ' + (err && err.message ? err.message : String(err)));
+    if (err && err.message === 'network down') {
+      logLine('catch: fetch rejected -> TypeError: network down (no response object ever existed)', 'bad');
+    } else if (err && /Failed to fetch|NetworkError/i.test(err.message || '')) {
+      logLine('catch: fetch rejected -> ' + err.name + ': ' + err.message + ' (real network problem)', 'bad');
+    } else {
+      logLine('console.error("loadUser failed:", ' + (err && err.name ? err.name : 'Error') + ': ' + (err && err.message ? err.message : err) + ')', 'bad');
+    }
+    setCardError();
+    refreshReadout('error: ' + (err && err.message ? err.message : String(err)));
+    logLine('card = "Could not load user - try again" (user-visible fallback)', 'note');
+  }
+}
+
+/* ---------- both buttons share ONE handler ---------- */
+function onLoadClick(e) {
+  var which = e.currentTarget === refreshBtn ? 'Refresh' : 'Load random user';
+  logLine(which + ' clicked -> same handler onLoadClick() -> loadUser()', 'note');
+  loadUser();
+}
+loadBtn.onclick = onLoadClick;
+refreshBtn.onclick = onLoadClick;
+
+/* ---------- checkboxes swap the URL / the fetch ---------- */
+failChk.onchange = function () {
+  syncChk();
+  refreshReadout('idle');
+  logLine('Force failure ' + (failChk.checked ? 'ON -> url swapped to ' + BAD_URL : 'OFF -> url back to ' + GOOD_URL), failChk.checked ? 'bad' : 'ok');
+};
+offChk.onchange = function () {
+  syncChk();
+  refreshReadout('idle');
+  logLine('Simulate offline ' + (offChk.checked ? 'ON -> doFetch() rejects before any request' : 'OFF -> real fetch() again'), offChk.checked ? 'bad' : 'ok');
+};
+
+/* ---------- first paint ---------- */
+syncChk();
+refreshReadout('idle');
+logLine('lab ready - four beats: URL -> response -> res.ok? -> .json() (+ render)', 'note');
+</script>
+</body>
+</html>
