@@ -56,3 +56,9 @@ Go one stage at a time. After each stage, close the notes, recall the key points
 
 ## Later, when you learn Node.js
 Add API design, databases, server authentication and backend deployment.
+
+
+
+Got it. Here's how stage nine should read, so it matches the research. Explaining your project has four tools, one per kind of question. The layered pitch is for "tell me about your project." Problem, approach, result is for one feature or challenge. Decision, alternatives, trade-off is for "why did you choose this." And STAR is for behavioural questions, the "tell me about a time when" kind. The other STAR relatives, like CAR and SOAR, can be a side note.
+
+I can't edit the outline file from this call, though. If you say it again in the text chat, I'll update stage nine there.

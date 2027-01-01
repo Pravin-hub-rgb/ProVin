@@ -182,3 +182,131 @@ CSS interview prep is complete. The HTML + CSS course is done. Keep building and
 - ❌ Memorization is **not** understanding.
 - ❌ CSS is **not** a programming language.
 - ❌ Answers are **not** a substitute for practice.
+
+---
+
+## Predict the Output — CSS Code Tracing
+
+For each snippet, predict the winning value, the spacing, or the layout **before** opening the trace.
+
+### C1 — ID vs class vs element specificity
+
+```html
+<style>
+  #title { color: red; }
+  .title { color: blue; }
+  h1 { color: green; }
+</style>
+<h1 id="title" class="title">Hello</h1>
+```
+
+<details>
+<summary>Trace & answer</summary>
+
+Specificity ranks **ID (1-0-0) > class (0-1-0) > element (0-0-1)**, regardless of the order rules are written.
+
+**Result:** the heading is **red** (`#title` wins).
+
+📖 Lesson: Interview 02 Q15/Q16, specificity cheat line.
+
+</details>
+
+### C2 — Same specificity, source order decides
+
+```css
+.box { color: red; }
+.box { color: blue; }
+```
+
+<details>
+<summary>Trace & answer</summary>
+
+Both selectors have identical specificity, so the cascade falls back to **source order**: the later rule wins.
+
+**Result:** `.box` text is **blue**.
+
+📖 Lesson: cascade order in Interview 02.
+
+</details>
+
+### C3 — `!important` beats inline styles
+
+```html
+<style>
+  #x { color: blue; }
+  p  { color: green !important; }
+</style>
+<p id="x" style="color: red;">Text</p>
+```
+
+<details>
+<summary>Trace & answer</summary>
+
+Normal order: inline style (`1-0-0-0`) beats ID (`1-0-0`) beats class/element. But an `!important` declaration in a stylesheet overrides **all normal declarations**, including inline ones.
+
+**Result:** text is **green**. (Only an inline `!important` would beat the stylesheet `!important`.)
+
+📖 Lesson: Interview 02 Q15.
+
+</details>
+
+### C4 — Adjacent vertical margins collapse
+
+```html
+<style>
+  .a { margin-bottom: 30px; }
+  .b { margin-top: 20px; }
+</style>
+<div class="a">A</div>
+<div class="b">B</div>
+```
+
+<details>
+<summary>Trace & answer</summary>
+
+The bottom margin of `.a` and the top margin of `.b` are adjacent vertical margins; they **collapse into one** whose size is the larger of the two (they do not add).
+
+**Result:** the gap between A and B is **30px**, not 50px. (Horizontal margins never collapse; padding/border on a parent can also prevent collapse.)
+
+📖 Lesson: Interview 02 Q27 margin vs padding, box model Q16.
+
+</details>
+
+### C5 — `display: none` vs `visibility: hidden`
+
+```html
+<div class="one" style="display:none">One</div>
+<div class="two" style="visibility:hidden">Two</div>
+<div class="three">Three</div>
+```
+
+<details>
+<summary>Trace & answer</summary>
+
+- `display: none` removes the element from layout entirely — it takes **no space**, and children are hidden too.
+- `visibility: hidden` keeps the element's box and its space — it is invisible but still occupies room.
+
+**Result:** "Three" moves up to where "One" was; an empty gap the height of "Two" remains between the top and "Three".
+
+📖 Lesson: Interview 02 Q23 overflow/display family.
+
+</details>
+
+### C6 — Absolute positioning's containing block
+
+```html
+<div class="outer" style="position: relative; height: 200px; width: 300px;">
+  <div class="inner" style="position: absolute; top: 10px; right: 10px;">X</div>
+</div>
+```
+
+<details>
+<summary>Trace & answer</summary>
+
+An absolutely positioned element is placed relative to its **nearest positioned ancestor** (an ancestor with `relative`, `absolute`, `fixed`, or `sticky`). `.outer` is `relative`, so it is the containing block.
+
+**Result:** the `X` sits **10px from the top and 10px from the right of `.outer`** (the 300×200 box), not of the viewport. Without `position: relative` on `.outer`, it would position against the initial containing block (viewport/page).
+
+📖 Lesson: Interview 02 Q4 positioning.
+
+</details>

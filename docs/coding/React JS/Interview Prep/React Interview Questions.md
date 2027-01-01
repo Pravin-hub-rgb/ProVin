@@ -1295,6 +1295,532 @@ Examples of strong answers:
 - "For a form with 10+ fields I'd reach for react-hook-form instead of a raw useReducer."
 
 ---
+
+## Your checklist: Q29–Q42 (quick answers with lesson pointers)
+
+This section answers the external checklist numbered 29–42. The numbers below are **your list's numbers**, not this file's internal Q-numbers (the same topics are answered in depth earlier - pointers are given after each answer).
+
+**29. What is Prop Drilling? How can you avoid it?**
+
+Prop drilling is passing data (or callbacks) through several layers of components that do not need it themselves, only to hand it to a deeply nested child. Every intermediate component becomes aware of data it does not use, props lists grow, and renaming a field means editing many files.
+
+Avoid it by choosing the right sharing tool:
+
+- **Context API** - put truly global data (theme, auth user, cart) in a context and let deep children read it directly.
+- **Composition / children** - pass already-prepared elements down (`<Layout sidebar={<UserCard/>} />`) instead of threading data through `Layout`.
+- **Lift state to the nearest common parent** - when only a subtree needs it.
+- **A state library** (Zustand / Redux Toolkit) for frequent updates or large shared state.
+- **Colocate state** - keep state as close as possible to where it is used.
+
+**Lesson:** Batch 2 `2.6-context-api.md`, `2.5.0 Lifting State Up.md`, Batch 1 `1.6 Children aur Composition Pattern.md`. Deep answer earlier in this file (Prop drilling section, ~L433).
+
+**30. What are Higher-Order Components (HOCs)?**
+
+An HOC is a function that takes a component and returns a new, enhanced component, reusing cross-cutting logic (auth checks, logging, theming, data injection):
+
+```jsx
+function withAuth(Component) {
+  return function Protected(props) {
+    const user = useAuth();
+    if (!user) return <Navigate to="/login" />;
+    return <Component {...props} user={user} />;
+  };
+}
+const ProfilePage = withAuth(Profile);
+```
+
+`React.memo` and Redux's `connect` are HOCs. HOCs are a **legacy reuse pattern** - modern React prefers **custom hooks** for logic and **composition** for UI, because hooks avoid wrapper hell and name collisions.
+
+**Lesson:** Batch 5 `5.1 React.memo` (memo is itself an HOC). Deep answer: this file Q32.
+
+**31. What is useCallback()? How is it different from useMemo()?**
+
+Both preserve references across re-renders and take a dependency array. `useMemo` caches a computed **value**; `useCallback` caches a **function reference**:
+
+```jsx
+const total = useMemo(() => items.reduce((s, i) => s + i.price, 0), [items]);
+const addItem = useCallback((item) => setItems((p) => [...p, item]), []);
+```
+
+A new function is created on every render by default, so a memoized child wrapped in `React.memo` would see a "new" `onClick` and re-render anyway. `useCallback` keeps the reference stable. Note `useCallback(fn, deps)` is equivalent to `useMemo(() => fn, deps)`. Do not wrap everything - the cache has a cost; the React Compiler can do this automatically.
+
+**Lesson:** Batch 5 `5.2 useMemo`, `5.3 useCallback`, `5.4 React Compiler`. Deep answer: this file Q43–Q44.
+
+**32. What are Custom Hooks? Why are they useful?**
+
+A custom hook is a function whose name starts with `use` and which calls built-in hooks (useState, useEffect, ...) to package **reusable stateful logic**. It shares logic, not UI - two components using the same hook get independent state.
+
+```jsx
+function useToggle(initial = false) {
+  const [on, setOn] = useState(initial);
+  const toggle = useCallback(() => setOn((v) => !v), []);
+  return [on, toggle];
+}
+```
+
+Common examples: `useFetch`, `useLocalStorage`, `usePrevious`, `useDocumentTitle`. The Rules of Hooks still apply (top level only, same order every render).
+
+**Lesson:** Batch 6 `6.1 Custom Hooks Basics` (+ 6.1.1–6.1.3), `6.2 Generic Custom Hooks`, `6.3 Recipe Finder project`, Capstone `T.3`. Deep answer: this file Q46.
+
+**33. What is Context API? When would you use it?**
+
+Context provides a way to share a value across the component tree without passing props at every level: create with `createContext`, provide with `<Ctx.Provider value={...}>`, consume with `useContext(Ctx)`.
+
+Use it for **low-frequency, tree-wide data**: theme/locale, the logged-in user, a cart, feature flags. Avoid using one big context for rapidly changing data - every consumer re-renders when the provider value changes; split contexts, memoize the value, or use Zustand/Redux for high-frequency state.
+
+**Lesson:** Batch 2 `2.6-context-api.md`, Batch 4.5 `4.5.6 Cart Context`. Deep answer: this file `useContext` section and Q51–Q53.
+
+**34. How do you lift state up in React?**
+
+When two sibling components need the same state, move that state into their **nearest common parent**. The parent owns the `useState` and passes the value and the setter (or callbacks) down as props. This gives one source of truth and keeps children controlled/presentational.
+
+```jsx
+function Parent() {
+  const [query, setQuery] = useState("");
+  return (<>
+    <SearchBar value={query} onChange={setQuery} />
+    <ResultList query={query} />
+  </>);
+}
+```
+
+**Lesson:** Batch 2 `2.5.0 Lifting State Up` + `2.5.1 Accordion` / `2.5.2 Shopping Cart` mini-projects.
+
+**35. How is event handling different in React compared to JavaScript?**
+
+- Plain JS: `btn.addEventListener('click', handler)` with lowercase event names and the native `Event` object.
+- React: events are props in **camelCase** (`onClick`, `onChange`, `onSubmit`) and receive a **SyntheticEvent** - React's cross-browser wrapper around the native event with the same API (`preventDefault()`, `stopPropagation()`, `target`).
+- You pass the function reference, not a call: `onClick={handleClick}` (not `onClick={handleClick()}`).
+- React attaches listeners at the root (event delegation) rather than per element.
+
+```jsx
+function Form() {
+  return <form onSubmit={(e) => { e.preventDefault(); save(); }}>
+    <input onChange={(e) => setName(e.target.value)} />
+  </form>;
+}
+```
+
+**Lesson:** Module 0 `0.6 Synthetic Events`, Batch 1 `1.7 useState aur Event Handling`, `1.5.4 Callback Props aur Event Handling`. Deep answer: this file Q20.
+
+**36. How do controlled and uncontrolled components differ?**
+
+A **controlled** input's value is driven by React state: `value={x}` + `onChange` updates state. React is the source of truth, enabling live validation, formatting, and conditional UI.
+
+An **uncontrolled** input keeps its value in the DOM; you read it with a `ref` at submit time. Less code for simple forms and required for file inputs. React Hook Form is built mostly on uncontrolled refs for performance.
+
+```jsx
+// controlled
+<input value={name} onChange={(e) => setName(e.target.value)} />
+
+// uncontrolled
+const ref = useRef();
+<input ref={ref} defaultValue="Asha" />
+// read ref.current.value on submit
+```
+
+**Lesson:** Batch 4 `4.3 Forms - Manual Controlled Inputs aur Validation`, `4.4.1–4.4.5 React Hook Form + Zod`. Deep answer: this file Q11.
+
+**37. How do you fetch API data in React?**
+
+Two common ways. (1) `useEffect` + `fetch` for simple cases, with an `ignore`/`AbortController` cleanup so an unmounted component never gets `setState`:
+
+```jsx
+useEffect(() => {
+  let ignore = false;
+  fetch("/api/users").then((r) => r.json())
+    .then((data) => { if (!ignore) setUsers(data); })
+    .catch((e) => { if (!ignore) setError(e.message); })
+    .finally(() => { if (!ignore) setLoading(false); });
+  return () => { ignore = true; };
+}, []);
+```
+
+(2) **TanStack Query (React Query)** for real apps - caching, retries, refetching, and `isLoading`/`isError` state out of the box.
+
+**Lesson:** Batch 2 `2.2 API Fetching with useEffect`, `2.3 TanStack React Query`, projects 2.3.1–2.3.3; reusable `useFetch` in Batch 6 `6.2`.
+
+**38. How do you handle loading, success, and error states while fetching data?**
+
+Model the request as explicit state and render three branches. Either three states (`data`, `loading`, `error`) or one `status: 'idle' | 'loading' | 'success' | 'error'` (the status version prevents impossible combinations). Show a spinner/skeleton while loading, the UI on success, and a message + retry on error. Always handle the cleanup/race problem (stale response overwriting a newer one) with an `ignore` flag or `AbortController`. React Query provides `isLoading`, `isError`, `data`, `error`, and `refetch` automatically.
+
+```jsx
+if (loading) return <Spinner />;
+if (error) return <ErrorBox message={error} onRetry={reload} />;
+return <List items={data} />;
+```
+
+**Lesson:** Batch 2 `2.2` and `2.3`; `useFetch` in Batch 6 `6.2 Generic Custom Hooks`.
+
+**39. What is React Router? Explain BrowserRouter, Routes, Route, Link, and useNavigate.**
+
+React Router is the standard client-side routing library for React - it maps URLs to components without full page reloads.
+
+- **`<BrowserRouter>`** wraps the app and syncs the UI with the browser History API.
+- **`<Routes>` + `<Route path="/x" element={<X/>} />`** define the URL-to-component map.
+- **`<Link to="/x">`** (and `NavLink`) navigates client-side without a reload; never use `<a href>` for internal pages.
+- **`useNavigate()`** returns a function for programmatic navigation - e.g. after login or form submit: `navigate("/dashboard")`.
+- Related: `useParams()` reads dynamic segments (`/users/:id`), `<Outlet/>` renders nested routes, `<Navigate>` handles redirects/protected routes.
+
+```jsx
+<BrowserRouter>
+  <Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/users/:id" element={<UserDetail />} />
+    <Route path="/login" element={<Login />} />
+  </Routes>
+</BrowserRouter>
+```
+
+**Lesson:** Batch 3 `3.1 React Router Basics`, `3.2 Dynamic & Nested Routes`, `3.3 Protected Routes`, Capstone `T.4`. Deep answer: this file Q80–Q83.
+
+**40. How can you optimize a slow React application?**
+
+Measure first with the React DevTools Profiler (and Lighthouse) - do not guess. Then target the cause:
+
+- Stop unnecessary re-renders: `React.memo` for pure components, `useMemo` for expensive calculations, `useCallback` for stable handler references, correct `key` props, and moving state down/colocating it.
+- Split large Contexts so a value change does not re-render every consumer.
+- Code-split routes and heavy components with `React.lazy` + `Suspense`.
+- Virtualize long lists (windowing) and paginate.
+- Cache server data (React Query), debounce search inputs, and lazy-load images.
+- Analyze the bundle and remove heavy unused dependencies.
+
+**Lesson:** Batch 5 `5.1–5.8` (memo, useMemo, useCallback, Compiler, Re-render Visualizer, lazy, Image Gallery, Analytics Dashboard). Deep answer: this file Q61.
+
+**41. What is lazy loading? Explain React.lazy() and Suspense.**
+
+Lazy loading (code splitting) means shipping a component's code in a separate chunk that is downloaded only when it is needed - usually when a route or heavy feature is opened. `React.lazy(() => import("./Dashboard"))` creates a component loaded via dynamic `import()`; while its chunk is in flight, `<Suspense fallback={<Loader/>}>` shows the fallback UI.
+
+```jsx
+const Dashboard = React.lazy(() => import("./Dashboard"));
+function App() {
+  return <Suspense fallback={<p>Loading…</p>}>
+    <Dashboard />
+  </Suspense>;
+}
+```
+
+Route-level splitting gives the biggest first-load win.
+
+**Lesson:** Batch 5 `5.6 Lazy Loading, Suspense aur Code Splitting`. Deep answer: this file Q63–Q64.
+
+**42. What are some common React performance optimization techniques?**
+
+Grouped checklist:
+
+- **Rendering:** `React.memo`, `useMemo`, `useCallback` (only where profiling shows benefit), stable list `key`s, state colocation, composition/children to avoid re-rendering heavy subtrees, split high-churn Contexts.
+- **Bundle:** route/component code splitting with `React.lazy` + `Suspense`, tree-shaking, lighter date/utility libraries, bundle analysis.
+- **Lists:** windowing/virtualization for thousands of rows, pagination.
+- **Data:** server-state caching and deduplication (React Query), debounced search, optimistic updates.
+- **Assets:** lazy images with correct sizes, compressed media, CDN.
+- **Measurement:** React Profiler, DevTools re-render highlighting, Lighthouse/Web Vitals.
+- **Automation:** the React Compiler can apply memoization automatically in React 19-era setups.
+
+**Lesson:** Batch 5 full performance track `5.1–5.8`; interview recap `5.9 Interview Questions - Batch 5`. Deep answer: this file Q61–Q64 and the memo/useMemo/useCallback table (~L705).
+
+---
+
+## Predict the Output — React Code Tracing
+
+Read each snippet, predict the logs / rendered UI / bug **before** opening the trace. The first seven are the provided set (their original "Question 3–9" titles are kept).
+
+### T1 (your Question 3) — Execution order of useEffect and render logs
+
+```jsx
+function App() {
+  const [count, setCount] = React.useState(0);
+  React.useEffect(() => {
+    console.log("Effect:", count);
+  }, [count]);
+  console.log("Render:", count);
+  return <button onClick={() => setCount(count + 1)}>{count}</button>;
+}
+```
+
+**Predict first:** what logs on mount, and after one click?
+
+<details>
+<summary>Step-by-step trace & answer</summary>
+
+1. Mount: the component function runs top-to-bottom, so the body log fires first: `Render: 0`.
+2. After the DOM is committed and painted, the effect runs: `Effect: 0`.
+3. Click → `setCount(1)` → re-render: `Render: 1`.
+4. `count` changed, so after commit the effect re-runs: `Effect: 1`.
+
+**Output order:** `Render: 0`, `Effect: 0`, then per click `Render: n`, `Effect: n`. The body log happens during render; the effect log happens after commit. In React 18+ StrictMode dev, mount effects may run setup→cleanup→setup once extra.
+
+📖 Lesson: Batch 2 `2.1 useEffect Basics`.
+
+</details>
+
+### T2 (your Question 4) — Updating state inside useEffect with `[]`
+
+```jsx
+function App() {
+  const [count, setCount] = React.useState(0);
+  React.useEffect(() => {
+    setCount(count + 1);
+  }, []);
+  return <div>{count}</div>;
+}
+```
+
+**Predict first:** does this loop forever? What is on screen?
+
+<details>
+<summary>Step-by-step trace & answer</summary>
+
+1. First render shows `0`.
+2. Effect runs **once** after mount (empty deps `[]`): it closes over the initial `count = 0`, so it calls `setCount(1)`.
+3. Re-render shows `1`. The effect does **not** run again because `[]` never changes.
+
+**Result:** the screen shows **1**, and there is **no infinite loop**. The loop version uses `[count]` (effect re-runs after every count change). The subtle bug here is the stale closure + missing dependency — the exhaustive-deps lint rule would warn that `count` is used but not listed.
+
+📖 Lesson: Batch 2 `2.1 useEffect Basics` + its Quiz (the `[count]` infinite-loop variant).
+
+</details>
+
+### T3 (your Question 5) — State updates and the immediate console.log
+
+```jsx
+function App() {
+  const [count, setCount] = React.useState(0);
+  function handleClick() {
+    setCount(count + 1);
+    console.log(count);
+  }
+  return <button onClick={handleClick}>{count}</button>;
+}
+```
+
+**Predict first:** what does the first click log, and what does the button show afterward?
+
+<details>
+<summary>Step-by-step trace & answer</summary>
+
+1. The click handler closes over the **current render's** `count`, which is `0`.
+2. `setCount(count + 1)` schedules a new render — it does **not** change the local `count` variable.
+3. `console.log(count)` therefore prints the old value: **`0`**.
+4. React re-renders; the button now shows **`1`**. On the next click, the new handler closure logs `1`.
+
+**Why:** state behaves like a snapshot per render. To log the new value, log it in the render body or in a `useEffect` on `count`.
+
+📖 Lesson: Batch 1 `1.7 useState aur Event Handling`.
+
+</details>
+
+### T4 (your Question 6) — The dependency array lies to the closure
+
+```jsx
+function App() {
+  const [value, setValue] = React.useState("A");
+  React.useEffect(() => {
+    console.log("Effect:", value);
+  }, []);
+  return <button onClick={() => setValue("B")}>{value}</button>;
+}
+```
+
+**Predict first:** how many times does "Effect:" log, and with what?
+
+<details>
+<summary>Step-by-step trace & answer</summary>
+
+1. Mount render: `value = "A"`; effect runs once after commit → logs **`Effect: A`**.
+2. Click → state becomes `"B"` → component re-renders, button shows `B`.
+3. The effect has `[]`, so React skips it — the effect's closure still holds the initial `"A"` and never re-runs.
+
+**Output:** `Effect: A` **once only**. If the deps were `[value]`, it would also log `Effect: B`.
+
+📖 Lesson: Batch 2 `2.1 useEffect Basics` (dependency array).
+
+</details>
+
+### T5 (your Question 7) — useCallback and the stale closure
+
+```jsx
+function App() {
+  const [count, setCount] = React.useState(0);
+  const increment = React.useCallback(() => {
+    setCount(count + 1);
+  }, []);
+  return <button onClick={increment}>{count}</button>;
+}
+```
+
+**Predict first:** what happens to the displayed count after three clicks?
+
+<details>
+<summary>Step-by-step trace & answer</summary>
+
+1. On mount, `useCallback(..., [])` memoizes the function **forever** — that function closes over the first render's `count = 0`.
+2. Every click calls that same memoized function, which always computes `0 + 1 = 1` and calls `setCount(1)`.
+3. After the first click the state is already `1`; later clicks set `1` again, so React bails out of re-rendering.
+
+**Result:** count goes to **1 and freezes**, no matter how many clicks.
+
+**Fix (pick one):** use the functional updater so no outer `count` is needed — `setCount(c => c + 1)` — or add `count` to the dependency array.
+
+📖 Lesson: Batch 5 `5.3 useCallback - Function Reference Stability`.
+
+</details>
+
+### T6 (your Question 8) — useMemo and its dependency array
+
+```jsx
+function App() {
+  const [count, setCount] = React.useState(0);
+  const value = React.useMemo(() => {
+    console.log("Calculating");
+    return count * 2;
+  }, [count]);
+  return <button onClick={() => setCount(count + 1)}>{value}</button>;
+}
+```
+
+**Predict first:** when does "Calculating" log? What shows after two clicks?
+
+<details>
+<summary>Step-by-step trace & answer</summary>
+
+1. Mount: the memo factory runs once → logs **`Calculating`**, computes `0 * 2 = 0`; button shows `0`.
+2. First click: `count → 1`; `count` is a dep, so the memo recomputes → logs again, value `2`.
+3. Second click: `count → 2`; recompute → logs, value `4`.
+
+**Output:** `"Calculating"` once on mount and **once per `count` change** (not on unrelated re-renders). Button after two clicks shows **`4`**. In StrictMode dev the factory may be double-invoked on mount to surface impurity.
+
+📖 Lesson: Batch 5 `5.2 useMemo - Expensive Calculations Cache Karna`.
+
+</details>
+
+### T7 (your Question 9) — Directly mutating state
+
+```jsx
+function App() {
+  const [items, setItems] = React.useState([1, 2, 3]);
+  function handleClick() {
+    items.push(4);
+    setItems(items);
+  }
+  return (
+    <div>
+      <button onClick={handleClick}>Add</button>
+      <p>{items.join(", ")}</p>
+    </div>
+  );
+}
+```
+
+**Predict first:** does the paragraph update after the click?
+
+<details>
+<summary>Step-by-step trace & answer</summary>
+
+1. `items.push(4)` mutates the **existing** array in place — the state array now really is `[1, 2, 3, 4]`.
+2. `setItems(items)` passes the **same array reference** back. React compares with `Object.is(prev, next)` → equal → it bails out and does **not** re-render.
+3. The paragraph keeps showing **`1, 2, 3`** until something else forces a render (then the mutated `4` would appear — a classic source of "it updated later by itself" bugs).
+
+**Fix:** treat state as immutable and pass a new array: `setItems([...items, 4])` or `setItems(prev => [...prev, 4])`.
+
+📖 Lesson: Batch 1 `1.9 Array State aur List Rendering`.
+
+</details>
+
+### T8 — Two functional updates in one handler
+
+```jsx
+function App() {
+  const [count, setCount] = React.useState(0);
+  function handleClick() {
+    setCount((c) => c + 1);
+    setCount((c) => c + 1);
+    console.log(count);
+  }
+  return <button onClick={handleClick}>{count}</button>;
+}
+```
+
+**Predict first:** what logs on the first click, and what does the button show?
+
+<details>
+<summary>Step-by-step trace & answer</summary>
+
+1. Both updater functions are queued; React runs them in order against the latest queued state: `0 → 1 → 2`.
+2. `console.log(count)` still reads this render's snapshot (`0`) — it does not see the queued result.
+
+**Output:** logs **`0`**; after re-render the button shows **`2`**. This is why functional updaters are used when the new state depends on the old one.
+
+📖 Lesson: Module 0 `0.5 Batching of State Updates`.
+
+</details>
+
+### T9 — Index keys when a list reorders
+
+```jsx
+function Row({ label }) {
+  const [text, setText] = React.useState("");
+  return (
+    <div>
+      {label}: <input value={text} onChange={(e) => setText(e.target.value)} />
+    </div>
+  );
+}
+function App() {
+  const [list, setList] = React.useState(["A", "B", "C"]);
+  return (
+    <>
+      <button onClick={() => setList(["Z", ...list])}>Prepend</button>
+      {list.map((item, i) => <Row key={i} label={item} />)}
+    </>
+  );
+}
+```
+
+**Predict first:** type into the first row's box, then click Prepend — where does the typed text end up?
+
+<details>
+<summary>Step-by-step trace & answer</summary>
+
+1. Keys are array indices: before prepend the rows are keyed `0=A, 1=B, 2=C`.
+2. Typing in row A's input stores text in the `Row` instance keyed `0`.
+3. After prepend, the list is `Z, A, B, C`, but keys are still `0, 1, 2, 3`. React matches key `0` to the **same component instance** and only changes its `label` prop from `A` to `Z`.
+
+**Result:** the text typed into "A" now appears in the row labeled **Z** — component state followed the index, not the item. **Fix:** use a stable item id as the key.
+
+📖 Lesson: Batch 1 `1.10 Lists Keys aur TypeScript Arrays`, Module 0 `0.2 Reconciliation, Diffing aur key Prop`.
+
+</details>
+
+### T10 — Effect cleanup order when a dependency changes
+
+```jsx
+function App({ id }) {
+  React.useEffect(() => {
+    console.log("effect", id);
+    return () => console.log("cleanup", id);
+  }, [id]);
+  return <p>{id}</p>;
+}
+// Parent changes id from 1 to 2, then unmounts.
+```
+
+**Predict first:** the exact log order for mount → id change → unmount.
+
+<details>
+<summary>Step-by-step trace & answer</summary>
+
+1. Mount with `id = 1`: effect runs → `effect 1`.
+2. `id` changes to `2`: React first runs the **previous** cleanup → `cleanup 1`, then the new effect → `effect 2`.
+3. Unmount: cleanup of the current effect → `cleanup 2`.
+
+**Output:** `effect 1`, `cleanup 1`, `effect 2`, `cleanup 2`. Cleanup runs before every re-run and on unmount — this is where intervals, subscriptions, and aborted fetches are released.
+
+📖 Lesson: Batch 2 `2.1 useEffect Basics` (cleanup).
+
+</details>
+
+---
+
 ## Appendix: JS questions asked in the same interview
 
 These are JavaScript, not React — kept here because they were asked in the same interview.

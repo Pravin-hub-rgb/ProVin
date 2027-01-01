@@ -17,12 +17,13 @@ DSA and your dev work run **in parallel**, not sequentially. Fixed 1-2 hours dai
 
 ---
 
-## The 24 Modules (in order)
+## The 25 Modules (in order)
 
 | # | Module | New Java tools taught | Tier 1 | Tier 2 | Tier 3 | Total |
 |---|---|---|---|---|---|---|
 | 0 | The Big Picture | none | | | | |
-| 1 | Java Basics & Big-O | Java essentials, Collections overview | | | | |
+| 1 | Java Basics & Big-O | Java essentials, Collections overview |  |  |  |  |
+| 1.15 | Basic Questions | none |  |  |  |  |
 | 2 | Arrays & Hashing | Array, ArrayList, String, StringBuilder, 2D array, HashMap, HashSet | 10 | 7 | 1 | 18 |
 | 3 | Two Pointers | none | 9 | 5 | 0 | 14 |
 | 4 | Sliding Window | none (Deque in one problem) | 2 | 9 | 3 | 14 |

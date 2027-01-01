@@ -14,6 +14,7 @@ import { spokenEnglishSubject } from "./general-subjects/spoken-english.subject"
 import { chessSubject } from "./general-subjects/chess-to-1000.subject"
 import { geopoliticsSubject } from "./general-subjects/geopolitics.subject"
 import { engineSubject } from "./general-subjects/engine.subject"
+import { englishGrammarSubject } from "./general-subjects/english-grammar.subject"
 
 export type Tab = "Dashboard" | "Coding" | "Finance" | "General"
 
@@ -44,7 +45,7 @@ const TABS: Tab[] = ["Dashboard", "Coding", "Finance", "General"]
 const subjectsByTab: Record<Exclude<Tab, "Dashboard">, readonly NavNode[]> = {
   Coding: codingSubjects,
   Finance: [cfoSubject, algotradingSubject],
-  General: [spokenEnglishSubject, chessSubject, geopoliticsSubject, engineSubject],
+  General: [spokenEnglishSubject, chessSubject, geopoliticsSubject, engineSubject, englishGrammarSubject],
 }
 
 /** Depth-first walk over lectures, quizzes, phases and groups. */

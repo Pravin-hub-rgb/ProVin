@@ -40,12 +40,13 @@ Why not "all arrays, then all linked lists"? Because array problems need hashing
 
 ## 3. Course map
 
-The course has 24 modules. Module numbers for patterns follow the order of the 300-problem sheet (patterns 1 to 21 become modules 2 to 22).
+The course has 25 modules. Module numbers for patterns follow the order of the 300-problem sheet (patterns 1 to 21 become modules 2 to 22).
 
 | Module | Title | New data structures / Java tools taught | Tier 1 | Tier 2 | Tier 3 | Total |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | The Big Picture | none |  |  |  |  |
 | 1 | Java Basics and Big-O | Java essentials, Collections overview |  |  |  |  |
+| 1.15 | Basic Questions | none |  |  |  |  |
 | 2 | Arrays & Hashing | Array, ArrayList, String, StringBuilder, 2D array, HashMap, HashSet | 10 | 7 | 1 | 18 |
 | 3 | Two Pointers | none | 9 | 5 | 0 | 14 |
 | 4 | Sliding Window | none (reuses HashMap; Deque appears in one problem) | 2 | 9 | 3 | 14 |

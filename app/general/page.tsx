@@ -10,6 +10,7 @@ import { spokenEnglishSubject } from "@/lib/general-subjects/spoken-english.subj
 import { chessSubject } from "@/lib/general-subjects/chess-to-1000.subject"
 import { geopoliticsSubject } from "@/lib/general-subjects/geopolitics.subject"
 import { engineSubject } from "@/lib/general-subjects/engine.subject"
+import { englishGrammarSubject } from "@/lib/general-subjects/english-grammar.subject"
 import { getDefaultLecture } from "@/lib/subject-utils"
 import { loadMarkdownContent, type Subject, type Lecture } from "@/lib/general-data"
 import { getSubjectProgress } from "@/lib/progress-utils"
@@ -29,7 +30,7 @@ type GeneralPageProps = {
   setLectureSilent?: Dispatch<SetStateAction<string | null>>
 }
 
-const subjects: Subject[] = [spokenEnglishSubject, chessSubject, geopoliticsSubject, engineSubject]
+const subjects: Subject[] = [spokenEnglishSubject, chessSubject, geopoliticsSubject, engineSubject, englishGrammarSubject]
 
 export default function GeneralPage({selectedSubject, setSelectedSubject, selectedLecture, setSelectedLecture, setLectureSilent}: GeneralPageProps) {
   const { language, setHasHinglish } = useLanguage()

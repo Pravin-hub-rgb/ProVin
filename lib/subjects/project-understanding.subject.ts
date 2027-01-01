@@ -2,13 +2,13 @@ import type { Subject } from "../coding-data";
 
 /**
  * Project Understanding
- * The course outline's nine sections plus the merged WEB-DEV Project Understanding lectures.
+ * The course outline's nine sections plus the frontend project examples.
  */
 export const projectUnderstandingSubject: Subject = {
   id: "projectunderstanding",
   title: "Project Understanding",
   description:
-    "Understanding a project end to end: kinds of projects, planning, design, architecture, building, quality, teamwork, release, and interview prep",
+    "Understanding a project end to end: kinds of projects, planning, design, architecture, building, quality, teamwork, release, and interview prep, plus the frontend project examples",
   lectures: [
     {
       id: "pu-roadmap",
@@ -69,53 +69,6 @@ export const projectUnderstandingSubject: Subject = {
       ],
     },
     {
-      id: "pu-phase5",
-      title: "Phase 5 — Building",
-      openByDefault: false,
-      lectures: [
-        {
-          id: "pu-5-1",
-          title: "5.1 Task Manager",
-          path: "docs/coding/project understanding/project-01-task-manager.md",
-        },
-        {
-          id: "pu-5-2",
-          title: "5.2 Job Board",
-          path: "docs/coding/project understanding/project-02-job-board.md",
-        },
-        {
-          id: "pu-5-3",
-          title: "5.3 Chat App",
-          path: "docs/coding/project understanding/project-03-chat-app.md",
-        },
-        {
-          id: "pu-5-4",
-          title: "5.4 E-Commerce Store",
-          path: "docs/coding/project understanding/project-04-ecommerce.md",
-        },
-        {
-          id: "pu-5-5",
-          title: "5.5 Analytics Dashboard",
-          path: "docs/coding/project understanding/project-05-analytics-dashboard.md",
-        },
-        {
-          id: "pu-5-6",
-          title: "DB Project 1 — StaffSync: Task Manager",
-          path: "docs/coding/project understanding/db-project-01-staffsync.md",
-        },
-        {
-          id: "pu-5-7",
-          title: "DB Project 2 — HireHop: Job Board",
-          path: "docs/coding/project understanding/db-project-02-hirehop.md",
-        },
-        {
-          id: "pu-5-8",
-          title: "DB Projects 3, 4, 5 — TalkSpace, ShopKaro, DataLens",
-          path: "docs/coding/project understanding/db-projects-03-04-05.md",
-        },
-      ],
-    },
-    {
       id: "pu-phase7",
       title: "Phase 7 — Teamwork",
       openByDefault: false,
@@ -136,6 +89,53 @@ export const projectUnderstandingSubject: Subject = {
           id: "pu-9-1",
           title: "9.1 STAR Method — How to Explain a Project in an Interview",
           path: "docs/coding/project understanding/plan-04-star-method.md",
+        },
+      ],
+    },
+    {
+      id: "pu-phase10",
+      title: "Phase 10 — Frontend Project Examples",
+      openByDefault: false,
+      lectures: [
+        {
+          id: "pu-10-1",
+          title: "10.1 Task Manager",
+          path: "docs/coding/project understanding/project-01-task-manager.md",
+        },
+        {
+          id: "pu-10-2",
+          title: "10.2 Job Board",
+          path: "docs/coding/project understanding/project-02-job-board.md",
+        },
+        {
+          id: "pu-10-3",
+          title: "10.3 Chat App",
+          path: "docs/coding/project understanding/project-03-chat-app.md",
+        },
+        {
+          id: "pu-10-4",
+          title: "10.4 E-Commerce Store",
+          path: "docs/coding/project understanding/project-04-ecommerce.md",
+        },
+        {
+          id: "pu-10-5",
+          title: "10.5 Analytics Dashboard",
+          path: "docs/coding/project understanding/project-05-analytics-dashboard.md",
+        },
+        {
+          id: "pu-10-6",
+          title: "10.6 StaffSync: Task Manager",
+          path: "docs/coding/project understanding/db-project-01-staffsync.md",
+        },
+        {
+          id: "pu-10-7",
+          title: "10.7 HireHop: Job Board",
+          path: "docs/coding/project understanding/db-project-02-hirehop.md",
+        },
+        {
+          id: "pu-10-8",
+          title: "10.8 TalkSpace, ShopKaro, DataLens",
+          path: "docs/coding/project understanding/db-projects-03-04-05.md",
         },
       ],
     },

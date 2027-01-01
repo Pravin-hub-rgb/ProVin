@@ -1139,3 +1139,108 @@ HTML interview prep is complete. Next: CSS interview questions in `Interview 02 
 - **DOCTYPE:** `<!DOCTYPE html>` first line; standards mode; without it, quirks mode.
 - **Viewport:** `<meta name="viewport" content="width=device-width, initial-scale=1">`; real screen width; responsive CSS depends on it.
 - **defer:** downloads in parallel, runs after DOM, in order, external only. **async:** runs on download, pauses parsing, no order. Normal blocks.
+
+---
+
+## Predict the Output — HTML Parsing & Behavior Tracing
+
+For each snippet, predict the **repaired DOM / execution order** before opening the trace. Browsers never throw on bad HTML — they repair it.
+
+### H1 — An unclosed paragraph before a `<div>`
+
+```html
+<div class="a">
+  <p>Hello
+  <div class="b">World</div>
+</div>
+```
+
+<details>
+<summary>Trace & answer</summary>
+
+A `<div>` is not allowed inside an open `<p>` in the parser's content model. When the parser meets `<div class="b">` while `<p>` is open, it **auto-closes the `<p>` first**, then opens the div.
+
+**Repaired DOM:**
+
+```text
+div.a
+├── p  ("Hello")
+└── div.b ("World")
+```
+
+No error is shown; the missing `</p>` is implied.
+
+📖 Lesson: browser auto-repair in Module 1 (the "browser fixes your mistakes" note).
+
+</details>
+
+### H2 — A block element inside a paragraph
+
+```html
+<p>before <div>inside?</div> after</p>
+```
+
+<details>
+<summary>Trace & answer</summary>
+
+The parser closes the open `<p>` at the `<div>` start tag. The div becomes a **sibling**, not a child. The words "after" become a text node after the div, and the final stray `</p>` has no open paragraph to close, so it is ignored.
+
+**Repaired DOM:**
+
+```text
+p   ("before ")
+div ("inside?")
+text (" after")
+```
+
+**Takeaway:** never put `<div>`/headings/lists inside `<p>`; use a `<div>` wrapper when the content is block-level.
+
+📖 Lesson: HTML content-model rules and parser repair.
+
+</details>
+
+### H3 — Two deferred scripts in order
+
+```html
+<head>
+  <script src="a.js" defer></script>
+  <script src="b.js" defer></script>
+</head>
+```
+
+`a.js` contains `console.log("A")`; `b.js` contains `console.log("B")`.
+
+<details>
+<summary>Trace & answer</summary>
+
+`defer` scripts download in parallel while the HTML parses, but **execute only after parsing finishes, in document order**, before `DOMContentLoaded`.
+
+**Output:** `A` then `B` — guaranteed order even if `b.js` finishes downloading first. (Without `defer`, a normal script blocks parsing and runs immediately at its position; `async` scripts run as soon as they download, with no order guarantee.)
+
+📖 Lesson: Q35 defer vs async in this file; Module 1 async/defer note.
+
+</details>
+
+### H4 — Duplicate IDs
+
+```html
+<div id="box">first</div>
+<div id="box">second</div>
+<script>
+  console.log(document.getElementById("box").textContent);
+  console.log(document.querySelectorAll("#box").length);
+</script>
+```
+
+<details>
+<summary>Trace & answer</summary>
+
+IDs must be unique, but the browser does not enforce it. `getElementById` returns the **first** matching element; the CSS selector engine used by `querySelectorAll` happily matches every element with that ID.
+
+**Output:** `first` then `2`.
+
+**Takeaway:** duplicate IDs are invalid HTML and break anchors, labels, and `getElementById` assumptions — use classes for reusable styling and keep IDs unique.
+
+📖 Lesson: id vs class in the Cheat Sheet above.
+
+</details>
