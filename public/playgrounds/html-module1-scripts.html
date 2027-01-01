@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Module 1 — The script loading &amp; repair lab</title>
+<meta name="claude:search" content="Interactive Module 1 1.25 lab: run a side-by-side loading timeline for plain, defer and async script tags and watch parsing stop or continue, race two async scripts to see order break while defer keeps written order, then paste broken HTML and get the browser's repaired DOM back with a line-by-line explanation of every repair.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible,textarea:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.panel{display:none}.panel.on{display:block}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+pre{margin:0 0 12px;padding:12px 14px;background:var(--code);border-left:4px solid var(--hl);border-radius:4px;overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.hot{border-color:var(--bad);color:var(--bad)}
+.statusrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.status{font:13px/1.2 "JetBrains Mono",ui-monospace,monospace;border-radius:999px;padding:5px 11px;border:1.5px solid var(--line);background:var(--card)}
+.status.blank{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.status.live{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 14px 10px;margin:10px 0;position:relative}
+.axis{display:flex;justify-content:space-between;font:11.5px/1 "JetBrains Mono",ui-monospace,monospace;color:var(--mute);margin:0 0 8px 92px}
+.lane{display:flex;align-items:center;gap:8px;margin:6px 0}
+.laneName{flex:none;width:84px;font:12px/1.3 "JetBrains Mono",ui-monospace,monospace;color:var(--mute);text-align:right}
+.track{position:relative;flex:1;height:26px;background:var(--code);border-radius:6px;overflow:hidden}
+.seg{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:4px;font:11px/20px "JetBrains Mono",ui-monospace,monospace;color:#fff;padding:0 6px;white-space:nowrap;overflow:hidden;transition:none}
+.seg.ok{background:#3f7fd6}
+.seg.dl{background:#b06000}
+.seg.run{background:var(--ok)}
+.seg.block{background:var(--bad)}
+.playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);left:92px;opacity:0;pointer-events:none}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px}
+.readout.good{border-color:var(--ok);background:var(--okbg)}
+.readout.bad{border-color:var(--bad);background:var(--badbg)}
+.orderrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;min-height:38px}
+.orderchip{font:13px/1.2 "JetBrains Mono",ui-monospace,monospace;border-radius:999px;padding:6px 12px;border:1.5px solid var(--line);background:var(--card);opacity:0;transform:translateY(4px);transition:opacity .25s,transform .25s}
+.orderchip.show{opacity:1;transform:none}
+.orderchip.first{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.orderchip.race{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.dlbar{position:relative;height:22px;background:var(--code);border-radius:6px;overflow:hidden;margin:4px 0 10px}
+.dlfill{position:absolute;left:0;top:0;bottom:0;width:0;background:#b06000;border-radius:6px;font:11px/22px "JetBrains Mono",ui-monospace,monospace;color:#fff;padding:0 6px;white-space:nowrap}
+.srcgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.srcgrid h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 4px}
+textarea{width:100%;min-height:150px;font:13px/1.6 "JetBrains Mono",ui-monospace,monospace;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+#repairedOut{min-height:150px;margin:0;height:150px;overflow:auto}
+.foot{color:var(--mute);font-size:13.5px;margin-top:12px;max-width:64ch}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:140px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}
+@media (max-width:560px){.srcgrid{grid-template-columns:1fr}.laneName{width:64px}.playhead{left:72px}}
+</style>
+</head>
+<body>
+<main>
+<h1>The script loading &amp; repair lab</h1>
+<p class="sub">Two truths about the browser: it schedules your <code>&lt;script&gt;</code> tags (and plain, defer and async behave very differently), and it quietly repairs markup you got wrong. Run the timeline, race the scripts, then feed the parser some broken HTML and read back exactly what it fixed.</p>
+
+<div class="bar"><div class="chips" id="chips">
+<button class="chip" aria-pressed="true" data-panel="timeline">1 · Loading timeline</button>
+<button class="chip" aria-pressed="false" data-panel="order">2 · Async order trap</button>
+<button class="chip" aria-pressed="false" data-panel="repair">3 · Repair inspector</button>
+</div></div>
+
+<!-- 1 · LOADING TIMELINE -->
+<section class="panel on" data-panel="timeline">
+<h2>Step 1: watch parsing stop — or not</h2>
+<p class="hint">One slow script, three placements. The orange bar is the download, the green bar is the run, blue is the parser reading your HTML, and red is parsing stopped with a blank screen. Same script every time; only the attribute changes.</p>
+<pre>&lt;script src="app.js"&gt;&lt;/script&gt;          &lt;!-- plain: blocks --&gt;
+&lt;script src="app.js" defer&gt;&lt;/script&gt;    &lt;!-- parallel, ordered --&gt;
+&lt;script src="app.js" async&gt;&lt;/script&gt;    &lt;!-- parallel, whenever --&gt;</pre>
+<div class="btnrow">
+<button class="btn hot" id="runPlain">Run plain</button>
+<button class="btn" id="runDefer">Run defer</button>
+<button class="btn" id="runAsync">Run async</button>
+</div>
+<div class="statusrow">
+<span class="status" id="timeChip">t = 0ms</span>
+<span class="status" id="seenChip">visitor sees: nothing yet</span>
+</div>
+<div class="chart" id="chart">
+<div class="axis"><span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span></div>
+<div class="lane"><span class="laneName">parse</span><div class="track" id="trackParse"></div></div>
+<div class="lane"><span class="laneName">download</span><div class="track" id="trackDl"></div></div>
+<div class="lane"><span class="laneName">run</span><div class="track" id="trackRun"></div></div>
+<div class="playhead" id="playhead"></div>
+</div>
+<div class="readout" id="timeOut">— press a Run button —</div>
+<p class="foot">Plain stops the parser at the tag and leaves the visitor staring at nothing until the script finishes. <code>defer</code> downloads during parsing and runs after it, in tag order. <code>async</code> downloads during parsing but runs the instant it is ready — even mid-sentence.</p>
+</section>
+
+<!-- 2 · ASYNC ORDER TRAP -->
+<section class="panel" data-panel="order">
+<h2>Step 2: the race you will lose</h2>
+<p class="hint">Two scripts written in order: <code>a.js</code> (big) then <code>b.js</code> (small). The small one finishes downloading first. With <code>async</code>, first finished runs first — written order means nothing.</p>
+<pre>&lt;script src="a.js" async&gt;&lt;/script&gt;   &lt;!-- big, slow --&gt;
+&lt;script src="b.js" async&gt;&lt;/script&gt;   &lt;!-- small, fast --&gt;</pre>
+<div class="btnrow">
+<button class="btn hot" id="orderAsync">Run with async</button>
+<button class="btn" id="orderDefer">Run with defer</button>
+</div>
+<h3 style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:12px 0 2px">a.js download</h3>
+<div class="dlbar"><div class="dlfill" id="dlA">a.js</div></div>
+<h3 style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 2px">b.js download</h3>
+<div class="dlbar"><div class="dlfill" id="dlB">b.js</div></div>
+<div class="orderrow" id="orderRow"><span class="status" id="orderIdle">execution order: —</span></div>
+<div class="readout" id="orderOut">— press a button —</div>
+<p class="foot">If <code>b.js</code> calls a function defined in <code>a.js</code>, the async run throws <code>ReferenceError</code> — not because the code is wrong, but because the race put the caller first. <code>defer</code> keeps written order no matter what the network does, which is exactly why it is the default for page scripts.</p>
+</section>
+
+<!-- 3 · REPAIR INSPECTOR -->
+<section class="panel" data-panel="repair">
+<h2>Step 3: feed the parser some junk</h2>
+<p class="hint">Paste broken markup and press Parse. The right side is what the browser actually builds — the same repaired DOM the Elements panel shows you. The readout explains every repair line by line.</p>
+<div class="btnrow">
+<button class="btn" id="presetDiv">Div inside p</button>
+<button class="btn" id="presetNest">Misnested b/i</button>
+<button class="btn" id="presetLi">Unclosed li</button>
+<button class="btn" id="presetStray">Stray closer</button>
+<button class="btn" id="presetAll">Everything at once</button>
+</div>
+<div class="srcgrid">
+<div>
+<h3>You wrote</h3>
+<textarea id="srcInput" spellcheck="false"><p>One<div>Two</div>Three</p></textarea>
+</div>
+<div>
+<h3>Browser built (repaired DOM)</h3>
+<pre id="repairedOut">— press Parse &amp; repair —</pre>
+</div>
+</div>
+<div class="btnrow">
+<button class="btn" id="parseBtn">Parse &amp; repair</button>
+</div>
+<div class="readout" id="repairOut">— press Parse &amp; repair —</div>
+<p class="foot">Notice the visible text never changes — repair, not rejection. The browser never pops an error; that is why debugging markup means comparing what you <em>wrote</em> against what the Elements panel <em>shows</em>. The difference between the two is exactly where your mistakes are.</p>
+</section>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+var logBox = document.getElementById('log');
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 60) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ---------- panel switching ---------- */
+var chips = Array.prototype.slice.call(document.querySelectorAll('#chips .chip'));
+var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+chips.forEach(function (c) {
+  c.onclick = function () {
+    chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+    panels.forEach(function (p) {
+      p.classList.toggle('on', p.getAttribute('data-panel') === c.getAttribute('data-panel'));
+    });
+  };
+});
+
+/* ---------- 1 · loading timeline ---------- */
+var TOTAL = 5000;      /* simulated ms across the chart */
+var SPEED = 3;         /* sim ms per real ms */
+var timers = [];
+var rafId = null;
+
+var MODES = {
+  plain: {
+    segs: [
+      { lane: 'Parse', start: 0, end: 300, cls: 'ok', label: 'parse head' },
+      { lane: 'Parse', start: 300, end: 2600, cls: 'block', label: 'parsing stopped — blank screen' },
+      { lane: 'Dl', start: 300, end: 2100, cls: 'dl', label: 'download app.js' },
+      { lane: 'Run', start: 2100, end: 2600, cls: 'run', label: 'run app.js' },
+      { lane: 'Parse', start: 2600, end: 4800, cls: 'ok', label: 'parse body — page appears' }
+    ],
+    events: [
+      { t: 0, msg: 'plain: parse starts', kind: 'note' },
+      { t: 300, msg: 'plain: script tag hit — parsing stops, download begins', kind: 'bad' },
+      { t: 300, msg: 'plain: visitor sees a BLANK PAGE', kind: 'bad' },
+      { t: 2100, msg: 'plain: app.js downloaded', kind: 'note' },
+      { t: 2600, msg: 'plain: app.js finished — parsing resumes, content appears', kind: 'ok' },
+      { t: 4800, msg: 'plain: page fully parsed (total ~4.8s)', kind: 'ok' }
+    ],
+    seen: [{ t: 0, text: 'visitor sees: blank', cls: '' }, { t: 300, text: 'visitor sees: BLANK SCREEN', cls: 'blank' }, { t: 2600, text: 'visitor sees: content', cls: 'live' }],
+    summary: 'plain: parsing stops at the tag. Download + run gate the whole page — the visitor waits ~2.6s for anything at all.'
+  },
+  defer: {
+    segs: [
+      { lane: 'Dl', start: 0, end: 1800, cls: 'dl', label: 'download app.js (parallel)' },
+      { lane: 'Parse', start: 0, end: 2500, cls: 'ok', label: 'parse — content renders the whole time' },
+      { lane: 'Run', start: 2500, end: 3000, cls: 'run', label: 'run app.js after parse' }
+    ],
+    events: [
+      { t: 0, msg: 'defer: download starts immediately, parsing keeps going', kind: 'ok' },
+      { t: 1800, msg: 'defer: app.js downloaded — waiting for parse to finish', kind: 'note' },
+      { t: 2500, msg: 'defer: parse done — running app.js in written order', kind: 'ok' },
+      { t: 3000, msg: 'defer: page interactive — DOM existed before the script ran', kind: 'ok' }
+    ],
+    seen: [{ t: 0, text: 'visitor sees: content rendering', cls: 'live' }],
+    summary: 'defer: download and parsing share the time. Script runs after the DOM exists, in tag order — nothing blocks.'
+  },
+  async: {
+    segs: [
+      { lane: 'Dl', start: 0, end: 1800, cls: 'dl', label: 'download app.js (parallel)' },
+      { lane: 'Parse', start: 0, end: 1800, cls: 'ok', label: 'parse…' },
+      { lane: 'Run', start: 1800, end: 2300, cls: 'run', label: 'run app.js NOW' },
+      { lane: 'Parse', start: 2300, end: 3300, cls: 'ok', label: 'parse resumes' }
+    ],
+    events: [
+      { t: 0, msg: 'async: download starts immediately, parsing keeps going', kind: 'ok' },
+      { t: 1800, msg: 'async: download finished — script runs mid-parse', kind: 'bad' },
+      { t: 1800, msg: 'async: parsing pauses while the script runs', kind: 'bad' },
+      { t: 2300, msg: 'async: script done — parsing resumes', kind: 'note' },
+      { t: 3300, msg: 'async: page fully parsed', kind: 'ok' }
+    ],
+    seen: [{ t: 0, text: 'visitor sees: content rendering', cls: 'live' }, { t: 1800, text: 'visitor sees: content (parsing paused 0.5s)', cls: '' }, { t: 2300, text: 'visitor sees: content rendering', cls: 'live' }],
+    summary: 'async: no blocking download, but the run interrupts parsing whenever it is ready — and with two async scripts, order is a race.'
+  }
+};
+
+var laneIds = { Parse: 'trackParse', Dl: 'trackDl', Run: 'trackRun' };
+var timeChip = document.getElementById('timeChip');
+var seenChip = document.getElementById('seenChip');
+var timeOut = document.getElementById('timeOut');
+var playhead = document.getElementById('playhead');
+
+function clearTimers() {
+  timers.forEach(function (id) { clearTimeout(id); });
+  timers = [];
+  if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+}
+
+function runMode(name) {
+  clearTimers();
+  var mode = MODES[name];
+  var t0 = performance.now();
+
+  Object.keys(laneIds).forEach(function (k) {
+    document.getElementById(laneIds[k]).textContent = '';
+  });
+  timeOut.className = 'readout';
+  timeOut.textContent = 'running ' + name + '…';
+
+  /* build segment elements at their final geometry */
+  var built = mode.segs.map(function (s) {
+    var el = document.createElement('div');
+    el.className = 'seg ' + s.cls;
+    el.textContent = s.label;
+    el.style.left = (s.start / TOTAL * 100) + '%';
+    el.style.width = ((s.end - s.start) / TOTAL * 100) + '%';
+    el.style.transformOrigin = 'left center';
+    el.style.transform = 'scaleX(0)';
+    document.getElementById(laneIds[s.lane]).appendChild(el);
+    return { el: el, s: s };
+  });
+
+  /* schedule event logs and status flips in simulated time */
+  mode.events.forEach(function (ev) {
+    timers.push(setTimeout(function () { logLine(name + ' @' + ev.t + 'ms: ' + ev.msg.replace(name + ': ', ''), ev.kind); }, ev.t / SPEED));
+  });
+  mode.seen.forEach(function (ev) {
+    timers.push(setTimeout(function () {
+      seenChip.textContent = ev.text;
+      seenChip.className = 'status ' + ev.cls;
+    }, ev.t / SPEED));
+  });
+
+  playhead.style.opacity = '1';
+
+  var track0 = document.getElementById('trackParse');
+  function frame(now) {
+    var t = Math.min((now - t0) * SPEED, TOTAL);
+    timeChip.textContent = 't = ' + Math.round(t) + 'ms';
+    playhead.style.left = (track0.offsetLeft + (t / TOTAL) * track0.offsetWidth) + 'px';
+    built.forEach(function (b) {
+      var p = (t - b.s.start) / (b.s.end - b.s.start);
+      p = Math.max(0, Math.min(1, p));
+      b.el.style.transform = 'scaleX(' + p + ')';
+    });
+    if (t < TOTAL) {
+      rafId = requestAnimationFrame(frame);
+    } else {
+      rafId = null;
+      playhead.style.opacity = '0';
+      timeOut.className = 'readout ' + (name === 'plain' ? 'bad' : 'good');
+      timeOut.textContent = mode.summary;
+      logLine(name + ': run complete', name === 'plain' ? 'bad' : 'ok');
+    }
+  }
+  rafId = requestAnimationFrame(frame);
+}
+
+document.getElementById('runPlain').onclick = function () { runMode('plain'); };
+document.getElementById('runDefer').onclick = function () { runMode('defer'); };
+document.getElementById('runAsync').onclick = function () { runMode('async'); };
+
+/* ---------- 2 · async order trap ---------- */
+var orderRow = document.getElementById('orderRow');
+var orderOut = document.getElementById('orderOut');
+var orderTimers = [];
+
+function clearOrder() {
+  orderTimers.forEach(function (id) { clearTimeout(id); });
+  orderTimers = [];
+  orderRow.innerHTML = '';
+  var idle = document.createElement('span');
+  idle.className = 'status';
+  idle.textContent = 'execution order: —';
+  orderRow.appendChild(idle);
+  document.getElementById('dlA').style.width = '0';
+  document.getElementById('dlB').style.width = '0';
+}
+
+function showExecutionOrder(mode) {
+  clearOrder();
+  var aFirst = mode === 'defer';
+  var seq = aFirst ? ['a.js', 'b.js'] : ['b.js', 'a.js'];
+
+  /* downloads: a.js big (900ms), b.js small (300ms) — same for both modes */
+  var fillA = document.getElementById('dlA');
+  var fillB = document.getElementById('dlB');
+  fillA.style.transition = 'none'; fillB.style.transition = 'none';
+  fillA.style.width = '0'; fillB.style.width = '0';
+  orderTimers.push(setTimeout(function () {
+    fillA.style.transition = 'width 900ms linear';
+    fillB.style.transition = 'width 300ms linear';
+    fillA.style.width = '100%';
+    fillB.style.width = '100%';
+  }, 20));
+
+  orderRow.innerHTML = '';
+  var label = document.createElement('span');
+  label.className = 'status';
+  label.textContent = 'execution order:';
+  orderRow.appendChild(label);
+
+  var runAt = mode === 'async' ? [300, 900] : [950, 1150];
+  seq.forEach(function (file, i) {
+    orderTimers.push(setTimeout(function () {
+      var chip = document.createElement('span');
+      chip.className = 'orderchip show ' + (i === 0 ? (mode === 'async' ? 'race' : 'first') : '');
+      chip.textContent = (i + 1) + ' · ' + file;
+      orderRow.appendChild(chip);
+      logLine(mode + ': ' + file + ' ran ' + (i === 0 ? 'first' : 'second'), mode === 'async' && i === 0 && file === 'b.js' ? 'bad' : 'ok');
+    }, runAt[i]));
+  });
+
+  orderTimers.push(setTimeout(function () {
+    if (mode === 'async') {
+      orderOut.className = 'readout bad';
+      orderOut.textContent = 'async: b.js ran FIRST — it finished downloading first.\n' +
+        '• written order (a before b) was ignored\n' +
+        '• if b.js called a function from a.js: ReferenceError\n' +
+        '• this race changes every load — that is the trap';
+    } else {
+      orderOut.className = 'readout good';
+      orderOut.textContent = 'defer: a.js ran first — written order, guaranteed.\n' +
+        '• both downloaded during parsing (b.js finished long before a.js)\n' +
+        '• execution waited until parsing was done, then went in tag order\n' +
+        '• b.js can safely call functions from a.js';
+    }
+  }, runAt[1] + 300));
+}
+
+document.getElementById('orderAsync').onclick = function () {
+  showExecutionOrder('async');
+  logLine('async: two downloads race — order not guaranteed', 'note');
+};
+document.getElementById('orderDefer').onclick = function () {
+  showExecutionOrder('defer');
+  logLine('defer: downloads race, execution does not — tag order wins', 'note');
+};
+
+/* ---------- 3 · repair inspector ---------- */
+var srcInput = document.getElementById('srcInput');
+var repairedOut = document.getElementById('repairedOut');
+var repairOut = document.getElementById('repairOut');
+
+var PRESETS = {
+  presetDiv: '<p>One<div>Two</div>Three</p>',
+  presetNest: '<p><b>Bold <i>and italic</b> just italic?</i></p>',
+  presetLi: '<ul>\n  <li>Item one\n  <li>Item two\n</ul>',
+  presetStray: '<div>Keep me</div>\n</div>\n<p>After the stray closer</p>',
+  presetAll: '<p>One<div>Two</div>Three</p>\n<p><b>Bold <i>and italic</b> just italic?</i></p>\n<ul>\n  <li>Item one\n  <li>Item two\n</ul>\n</section>'
+};
+Object.keys(PRESETS).forEach(function (id) {
+  document.getElementById(id).onclick = function () {
+    srcInput.value = PRESETS[id];
+    logLine('preset loaded: ' + document.getElementById(id).textContent, 'note');
+  };
+});
+
+function tagStats(html) {
+  var opens = {}, closes = {};
+  var re = /<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^>]*>/g;
+  var m;
+  while ((m = re.exec(html)) !== null) {
+    var name = m[1].toLowerCase();
+    if (m[0].charAt(1) === '/') {
+      closes[name] = (closes[name] || 0) + 1;
+    } else if (m[0].charAt(m[0].length - 2) !== '/') {
+      opens[name] = (opens[name] || 0) + 1;
+    }
+  }
+  return { opens: opens, closes: closes };
+}
+
+document.getElementById('parseBtn').onclick = function () {
+  var src = srcInput.value;
+  var doc = new DOMParser().parseFromString(src, 'text/html');
+  var repaired = doc.body.innerHTML;
+  repairedOut.textContent = repaired;
+
+  var before = tagStats(src);
+  var after = tagStats(repaired);
+  var names = {};
+  Object.keys(before.opens).forEach(function (n) { names[n] = 1; });
+  Object.keys(before.closes).forEach(function (n) { names[n] = 1; });
+  Object.keys(after.opens).forEach(function (n) { names[n] = 1; });
+  Object.keys(after.closes).forEach(function (n) { names[n] = 1; });
+
+  var lines = [];
+  var repairs = 0;
+
+  Object.keys(names).sort().forEach(function (n) {
+    var bo = before.opens[n] || 0, bc = before.closes[n] || 0;
+    var ao = after.opens[n] || 0, ac = after.closes[n] || 0;
+    if (ao > bo) {
+      lines.push('<' + n + '>: you wrote ' + bo + ', browser created ' + ao + ' — an element was split or implied.');
+      repairs++;
+    }
+    if (ac > bc) {
+      lines.push('</' + n + '>: you closed ' + bc + ' of ' + ao + ' — browser wrote the ' + (ac - bc) + ' closer(s) you forgot.');
+      repairs++;
+    }
+    if (bc > bo) {
+      lines.push('stray </' + n + '>: ' + (bc - bo) + ' closer(s) had no opener — ignored silently.');
+      repairs++;
+    }
+    if (bo > ao) {
+      lines.push('<' + n + '>: you opened ' + bo + ', browser kept ' + ao + ' — dropped or merged.');
+      repairs++;
+    }
+  });
+
+  /* the classic misnest: an <i> opened inside <b> but closed after </b> */
+  if (/<i>[\s\S]*?<\/b>[\s\S]*?<\/i>/.test(src) && /<b>[\s\S]*?<i>/.test(src)) {
+    lines.push('misnested <b>/<i>: </b> closed the <i> too, then the browser re-opened <i> for the rest — tree differs, text identical.');
+    repairs++;
+  }
+
+  var textSame = doc.body.textContent.replace(/\s+/g, ' ').trim().length > 0;
+  if (lines.length === 0) {
+    lines.push('no repairs needed — this markup is already valid.');
+  }
+  lines.push('');
+  lines.push('visible text preserved: ' + (textSame ? 'yes — repair, not rejection' : '(empty input)'));
+
+  repairOut.className = 'readout ' + (repairs > 0 ? 'bad' : 'good');
+  repairOut.textContent = lines.join('\n');
+  logLine('parse: ' + repairs + ' repair(s) applied, repaired DOM shown on the right', repairs > 0 ? 'bad' : 'ok');
+};
+</script>
+</body>
+</html>

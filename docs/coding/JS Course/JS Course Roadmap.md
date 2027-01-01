@@ -154,25 +154,33 @@ Video 3. The ideas interviews and real apps actually use. **(Lectures written.)*
 - 7.1 The box the engine builds (execution context, two phases, lexical scoping)
 - 7.2 Closures (the remember-what-it-was-made-in rule, private state, configured factories)
 - 7.3 Closure projects (click limiter, toast notifications)
-- 7.4 The `this` keyword (call site decides, arrows borrow the written location)
-- 7.5 call / apply / bind (pin the receiver when the call site is wrong)
-- 7.6 User manager (form, validation, bind on submit, arrow `this` on remove)
-- 7.7 OOP (constructors, `new`, prototypes, classes, inheritance)
-- 7.8 How JavaScript runs (call stack, Web APIs, task queue, event loop)
-- 7.9 Async (callbacks → promises → microtasks → async/await)
-- 7.10 Fetch and the random-user card (four beats, `res.ok`, loading/error states)
-- 7.11 Phase 7 wrap (the walk back + Q&A)
+- 7.4 Currying (the factory trick generalized: functions configured by their inputs)
+- 7.5 Memoization (a closure that hides a cache; speed vs memory, honestly)
+- 7.6 The `this` keyword (call site decides, arrows borrow the written location)
+- 7.7 call / apply / bind (pin the receiver when the call site is wrong)
+- 7.8 User manager (form, validation, bind on submit, arrow `this` on remove)
+- 7.9 OOP (constructors, `new`, prototypes, classes, inheritance)
+- 7.10 How JavaScript runs (call stack, Web APIs, task queue, event loop)
+- 7.11 Error handling (throw, try/catch/finally, propagation, recovery)
+- 7.12 Async (callbacks → promises → microtasks → async/await)
+- 7.13 Promise combinators (`all`, `allSettled`, `race`, `any`)
+- 7.14 Fetch and the random-user card (four beats, `res.ok`, loading/error states)
+- 7.15 Phase 7 wrap (the walk back + Q&A)
 
 ## Phase 8 — Engineer Mindset
 
 Video 4. College code vs product code. **(Lectures written.)**
 
 - 8.1 Design patterns (module, revealing module, factory, observer)
-- 8.2 Performance (debounce, throttle, lazy load, code splitting)
-- 8.3 DOM performance & memory leaks
-- 8.4 Separation of concerns & custom `map`
-- 8.5 Call stack, Web APIs, event loop
-- 8.6 Interview prep & site performance wrap-up
+- 8.2 Modules import / export (named vs default, `type="module"`, dynamic `import()`)
+- 8.3 Performance (debounce, throttle, lazy load, code splitting)
+- 8.4 DOM performance & memory leaks
+- 8.5 WeakMap & WeakSet (weak keys, hidden data, no leaks)
+- 8.6 Separation of concerns & custom `map`
+- 8.7 Call stack, Web APIs, event loop
+- 8.8 Generators & yield (pause mid-function, lazy sequences)
+- 8.9 Symbol (a primitive that is its own identity)
+- 8.10 Interview prep & site performance wrap-up
 
 ---
 
@@ -180,7 +188,7 @@ Video 4. College code vs product code. **(Lectures written.)**
 
 - Not the old interview-first phase list (that lives under **JavaScript** until it is removed).
 - Not a React or backend course — those are separate subjects.
-- Not optional deep-dives the four-part course never taught (currying, WeakMap, generators, etc.). Those can come later as extras if needed.
+- Not optional deep-dives beyond the syllabus (Proxy, Reflect, the iterator protocol) — those can come later as extras if needed. Currying, memoization, generators, WeakMap and Symbol now have their own lectures (7.4, 7.5, 8.5, 8.8, 8.9).
 
 ## What Carries Over
 

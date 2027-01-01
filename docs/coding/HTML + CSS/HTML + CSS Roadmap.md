@@ -61,7 +61,7 @@ HTML + CSS
 │   ├── 2.5 Input Form Attributes
 │   └── 2.6 Accessibility
 │
-├── Module 4 — HTML Media & APIs
+├── Module 4 — HTML Media, APIs & Interactive Elements
 │   ├── 4.0 Media
 │   ├── 4.1 Video
 │   ├── 4.2 Audio

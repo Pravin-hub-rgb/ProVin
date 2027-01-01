@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Module 1 — The eleven SEO signals lab</title>
+<meta name="claude:search" content="Interactive Module 1 1.20 SEO lab: type a real title and meta description and watch the live search-result preview cut them at 50-60 and 150-160 characters, toggle all eleven SEO signals on and off to see what the engine loses, watch one canonical link collapse three duplicate URLs into a single index entry, and switch JSON-LD structured data on to turn a plain result into a rich result with a labelled price.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible,.sig:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.panel{display:none}.panel.on{display:block}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+pre{margin:0 0 12px;padding:12px 14px;background:var(--code);border-left:4px solid var(--hl);border-radius:4px;overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.fields{display:grid;gap:10px;margin:10px 0}
+.fields label{display:grid;gap:4px;font-size:13.5px;color:var(--mute)}
+.fields input,.fields textarea{font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
+.counters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.pill{font:13px/1.2 "JetBrains Mono",ui-monospace,monospace;border-radius:999px;padding:5px 11px;border:1.5px solid var(--line);background:var(--card)}
+.pill.good{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.pill.bad{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.serp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.serpUrl{font-size:13px;color:var(--mute);margin-bottom:4px}
+.serpTitle{font-size:19px;line-height:1.3;color:#1a0dab;margin-bottom:4px}
+:root[data-theme="dark"] .serpTitle{color:#8ab4f8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .serpTitle{color:#8ab4f8}}
+.serpDesc{font-size:14px;color:var(--mute);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px;margin:10px 0}
+.sig{text-align:left;font:inherit;font-size:13.5px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer}
+.sig b{display:block;font-size:13px;margin-bottom:2px}
+.sig span{color:var(--mute);font-size:12.5px;line-height:1.4}
+.sig.on{border-color:var(--ok);background:var(--okbg)}
+.sig.on span{color:var(--ok)}
+.sig:not(.on){border-color:var(--bad);background:var(--badbg)}
+.sig:not(.on) span{color:var(--bad)}
+.urls{display:grid;gap:8px;margin:10px 0}
+.url{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13.5px}
+.url code{font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;word-break:break-all}
+.tag{margin-left:auto;font:12px/1.2 "JetBrains Mono",ui-monospace,monospace;border-radius:999px;padding:3px 9px;border:1.5px solid var(--line);background:var(--code);color:var(--mute)}
+.tag.pref{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.tag.dup{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.tag.fold{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.rich{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.richHead{font-size:17px;line-height:1.3;color:#1a0dab}
+:root[data-theme="dark"] .richHead{color:#8ab4f8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .richHead{color:#8ab4f8}}
+.richPrice{font-size:15px;margin-top:6px;font-weight:600}
+.richStars{color:#b06000;font-size:13.5px}
+:root[data-theme="dark"] .richStars{color:#f0b429}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .richStars{color:#f0b429}}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px}
+.readout.good{border-color:var(--ok);background:var(--okbg)}
+.readout.bad{border-color:var(--bad);background:var(--badbg)}
+.foot{color:var(--mute);font-size:13.5px;margin-top:12px;max-width:64ch}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:140px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>The eleven SEO signals lab</h1>
+<p class="sub">SEO is eleven small bits of HTML that tell search engines what a page is about. Type a real title and description and watch the result preview cut them, switch signals off to see what the engine loses, then watch one canonical link and one JSON-LD block do their jobs.</p>
+
+<div class="bar"><div class="chips" id="chips">
+<button class="chip" aria-pressed="true" data-panel="serp">1 · SERP preview</button>
+<button class="chip" aria-pressed="false" data-panel="signals">2 · Eleven signals</button>
+<button class="chip" aria-pressed="false" data-panel="canonical">3 · Canonical</button>
+<button class="chip" aria-pressed="false" data-panel="jsonld">4 · JSON-LD</button>
+</div></div>
+
+<!-- 1 · SERP PREVIEW -->
+<section class="panel on" data-panel="serp">
+<h2>Step 1: the two lines Google actually shows</h2>
+<p class="hint">The engine cuts the title at roughly 60 characters and the description at roughly 160. Everything past the cut is invisible to the searcher — edit the fields and watch the preview truncate live.</p>
+<div class="fields">
+<label>Title tag <code>&lt;title&gt;</code>
+<input id="serpTitle" type="text" value="Learn HTML Basics Online — Free Beginner Course 2026">
+</label>
+<label>Meta description <code>content="..."</code>
+<textarea id="serpDesc" rows="2">A beginner-friendly HTML course covering tags, elements, attributes, semantic markup and SEO signals. Free lessons with no signup required — start learning today.</textarea>
+</label>
+</div>
+<div class="counters">
+<span class="pill" id="titleCount">—</span>
+<span class="pill" id="descCount">—</span>
+</div>
+<div class="serp">
+<div class="serpUrl">example.com › courses › html-basics</div>
+<div class="serpTitle" id="serpTitleOut"></div>
+<div class="serpDesc" id="serpDescOut"></div>
+</div>
+<div class="btnrow">
+<button class="btn" id="presetGood">Good example</button>
+<button class="btn" id="presetLong">Title too long</button>
+<button class="btn" id="presetStuff">Keyword stuffing</button>
+<button class="btn" id="presetUntitled">"Untitled"</button>
+</div>
+<p class="foot">Both fields should be unique per page and contain the main keyword naturally. The description never ranks a page on its own — it earns the click. "Untitled" wastes the single most important slot you have.</p>
+</section>
+
+<!-- 2 · ELEVEN SIGNALS -->
+<section class="panel" data-panel="signals">
+<h2>Step 2: eleven signals, one page</h2>
+<p class="hint">Every signal is a small piece of HTML that hands the engine a fact it would otherwise have to guess. Click any card to switch that signal off and read what is lost.</p>
+<div class="grid" id="signalGrid">
+<button class="sig on" data-sig="title" data-off="Engine guesses the topic — &quot;Untitled&quot; wastes the most important slot."><b>1 · Title tag</b><span>blue link + tab, the top on-page signal</span></button>
+<button class="sig on" data-sig="meta description" data-off="The engine writes the grey snippet for you — usually from random page text."><b>2 · Meta description</b><span>the grey snippet that earns the click</span></button>
+<button class="sig on" data-sig="heading hierarchy" data-off="No outline — the engine reads a flat wall of text."><b>3 · Headings</b><span>one h1, then h2-h6 in order</span></button>
+<button class="sig on" data-sig="semantic HTML" data-off="Structure hidden in &lt;div&gt;s — main content vs boilerplate becomes a guess."><b>4 · Semantic HTML</b><span>main, nav, article stated directly</span></button>
+<button class="sig on" data-sig="alt text" data-off="Images invisible to image search and to screen readers."><b>5 · Alt text</b><span>images described in words</span></button>
+<button class="sig on" data-sig="link text" data-off="Links say &quot;click here&quot; — the destination stays a mystery."><b>6 · Link text</b><span>anchor words that stand alone</span></button>
+<button class="sig on" data-sig="canonical" data-off="Duplicate URLs compete with each other; ranking signals split every which way."><b>7 · Canonical</b><span>the preferred URL for one page</span></button>
+<button class="sig on" data-sig="Open Graph" data-off="Social shares come out blank — fewer clicks from every share."><b>8 · Open Graph</b><span>how the card looks when shared</span></button>
+<button class="sig on" data-sig="robots meta" data-off="Every page indexed — admin and thank-you pages leak into results."><b>9 · Robots meta</b><span>index / noindex, follow / nofollow</span></button>
+<button class="sig on" data-sig="JSON-LD" data-off="Facts stay unlabeled — &quot;1500&quot; could mean anything, so no rich result."><b>10 · JSON-LD</b><span>labelled facts, rich results</span></button>
+<button class="sig on" data-sig="sitemap and robots.txt" data-off="Deep pages and brand-new pages may never be discovered."><b>11 · Sitemap + robots.txt</b><span>the map and the no-entry signs</span></button>
+</div>
+<div class="readout good" id="signalOut">11/11 — every signal on: the engine reads this page cleanly.</div>
+<p class="foot">The engine never sees your intent, only your HTML. Each missing signal is one more fact it has to guess — and a guess is usually wrong.</p>
+</section>
+
+<!-- 3 · CANONICAL -->
+<section class="panel" data-panel="canonical">
+<h2>Step 3: three addresses, one page</h2>
+<p class="hint">The same product page is reachable three ways. Without a canonical the engine treats them as three separate pages; with one, all three fold into a single index entry.</p>
+<div class="urls" id="urlList">
+<div class="url"><code>https://shop.example.com/products/running-shoes/</code><span class="tag pref" id="tagA">preferred</span></div>
+<div class="url"><code>https://shop.example.com/products/running-shoes</code><span class="tag dup" id="tagB">duplicate</span></div>
+<div class="url"><code>http://shop.example.com/products/running-shoes/?ref=home</code><span class="tag dup" id="tagC">duplicate</span></div>
+</div>
+<div class="btnrow">
+<button class="btn" id="canOff">No canonical</button>
+<button class="btn" id="canOn">Add &lt;link rel="canonical"&gt;</button>
+</div>
+<div class="readout" id="canOut">— pick a state —</div>
+<p class="foot">Think of three phone numbers for one shop: calls scatter until a note says "all calls go here." The canonical is that note — it stops the copies competing with each other and lands every ranking signal on the URL you chose.</p>
+</section>
+
+<!-- 4 · JSON-LD -->
+<section class="panel" data-panel="jsonld">
+<h2>Step 4: label your facts</h2>
+<p class="hint">Structured data is a small JSON block with labels. The label is the point: without it "1500" is just a number floating on the page; with it, the engine knows the number is a price.</p>
+<pre>&lt;script type="application/ld+json"&gt;
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Runner Pro Shoes",
+  "price": "1500",
+  "priceCurrency": "INR",
+  "aggregateRating": { "@type": "AggregateRating",
+                       "ratingValue": "4.5", "reviewCount": "128" }
+}
+&lt;/script&gt;</pre>
+<div class="btnrow">
+<button class="btn" id="ldOff">Without JSON-LD</button>
+<button class="btn" id="ldOn">With JSON-LD</button>
+</div>
+<div class="rich" id="ldPreview">
+<div class="serpUrl">example.com › products › runner-pro</div>
+<div class="richHead" id="ldHead">Runner Pro Shoes — Buy Online</div>
+<div class="serpDesc" id="ldBody">Lightweight running shoes with cushioned sole. Free shipping on orders over ₹999.</div>
+<div class="richPrice" id="ldExtra" hidden></div>
+</div>
+<div class="readout" id="ldOut">— pick a state —</div>
+<p class="foot">Same page, same ranking — but the labelled version earns a rich result: price, stock and stars pulled straight out of your JSON-LD. Always validate with Google's Rich Results Test before shipping.</p>
+</section>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+var logBox = document.getElementById('log');
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 60) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ---------- panel switching ---------- */
+var chips = Array.prototype.slice.call(document.querySelectorAll('#chips .chip'));
+var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+chips.forEach(function (c) {
+  c.onclick = function () {
+    chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+    panels.forEach(function (p) {
+      p.classList.toggle('on', p.getAttribute('data-panel') === c.getAttribute('data-panel'));
+    });
+  };
+});
+
+/* ---------- 1 · SERP preview ---------- */
+var serpTitle = document.getElementById('serpTitle');
+var serpDesc = document.getElementById('serpDesc');
+var TITLE_MIN = 50, TITLE_MAX = 60, DESC_MIN = 150, DESC_MAX = 160;
+
+function renderSerp() {
+  var t = serpTitle.value;
+  var d = serpDesc.value;
+  document.getElementById('serpTitleOut').textContent = t ? (t.length > TITLE_MAX ? t.slice(0, TITLE_MAX) + '…' : t) : '(no title — the engine will invent one)';
+  document.getElementById('serpDescOut').textContent = d ? (d.length > DESC_MAX ? d.slice(0, DESC_MAX) + '…' : d) : '(no description — the engine pulls random page text)';
+
+  var tPill = document.getElementById('titleCount');
+  tPill.textContent = 'title: ' + t.length + ' chars' + (t.length > TITLE_MAX ? ' — cut at ~60' : (t.length < TITLE_MIN ? ' — room you are wasting' : ' — sits fully in the results'));
+  tPill.className = 'pill ' + (t.length >= TITLE_MIN && t.length <= TITLE_MAX ? 'good' : 'bad');
+
+  var dPill = document.getElementById('descCount');
+  dPill.textContent = 'description: ' + d.length + ' chars' + (d.length > DESC_MAX ? ' — cut at ~160' : (d.length < DESC_MIN ? ' — room left' : ' — sits fully in the results'));
+  dPill.className = 'pill ' + (d.length >= DESC_MIN && d.length <= DESC_MAX ? 'good' : 'bad');
+}
+serpTitle.oninput = renderSerp;
+serpDesc.oninput = renderSerp;
+
+function setPreset(name, title, desc) {
+  serpTitle.value = title;
+  serpDesc.value = desc;
+  renderSerp();
+  logLine('preset "' + name + '": title ' + title.length + ' chars, description ' + desc.length + ' chars',
+    title.length >= TITLE_MIN && title.length <= TITLE_MAX ? 'ok' : 'bad');
+}
+document.getElementById('presetGood').onclick = function () {
+  setPreset('good', 'Learn HTML Basics Online — Free Beginner Course 2026',
+    'A beginner-friendly HTML course covering tags, elements, attributes, semantic markup and SEO signals. Free lessons with no signup required — start learning today.');
+};
+document.getElementById('presetLong').onclick = function () {
+  setPreset('title too long', 'Learn HTML Basics, CSS Basics, JavaScript Basics and Everything Web Development — The Most Complete Free Beginner Course Online',
+    'A beginner-friendly HTML course covering tags, elements, attributes, semantic markup and SEO signals. Free lessons with no signup required — start learning today.');
+};
+document.getElementById('presetStuff').onclick = function () {
+  setPreset('keyword stuffing', 'HTML Course Learn HTML HTML Tags HTML Elements Free HTML Course',
+    'Learn HTML with our HTML course. HTML tags, HTML elements, HTML attributes — the best HTML tutorial for HTML beginners.');
+};
+document.getElementById('presetUntitled').onclick = function () {
+  setPreset('untitled', 'Untitled', '');
+};
+renderSerp();
+
+/* ---------- 2 · eleven signals ---------- */
+var sigCards = Array.prototype.slice.call(document.querySelectorAll('#signalGrid .sig'));
+function renderSignals() {
+  var off = sigCards.filter(function (c) { return !c.classList.contains('on'); });
+  var out = document.getElementById('signalOut');
+  if (off.length === 0) {
+    out.className = 'readout good';
+    out.textContent = '11/11 — every signal on: the engine reads this page cleanly.';
+    return;
+  }
+  out.className = 'readout bad';
+  out.textContent = (11 - off.length) + '/11 — missing: ' + off.map(function (c) { return c.getAttribute('data-sig'); }).join(', ') + '\n' +
+    off.map(function (c) { return '• ' + c.getAttribute('data-sig') + ' — ' + c.getAttribute('data-off'); }).join('\n');
+}
+sigCards.forEach(function (c) {
+  c.onclick = function () {
+    c.classList.toggle('on');
+    var on = c.classList.contains('on');
+    logLine('signal ' + c.getAttribute('data-sig') + ' switched ' + (on ? 'on' : 'off'), on ? 'ok' : 'bad');
+    renderSignals();
+  };
+});
+
+/* ---------- 3 · canonical ---------- */
+var canOut = document.getElementById('canOut');
+document.getElementById('canOff').onclick = function () {
+  document.getElementById('tagA').className = 'tag pref';
+  document.getElementById('tagA').textContent = 'preferred';
+  document.getElementById('tagB').className = 'tag dup';
+  document.getElementById('tagB').textContent = 'duplicate';
+  document.getElementById('tagC').className = 'tag dup';
+  document.getElementById('tagC').textContent = 'duplicate';
+  canOut.className = 'readout bad';
+  canOut.textContent = 'no canonical: 3 separate pages in the index\n• ranking signals split three ways\n• the engine may rank a copy you did not choose\n• slash / no-slash / ?ref=home all compete';
+  logLine('canonical off: 3 index entries, signals split', 'bad');
+};
+document.getElementById('canOn').onclick = function () {
+  document.getElementById('tagA').className = 'tag pref';
+  document.getElementById('tagA').textContent = 'canonical target';
+  document.getElementById('tagB').className = 'tag fold';
+  document.getElementById('tagB').textContent = '→ folds into preferred';
+  document.getElementById('tagC').className = 'tag fold';
+  document.getElementById('tagC').textContent = '→ folds into preferred';
+  canOut.className = 'readout good';
+  canOut.textContent = 'canonical added: 1 page in the index\n• all three URLs point at the preferred one\n• every ranking signal lands on that URL\n• no duplicate-content confusion';
+  logLine('canonical on: 3 URLs consolidate to 1 index entry', 'ok');
+};
+
+/* ---------- 4 · JSON-LD ---------- */
+var ldOut = document.getElementById('ldOut');
+var ldExtra = document.getElementById('ldExtra');
+document.getElementById('ldOff').onclick = function () {
+  ldExtra.hidden = true;
+  ldOut.className = 'readout bad';
+  ldOut.textContent = 'no structured data: the engine sees plain text\n• "1500" on the page could be anything\n• no price, no stars, no stock in the result\n• plain blue link only';
+  logLine('jsonld off: facts unlabeled, plain result', 'bad');
+};
+document.getElementById('ldOn').onclick = function () {
+  ldExtra.hidden = false;
+  ldExtra.innerHTML = '₹1,500 · In stock · <span class="richStars">★★★★☆ 4.5 (128 reviews)</span>';
+  ldOut.className = 'readout good';
+  ldOut.textContent = 'structured data on: labels read by the engine\n• @type Product + price: "1500" is a price in INR\n• aggregateRating: stars earned from real reviews\n• rich result instead of a plain link';
+  logLine('jsonld on: 1500 labeled as price, rich result unlocked', 'ok');
+};
+</script>
+</body>
+</html>

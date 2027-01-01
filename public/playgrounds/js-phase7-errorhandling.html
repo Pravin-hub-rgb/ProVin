@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 7 — Error handling lab</title>
+<meta name="claude:search" content="Interactive Phase 7 error handling lab: watch a thrown error travel up an outer-middle-inner call stack with a catch at the top and as a real uncaught error with no catch, run try/catch/finally through its three exit paths (no error, thrown error, early return) with every step logged, compare a JSON.parse that recovers with a logged fallback against an empty catch that swallows the failure, and predict the output of a try/catch/finally snippet before revealing it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.step{font:12.5px/1.2 "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:4px 10px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+pre{margin:0 0 12px;padding:12px 14px;background:var(--code);border-left:4px solid var(--hl);border-radius:4px;overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px;max-height:260px;overflow:auto}
+.readout.good{border-color:var(--ok);background:var(--okbg)}
+.readout.bad{border-color:var(--bad);background:var(--badbg)}
+.console{background:#0f1626;border-radius:8px;padding:10px 12px;min-height:120px;max-height:300px;overflow:auto;font:13.5px/1.8 "JetBrains Mono",ui-monospace,monospace;color:#dfe7f7}
+.cl{display:block;white-space:pre-wrap}
+.cl.enter{color:#9fe8c6}.cl.prop{color:#ffe45c}.cl.err{color:#ff8aa0}.cl.ok{color:#8fb3ff}.cl.mute{color:#9aa8c4}
+.foot{color:var(--mute);font-size:13.5px;margin-top:12px;max-width:64ch}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--mute);margin:0 0 4px}
+.field input[type=text]{font:14px/1.3 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+fieldset.opts{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--card)}
+fieldset.opts legend{font-size:14px;color:var(--mute);padding:0 6px}
+.opts label{display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:14.5px;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;margin:0 0 8px;background:var(--code)}
+.opts label:last-child{margin-bottom:0}
+.opts label.on{border-color:var(--ink)}
+.opts input{margin-top:4px;accent-color:var(--ink)}
+.opts input:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:200px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}.logline.ev{color:#3563d6}
+@media (prefers-color-scheme:dark){.logline.ev{color:#8fb3ff}}
+</style>
+</head>
+<body>
+<main>
+<h1>Error handling lab</h1>
+<p class="sub">Four labs in one page: an error walking up a three-frame call stack with and without a catch, the same <code>try/catch/finally</code> run through its three exit paths, a <code>JSON.parse</code> that recovers out loud versus one that swallows the failure, and a snippet you predict before the answer is revealed. Every action writes a timestamped line to the event log at the bottom.</p>
+
+<div class="steps" id="steps">
+<span class="step">1 · throw &amp; propagation</span>
+<span class="step">2 · try/catch/finally</span>
+<span class="step">3 · recover vs swallow</span>
+<span class="step">4 · predict first</span>
+</div>
+
+<div class="stage">
+<h2>Throw and propagation: watch the error climb</h2>
+<p class="hint"><code>inner()</code> throws. Nothing between <code>inner</code> and the top of the chain handles it, so the error travels frame by frame — <code>inner</code> pops, <code>middle</code> pops, <code>outer</code> pops — until either a <code>catch</code> takes it or it escapes entirely. Run both versions and compare where the walk stops.</p>
+<pre>function inner()  { throw new Error('quota exceeded'); }
+function middle() { inner(); }   // no try here
+function outer()  { middle(); }  // no try here either
+
+// run 1: outer() wraps middle() in try/catch/finally
+// run 2: the chain exactly as written - no catch anywhere
+outer();</pre>
+<div class="btnrow">
+<button class="btn primary" id="runCaught">&#9654; Run: catch at the top</button>
+<button class="btn" id="runUncaught">&#9654; Run: no catch anywhere</button>
+</div>
+<div class="console" id="stackLog"><span class="cl mute">— press Run —</span></div>
+<p class="foot">A throw never stops halfway: every frame without a <code>catch</code> pops and hands the error to its caller. The first run stops at <code>outer</code>'s catch, and <code>outer</code> keeps running after its <code>finally</code>. The second run has no catch anywhere, so all three frames pop and the error escapes — the code after <code>outer()</code> never runs. That second run is a genuine uncaught error: this page only listens for the window <code>error</code> event so the console-style text appears in the panel above, not just in DevTools.</p>
+</div>
+
+<div class="stage">
+<h2>try / catch / finally: three exits, one finally</h2>
+<p class="hint">The same function, three inputs. Each run logs every step to the event log and rebuilds the order line in the readout — the words <code>try entered</code>, <code>error thrown</code>, <code>catch handled</code> and <code>finally ran</code> appear exactly as the code reaches them. Whatever you pick, <code>finally</code> is in the order; the only question is what happens around it. (<code>step()</code> below is this lab's logger — in real code those calls would be <code>console.log</code> or your own reporting.)</p>
+<pre>function demo(mode) {
+  try {
+    step('try entered');
+    if (mode === 'error') throw new Error('disk full');
+    if (mode === 'early') return 'early';   // leaving from inside try
+    step('try finished');
+    return 'done';
+  } catch (err) {
+    step('catch handled', err.message);
+    return 'fallback';
+  } finally {
+    step('finally ran');
+  }
+}</pre>
+<div class="btnrow">
+<button class="btn" id="runClean">Run: no error</button>
+<button class="btn" id="runError">Run: error in try</button>
+<button class="btn" id="runEarly">Run: early return in try</button>
+</div>
+<div class="readout" id="finallyOut">Pick a scenario above — each run prints its step order here.</div>
+<p class="foot">No error: <code>try</code> finishes, <code>catch</code> is skipped, <code>finally</code> runs anyway. Thrown error: the jump to <code>catch</code> happens first, then <code>finally</code> still runs. Early return: the value is decided inside <code>try</code>, the exit pauses, <code>finally</code> runs, and only then does the function actually return — which is why <code>finally</code> is the right home for cleanup like hiding a loader or closing a connection, since it executes on all three paths. (A <code>finally</code> with its own <code>return</code> would even overwrite the value the other blocks decided; this lab does not do that here.)</p>
+</div>
+
+<div class="stage">
+<h2>Recover out loud, or swallow the error</h2>
+<p class="hint">Both versions parse the exact same input. The difference lives entirely inside <code>catch</code>: version A writes the failure to the log and hands the user working defaults, version B has an empty <code>catch</code> that lets the error disappear. Load an input, run each version, and watch what the event log does — or does not — record.</p>
+<pre>// version A - recover: record the failure, then fall back
+try {
+  settings = JSON.parse(raw);
+} catch (err) {
+  console.error(err.name, err.message, err.stack);   // written to the log
+  settings = { theme: 'light', lang: 'en' };          // the user keeps working
+}
+
+// version B - swallow: same try, empty catch
+try {
+  settings = JSON.parse(raw);
+} catch (err) { } // nothing written anywhere</pre>
+<label class="field">JSON input
+<input type="text" id="jsonInput" value='{"theme":"dark","lang":"en"}'>
+</label>
+<div class="btnrow">
+<button class="btn" id="jsonGood">Load valid JSON</button>
+<button class="btn" id="jsonBad">Load broken JSON</button>
+</div>
+<div class="btnrow">
+<button class="btn primary" id="runRecover">Run A: recover and log</button>
+<button class="btn" id="runSwallow">Run B: swallow silently</button>
+</div>
+<div class="readout" id="recoveryOut">Load an input, then run either version.</div>
+<p class="foot">Version A turns a cryptic crash into a recorded event plus a screen the user can still work with: <code>err.name</code>, <code>err.message</code> and <code>err.stack</code> go to the log, so a bug report has evidence. Version B produces the same broken screen with an empty log — nothing recorded, nothing to debug, and the next person to open the console has no idea why the settings vanished. An empty catch does not handle an error, it swallows it.</p>
+</div>
+
+<div class="stage">
+<h2>Predict first: where does finally land?</h2>
+<p class="hint">Read the snippet, pick what you think the console prints, then hit Reveal. No output appears before you choose — that is the predict-first rule.</p>
+<pre>function f() {
+  try {
+    throw new Error('x');
+  } catch (e) {
+    return 'caught';
+  } finally {
+    console.log('finally');
+  }
+}
+console.log(f());</pre>
+<div class="opts" id="predictOpts" role="group" aria-label="What does the console print?">
+<label><input type="radio" name="predict" value="a" data-label="finally then caught"><span><b>prints <code>finally</code>, then <code>caught</code></b> — the return in catch waits for finally</span></label>
+<label><input type="radio" name="predict" value="b" data-label="caught then finally"><span><b>prints <code>caught</code>, then <code>finally</code></b> — the return in catch happens first</span></label>
+<label><input type="radio" name="predict" value="c" data-label="caught only"><span><b>prints only <code>caught</code></b> — a return in catch skips finally</span></label>
+<label><input type="radio" name="predict" value="d" data-label="finally then undefined"><span><b>prints <code>finally</code>, then <code>undefined</code></b> — the return value gets lost</span></label>
+</div>
+<div class="btnrow">
+<button class="btn primary" id="revealBtn">Reveal</button>
+<button class="btn" id="predictReset">Reset</button>
+</div>
+<div class="readout" id="predictOut">Pick what you think the console prints, then hit Reveal.</div>
+<p class="foot">finally runs on every exit path — normal completion, thrown error, and early return alike. The value is decided inside <code>catch</code>, but the function still runs <code>finally</code> before it leaves, which is why the console shows <code>finally</code> first and <code>caught</code> second.</p>
+</div>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+/* ---------- shared console-style log (every line timestamped) ---------- */
+var logBox = document.getElementById('log');
+function stamp() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = '[' + stamp() + '] ' + msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 80) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ---------- helpers for the dark stage console ---------- */
+function consoleLine(el, cls, text) {
+  var span = document.createElement('span');
+  span.className = 'cl ' + cls;
+  span.textContent = text;
+  el.appendChild(span);
+  el.scrollTop = el.scrollHeight;
+}
+
+/* ================================================================
+   BEAT 1 - throw and propagation
+   The chain inner -> middle -> outer. Run 1 has a catch at the
+   top of outer(); run 2 has no catch at all, so the error really
+   escapes the click handler and the window "error" event renders
+   the console-style uncaught block.
+   ================================================================ */
+var stackEl = document.getElementById('stackLog');
+var uncaughtTarget = null;
+
+window.addEventListener('error', function (ev) {
+  if (!uncaughtTarget) return;
+  var el = uncaughtTarget;
+  uncaughtTarget = null;
+  var err = ev.error;
+  consoleLine(el, 'err', 'Uncaught ' + (err && err.name ? err.name + ': ' + err.message : ev.message));
+  if (err && err.stack) {
+    String(err.stack).split('\n').forEach(function (frame) {
+      var f = frame.trim();
+      if (f) consoleLine(el, 'mute', '    ' + f);
+    });
+  }
+  consoleLine(el, 'mute', 'No catch anywhere: inner, middle and outer all popped and the error escaped to the top.');
+  logLine('uncaught error reached the top: ' + (err ? err.name + ': ' + err.message : ev.message), 'bad');
+});
+
+function inner() {
+  consoleLine(stackEl, 'enter', 'inner()   frame 3 - top of the stack');
+  consoleLine(stackEl, 'err', 'throw new Error("quota exceeded") - inner() stops here');
+  logLine('inner(): throw new Error("quota exceeded")', 'bad');
+  throw new Error('quota exceeded');
+}
+
+function middle() {
+  consoleLine(stackEl, 'enter', 'middle()  frame 2 - calls inner()');
+  inner();
+  consoleLine(stackEl, 'mute', 'middle() resumes after inner() - never reached, inner() threw first');
+}
+
+function outer(withCatch) {
+  consoleLine(stackEl, 'enter', 'outer()   frame 1 - ' + (withCatch ? 'wraps the call in try/catch/finally' : 'plain call, no try anywhere'));
+  if (!withCatch) {
+    middle();
+    return;
+  }
+  try {
+    consoleLine(stackEl, 'enter', 'try { middle(); } entered');
+    middle();
+    consoleLine(stackEl, 'mute', 'line after middle() - skipped, the error unwound the stack first');
+  } catch (err) {
+    consoleLine(stackEl, 'prop', 'the error travelled inner -> middle -> outer; catch (err) stopped it');
+    consoleLine(stackEl, 'ok', 'caught: ' + err.name + ': ' + err.message);
+    logLine('outer(): caught ' + err.name + ': ' + err.message, 'ok');
+    if (err.stack) {
+      String(err.stack).split('\n').slice(1, 4).forEach(function (frame) {
+        var f = frame.trim();
+        if (f) consoleLine(stackEl, 'mute', '    ' + f);
+      });
+    }
+  } finally {
+    consoleLine(stackEl, 'ok', 'finally - runs whether or not an error was thrown');
+    logLine('outer(): finally ran after the catch', 'ok');
+  }
+}
+
+document.getElementById('runCaught').onclick = function () {
+  stackEl.innerHTML = '';
+  uncaughtTarget = null; // a pending uncaught display from run 2 is dropped
+  logLine('propagation run 1: outer -> middle -> inner with a catch at the top', 'ev');
+  try {
+    outer(true);
+    consoleLine(stackEl, 'ok', 'outer() returned normally - the failure never left the chain');
+  } catch (e) {
+    consoleLine(stackEl, 'err', 'lab safety net: ' + e.name + ': ' + e.message + ' (this line should not print)');
+  }
+};
+
+document.getElementById('runUncaught').onclick = function () {
+  stackEl.innerHTML = '';
+  logLine('propagation run 2: same chain, no catch anywhere - a real uncaught error', 'ev');
+  uncaughtTarget = stackEl;
+  outer(false); // the throw leaves this handler on purpose; the error event below prints the rest
+  // Do NOT clear uncaughtTarget here: the window "error" event fires
+  // asynchronously, after this synchronous code has finished.
+};
+
+/* ================================================================
+   BEAT 2 - try/catch/finally through its three exit paths
+   ================================================================ */
+var finallyOut = document.getElementById('finallyOut');
+
+function runFinally(mode) {
+  var label = mode === 'error' ? 'error thrown inside try'
+            : mode === 'early' ? 'return from inside try'
+            : 'no error at all';
+  finallyOut.className = 'readout';
+  finallyOut.textContent = 'running: ' + label + ' ...';
+  logLine('finally scenario: ' + label, 'ev');
+
+  var order = [];
+  function step(short, detail, kind) {
+    order.push(short);
+    logLine('  ' + short + (detail ? ': ' + detail : ''), kind);
+  }
+
+  function demo() {
+    try {
+      step('try entered', '', 'note');
+      if (mode === 'error') {
+        step('error thrown', 'new Error("disk full")', 'bad');
+        throw new Error('disk full');
+      }
+      if (mode === 'early') {
+        step('returned from try', 'the value is decided but the function has not left yet', 'note');
+        return 'early';
+      }
+      step('try finished', 'no error, so catch will be skipped', 'ok');
+      return 'done';
+    } catch (err) {
+      step('catch handled', err.name + ': ' + err.message, 'bad');
+      return 'fallback';
+    } finally {
+      step('finally ran', 'cleanup before the function actually leaves', 'ok');
+    }
+  }
+
+  var result = demo();
+  order.push('returned ' + JSON.stringify(result));
+  logLine('  -> demo() returned ' + JSON.stringify(result), 'ev');
+
+  var extra = mode === 'early'
+    ? 'The return inside try was decided first, but finally still ran before the function handed the value back.'
+    : mode === 'error'
+      ? 'catch handled the failure, then finally ran anyway - it is not optional.'
+      : 'No error, so catch was skipped - finally ran anyway.';
+  finallyOut.textContent = [
+    'scenario: ' + label,
+    '',
+    order.join(' -> '),
+    '',
+    extra
+  ].join('\n');
+}
+
+document.getElementById('runClean').onclick = function () { runFinally('clean'); };
+document.getElementById('runError').onclick = function () { runFinally('error'); };
+document.getElementById('runEarly').onclick = function () { runFinally('early'); };
+
+/* ================================================================
+   BEAT 3 - recovery vs swallowing
+   ================================================================ */
+var jsonIn = document.getElementById('jsonInput');
+var recOut = document.getElementById('recoveryOut');
+var GOOD_JSON = '{"theme":"dark","lang":"en"}';
+var BAD_JSON = '{"theme":"dark",,}';
+
+document.getElementById('jsonGood').onclick = function () {
+  jsonIn.value = GOOD_JSON;
+  logLine('input set to valid JSON: ' + GOOD_JSON, 'note');
+};
+document.getElementById('jsonBad').onclick = function () {
+  jsonIn.value = BAD_JSON;
+  logLine('input set to broken JSON: ' + BAD_JSON, 'note');
+};
+
+function renderRecovery(settings, mode) {
+  var lines = ['input: ' + jsonIn.value];
+  if (settings === undefined) {
+    lines.push('app state: undefined - the catch did nothing with the error');
+    lines.push('user sees: an empty settings panel, theme and language missing');
+    lines.push('log shows: nothing about the failure - there is nothing to debug from');
+    lines.push('compare: the recover run would have written err.name/err.message and used defaults');
+    recOut.className = 'readout bad';
+  } else if (settings.fallback) {
+    lines.push('app state: ' + JSON.stringify(settings));
+    lines.push('user sees: working defaults plus a "could not read your settings" note');
+    lines.push('log shows: err.name, err.message and err.stack were written above - a bug report has evidence');
+    recOut.className = 'readout good';
+  } else {
+    lines.push('app state: ' + JSON.stringify(settings));
+    lines.push('user sees: their real settings');
+    lines.push('log shows: the parse succeeded - nothing needed catching' +
+      (mode === 'swallow' ? ' (the empty catch stayed empty)' : ''));
+    recOut.className = 'readout good';
+  }
+  recOut.textContent = lines.join('\n');
+}
+
+document.getElementById('runRecover').onclick = function () {
+  var raw = jsonIn.value;
+  logLine('recover run: JSON.parse(' + JSON.stringify(raw) + ')', 'ev');
+  var settings;
+  try {
+    settings = JSON.parse(raw);
+    logLine('JSON.parse succeeded -> ' + JSON.stringify(settings), 'ok');
+  } catch (err) {
+    logLine('catch: ' + err.name + ': ' + err.message, 'bad');
+    if (err.stack) {
+      String(err.stack).split('\n').slice(1).forEach(function (frame) {
+        var f = frame.trim();
+        if (f) logLine('  ' + f, 'mute');
+      });
+    }
+    logLine('recovery: the details are recorded, then a default the user can still use', 'note');
+    settings = { theme: 'light', lang: 'en', fallback: true };
+  }
+  renderRecovery(settings, 'recover');
+};
+
+document.getElementById('runSwallow').onclick = function () {
+  var raw = jsonIn.value;
+  logLine('swallow run: same input, catch with nothing in it', 'ev');
+  var settings;
+  try {
+    settings = JSON.parse(raw);
+    logLine('JSON.parse succeeded -> ' + JSON.stringify(settings), 'ok');
+  } catch (err) {
+    /* empty catch: the error disappears without a trace */
+  }
+  if (settings === undefined) {
+    logLine('the catch wrote nothing - the error left no trace in the log', 'bad');
+    logLine('the app reads settings.theme off undefined: broken screen, empty log', 'bad');
+  }
+  renderRecovery(settings, 'swallow');
+};
+
+/* ================================================================
+   BEAT 4 - predict first, then reveal
+   ================================================================ */
+var predictOut = document.getElementById('predictOut');
+var ANSWER = 'a';
+var ACTUAL = 'The console prints:\n  finally\n  caught';
+var EXPLAIN = {
+  a: 'Right. catch decides the return value, but the function does not leave yet: finally runs during the exit, prints "finally", and only then does f() hand "caught" back to the console.log outside.',
+  b: 'Not this order. The return expression is evaluated first, but the function still owes finally a turn before it exits - so "finally" prints first.',
+  c: 'finally is not skipped by a return. It runs on every path: normal completion, thrown error and early return alike.',
+  d: 'The return value is not lost - f() really does return "caught". finally simply prints before the outer console.log gets to show it.'
+};
+
+function clearPrediction() {
+  Array.prototype.slice.call(document.querySelectorAll('#predictOpts input')).forEach(function (input) {
+    input.checked = false;
+  });
+  Array.prototype.slice.call(document.querySelectorAll('#predictOpts label')).forEach(function (lbl) {
+    lbl.classList.remove('on');
+  });
+}
+
+Array.prototype.slice.call(document.querySelectorAll('#predictOpts input')).forEach(function (input) {
+  input.addEventListener('change', function () {
+    Array.prototype.slice.call(document.querySelectorAll('#predictOpts label')).forEach(function (lbl) {
+      lbl.classList.toggle('on', lbl.querySelector('input').checked);
+    });
+    logLine('prediction picked: ' + input.getAttribute('data-label'), 'note');
+  });
+});
+
+document.getElementById('revealBtn').onclick = function () {
+  var picked = document.querySelector('input[name="predict"]:checked');
+  if (!picked) {
+    predictOut.className = 'readout';
+    predictOut.textContent = 'Pick one of the four options first, then hit Reveal.';
+    logLine('reveal: no option picked yet', 'note');
+    return;
+  }
+  var pickedLabel = picked.getAttribute('data-label');
+  var ok = picked.value === ANSWER;
+  predictOut.className = 'readout ' + (ok ? 'good' : 'bad');
+  predictOut.textContent = (ok ? 'CORRECT. ' : 'NOT QUITE. You picked: ' + pickedLabel + '\n') +
+    ACTUAL + '\n\n' + EXPLAIN[picked.value];
+  logLine('reveal: picked "' + pickedLabel + '" - ' +
+    (ok ? 'correct, the output is finally then caught' : 'wrong, the output is finally then caught'),
+    ok ? 'ok' : 'bad');
+};
+
+document.getElementById('predictReset').onclick = function () {
+  clearPrediction();
+  predictOut.className = 'readout';
+  predictOut.textContent = 'Pick what you think the console prints, then hit Reveal.';
+  logLine('prediction cleared', 'note');
+};
+
+/* ---------- first paint ---------- */
+logLine('error handling lab ready: propagation, try/catch/finally, recover vs swallow, predict first', 'note');
+</script>
+</body>
+</html>

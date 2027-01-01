@@ -75,7 +75,7 @@ export const htmlcssSubject: Subject = {
     },
     {
       id: "htmlcss-html-media",
-      title: "Module 4 — HTML Media & APIs",
+      title: "Module 4 — HTML Media, APIs & Interactive Elements",
       openByDefault: false,
       lectures: [
         { id: "hc-4-0-media", title: "4.0 Media", path: "docs/coding/HTML + CSS/Module 4 - HTML Media/4.0 Media.md" },

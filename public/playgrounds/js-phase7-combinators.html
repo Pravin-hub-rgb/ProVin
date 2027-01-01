@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 7 — Promise combinators lab</title>
+<meta name="claude:search" content="Interactive Phase 7 Promise combinators playground: a race track of four simulated API tasks driven by setTimeout where buttons run Promise.all, Promise.allSettled, Promise.race and Promise.any over the same tasks with settle-order animation and a result panel, a predict-first quiz on Promise.all([fastResolve, slowReject, midResolve]) with guess selector and live reveal, and a dashboard loader where Promise.allSettled renders the widgets that succeeded even when one endpoint returns 500.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.step{font:12.5px/1.2 "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:4px 10px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.filter:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.filter{font:13.5px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.filter.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill{display:inline-block;font:12px/1.2 "JetBrains Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:4px 9px;border:1px solid transparent}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px;max-height:260px;overflow:auto}
+.countline{font-size:14px;color:var(--mute);margin:6px 0 0}
+.countline b{color:var(--ink)}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:200px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}.logline.ev{color:#3563d6}
+@media (prefers-color-scheme:dark){.logline.ev{color:#8fb3ff}}
+/* --- combinators additions --- */
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:6px}
+.task{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--code);transition:box-shadow .15s ease,border-color .15s ease}
+.task.first{border-color:var(--hl);box-shadow:0 0 0 3px var(--hl)}
+.tasktop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tname{font-weight:600;font-size:14.5px}
+.track{height:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:8px 0 6px}
+.fill{height:100%;width:0;background:var(--mute);border-radius:999px}
+.task.st-fulfilled .fill{background:var(--ok)}
+.task.st-rejected .fill{background:var(--bad)}
+.tmeta{font:12.5px/1.45 "JetBrains Mono",ui-monospace,monospace;color:var(--mute)}
+.state{display:inline-block;font:12.5px/1.2 "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.state.st-ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.state.st-bad{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.state.st-load{background:var(--hl);color:#1b2a49;border-color:var(--hl)}
+.ctrlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--mute)}
+.field input[type=text],.field select{font:14px/1.3 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+.field .chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
+.snippet{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:13px/1.6 "JetBrains Mono",ui-monospace,monospace;white-space:pre;overflow-x:auto;margin:0 0 10px}
+.snippet .cm{color:var(--mute)}
+.predstrip{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chip{font:12.5px/1.35 "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);color:var(--mute)}
+.chip.ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.chip.bad{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.chip.run{border-color:var(--hl);box-shadow:0 0 0 2px var(--hl)}
+.verdict{border-radius:8px;padding:8px 10px;margin:0 0 8px;font:14px/1.5 "Bricolage Grotesque",system-ui,sans-serif;border:1.5px solid;display:none}
+.verdict.show{display:block}
+.verdict.ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.verdict.bad{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.widgets{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.widget{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--code);min-height:104px}
+.whead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wname{font-weight:600;font-size:14.5px}
+.wbody{font-size:14px;color:var(--ink);margin-top:8px;white-space:pre-line}
+.wbody.werr{color:var(--bad)}
+.wbody.idle{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.fill{transition:none !important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Promise combinators lab</h1>
+<p class="sub">Four ways to coordinate several Promises at once: <code>Promise.all</code> (all-or-nothing), <code>Promise.allSettled</code> (report everything), <code>Promise.race</code> (first settle wins) and <code>Promise.any</code> (first success wins). Every task on this page is a fake network call simulated with <code>setTimeout</code> — no requests leave the browser.</p>
+
+<div class="steps" id="steps">
+<span class="step">1 · race track</span>
+<span class="step">2 · predict first</span>
+<span class="step">3 · dashboard loader</span>
+</div>
+
+<div class="stage">
+<h2>Race track: one set of tasks, four combinators</h2>
+<p class="hint">Four simulated endpoints start together every time you press a combinator button. The bar under each task fills over its own <code>setTimeout</code> duration (with a little random jitter, so the finish order is not fixed), then the badge flips to <b>fulfilled</b> or <b>rejected</b>. The task that settles first gets a yellow outline. The combinator's own verdict lands in the results panel below — notice how <code>Promise.all</code> can bail out while the other bars are still filling, while <code>Promise.allSettled</code> waits for all four no matter what.</p>
+<div class="btnrow">
+<button class="btn primary" data-comb="all">Run Promise.all</button>
+<button class="btn" data-comb="allSettled">Run Promise.allSettled</button>
+<button class="btn" data-comb="race">Run Promise.race</button>
+<button class="btn" data-comb="any">Run Promise.any</button>
+<button class="btn" id="chaosBtn" aria-pressed="false">Outage mode: off</button>
+<button class="btn" id="resetTrack">Reset track</button>
+</div>
+<div class="tasks" id="tasks">
+<div class="task st-pending" id="t-alpha">
+<div class="tasktop"><span class="tname">API Alpha</span><span class="state tstate">pending</span></div>
+<div class="track"><div class="fill"></div></div>
+<div class="tmeta">~1000ms · always fulfills</div>
+</div>
+<div class="task st-pending" id="t-beta">
+<div class="tasktop"><span class="tname">API Beta</span><span class="state tstate">pending</span></div>
+<div class="track"><div class="fill"></div></div>
+<div class="tmeta">~600ms · always rejects (503)</div>
+</div>
+<div class="task st-pending" id="t-gamma">
+<div class="tasktop"><span class="tname">API Gamma</span><span class="state tstate">pending</span></div>
+<div class="track"><div class="fill"></div></div>
+<div class="tmeta">~350ms · always fulfills</div>
+</div>
+<div class="task st-pending" id="t-delta">
+<div class="tasktop"><span class="tname">API Delta</span><span class="state tstate">pending</span></div>
+<div class="track"><div class="fill"></div></div>
+<div class="tmeta">~850ms · 50/50 outcome</div>
+</div>
+</div>
+<div class="readout" id="raceOut" aria-live="polite" style="margin-top:10px">Press one of the four combinator buttons to run it over these tasks. The result appears here.</div>
+<p class="hint" style="margin:10px 0 0"><b>Outage mode</b> makes every task reject instead of just some. Flip it on, then run <code>Promise.any</code> — with zero successes left it fails with an <code>AggregateError</code> listing all four reasons.</p>
+</div>
+
+<div class="stage">
+<h2>Predict first</h2>
+<p class="hint">Same shape every time: a fast success at 300ms, a slower rejection at 600ms, and a success that lands last at 900ms. What does <code>Promise.all</code> do with that mix? Pick your answer, then press Reveal — the snippet runs live and the three chips below report what each input actually did.</p>
+<pre class="snippet">Promise.all([
+  fastResolve,   <span class="cm">// fulfills "fast" after 300ms</span>
+  slowReject,    <span class="cm">// rejects "boom" after 600ms</span>
+  midResolve     <span class="cm">// fulfills "mid" after 900ms</span>
+])</pre>
+<div class="ctrlgrid">
+<label class="field">Your prediction
+<select id="predGuess">
+<option value="" selected>Pick an outcome…</option>
+<option value="reject-600">Rejects with "boom" at ~600ms, before the last task finishes</option>
+<option value="fulfill-900">Fulfills at ~900ms with ["fast","mid"] — the rejection is skipped</option>
+<option value="fulfill-300">Fulfills at ~300ms with just ["fast"]</option>
+<option value="reject-900">Rejects with "boom" at ~900ms, after every task settles</option>
+</select>
+</label>
+</div>
+<div class="btnrow">
+<button class="btn primary" id="revealBtn">Reveal</button>
+</div>
+<div class="predstrip" id="predStrip">
+<span class="chip" id="c-fast" data-label="fastResolve · 300ms">fastResolve · 300ms — pending</span>
+<span class="chip" id="c-slow" data-label="slowReject · 600ms">slowReject · 600ms — pending</span>
+<span class="chip" id="c-mid" data-label="midResolve · 900ms">midResolve · 900ms — pending</span>
+<span class="chip" id="c-all" data-label="Promise.all([...])">Promise.all([...]) — pending</span>
+</div>
+<div class="verdict" id="predVerdict"></div>
+<div class="readout" id="predOut" aria-live="polite" style="margin-top:8px">Choose a prediction, then press Reveal to run the snippet for real.</div>
+</div>
+
+<div class="stage">
+<h2>Dashboard loader: allSettled keeps the winners</h2>
+<p class="hint">Three widgets load independently — profile, orders and notifications. They have no idea the others exist, but the page runs <code>Promise.allSettled([...])</code> over them so it always gets three results back and can render whatever succeeded. Uncheck the failure toggle and every widget renders; check it and the notifications widget shows its error while the other two are already on screen.</p>
+<div class="ctrlgrid">
+<label class="field chk"><input type="checkbox" id="notifFail" checked> Notifications endpoint returns 500</label>
+</div>
+<div class="btnrow">
+<button class="btn primary" id="loadDash">Load dashboard</button>
+<button class="btn" id="clearDash">Clear widgets</button>
+</div>
+<div class="widgets" id="widgets">
+<div class="widget" id="w-profile">
+<div class="whead"><span class="wname">Profile card</span><span class="state" id="ws-profile">idle</span></div>
+<div class="wbody idle" id="wb-profile">Not loaded yet.</div>
+</div>
+<div class="widget" id="w-orders">
+<div class="whead"><span class="wname">Recent orders</span><span class="state" id="ws-orders">idle</span></div>
+<div class="wbody idle" id="wb-orders">Not loaded yet.</div>
+</div>
+<div class="widget" id="w-notif">
+<div class="whead"><span class="wname">Notifications</span><span class="state" id="ws-notif">idle</span></div>
+<div class="wbody idle" id="wb-notif">Not loaded yet.</div>
+</div>
+</div>
+<p class="countline" id="dashLine"><b>0</b> of 3 widgets rendered · press "Load dashboard" to start</p>
+</div>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+/* ---------- shared console-style log (every line timestamped) ---------- */
+var logBox = document.getElementById('log');
+function stamp() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = '[' + stamp() + '] ' + msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 80) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ---------- small shared helpers ---------- */
+function fmt(v) { return JSON.stringify(v, null, 2); }
+function reasonText(e) { return (e && e.message) ? e.message : String(e); }
+
+/* ================================================================
+   HALF 1 - THE RACE TRACK
+   Four fake endpoints. Each run re-jitters the durations, so the
+   finish order (and sometimes the outcome) changes between runs.
+   ================================================================ */
+var TASKS = [
+  { id: 'alpha', name: 'API Alpha', base: 1000, mode: 'ok',
+    value: { items: 42, page: 1 } },
+  { id: 'beta', name: 'API Beta', base: 600, mode: 'fail',
+    reason: '503 Service Unavailable' },
+  { id: 'gamma', name: 'API Gamma', base: 350, mode: 'ok',
+    value: { items: 7, page: 1 } },
+  { id: 'delta', name: 'API Delta', base: 850, mode: 'flaky',
+    value: { items: 15, page: 2 },
+    reason: 'Request timed out after 2000ms' }
+];
+
+var chaosOn = false;      // outage mode: every task rejects
+var currentRun = 0;       // bumps on every combinator press (stale-run guard)
+var settleOrder = 0;      // how many tasks have settled in the current run
+var firstSettler = null;  // {name, ms, ok} for whoever settles first
+
+function taskCard(id) { return document.getElementById('t-' + id); }
+
+function planText(t) {
+  if (chaosOn) return 'rejects (outage)';
+  if (t.mode === 'ok') return 'fulfills';
+  if (t.mode === 'fail') return 'rejects (503)';
+  return '50/50 outcome';
+}
+function willFail(t) {
+  if (chaosOn) return true;
+  if (t.mode === 'fail') return true;
+  if (t.mode === 'flaky') return Math.random() < 0.5;
+  return false;
+}
+function setTaskState(t, status, note) {
+  var card = taskCard(t.id);
+  card.classList.remove('st-pending', 'st-fulfilled', 'st-rejected');
+  card.classList.add('st-' + status);
+  card.querySelector('.tstate').textContent = note ? status + ' · ' + note : status;
+}
+function resetTrack() {
+  settleOrder = 0;
+  firstSettler = null;
+  TASKS.forEach(function (t) {
+    var card = taskCard(t.id);
+    card.classList.remove('first', 'st-fulfilled', 'st-rejected');
+    card.classList.add('st-pending');
+    card.querySelector('.tstate').textContent = 'pending';
+    card.querySelector('.tmeta').textContent = '~' + t.base + 'ms · ' + planText(t);
+    var fill = card.querySelector('.fill');
+    fill.style.transition = 'none';
+    fill.style.width = '0%';
+    void fill.offsetWidth; // force reflow so the next animation restarts cleanly
+    fill.style.transition = '';
+  });
+}
+
+/* One simulated endpoint: bar animates for `ms`, then it settles. */
+function makeTask(t, runId) {
+  return new Promise(function (resolve, reject) {
+    var ms = Math.max(150, t.base + Math.round((Math.random() * 2 - 1) * 250));
+    var card = taskCard(t.id);
+    var fill = card.querySelector('.fill');
+
+    card.querySelector('.tmeta').textContent = '→ ' + ms + 'ms · ' + planText(t);
+    fill.style.transition = 'none';
+    fill.style.width = '0%';
+    void fill.offsetWidth;
+    fill.style.transition = 'width ' + ms + 'ms linear';
+    fill.style.width = '100%';
+
+    setTimeout(function () {
+      var ok = !willFail(t);
+      // Always settle the promise, but only touch the UI/log for the
+      // run that is still on screen (a re-click starts a new run).
+      if (runId === currentRun) {
+        var order = ++settleOrder;
+        if (order === 1) {
+          card.classList.add('first');
+          firstSettler = { name: t.name, ms: ms, ok: ok };
+        }
+        setTaskState(t, ok ? 'fulfilled' : 'rejected', order === 1 ? '1st to settle' : '');
+        var why = ok ? '' : (chaosOn ? 'Connection refused (outage)' : t.reason);
+        logLine('run ' + runId + ': ' + t.name + ' ' + (ok ? 'fulfilled' : 'rejected') +
+          ' after ' + ms + 'ms (settle #' + order + ')' +
+          (why ? ' — ' + why : ''), ok ? 'ok' : 'bad');
+      }
+      if (ok) resolve(t.value);
+      else reject(new Error(chaosOn ? 'Connection refused (outage)' : t.reason));
+    }, ms);
+  });
+}
+
+function describeFirst() {
+  if (!firstSettler) return 'nobody';
+  return firstSettler.name + ' (' + firstSettler.ms + 'ms, ' +
+    (firstSettler.ok ? 'fulfilled' : 'rejected') + ')';
+}
+
+function showRaceResult(kind, ok, v, runId) {
+  if (runId !== currentRun) return; // an older run finished late - ignore it
+  var lines = [];
+  var shortLog = '';
+  lines.push('Promise.' + kind + ' ' + (ok ? 'fulfilled' : 'rejected'));
+  lines.push('');
+
+  if (ok) {
+    if (kind === 'allSettled') {
+      lines.push(v.map(function (r, i) {
+        var head = (TASKS[i] ? TASKS[i].name : 'task ' + i) + ' → status: ' + r.status;
+        var body = r.status === 'fulfilled'
+          ? '  value:  ' + fmt(r.value)
+          : '  reason: ' + reasonText(r.reason);
+        return head + '\n' + body;
+      }).join('\n'));
+      lines.push('');
+      var good = v.filter(function (r) { return r.status === 'fulfilled'; }).length;
+      lines.push(good + ' of ' + v.length + ' fulfilled, ' + (v.length - good) + ' rejected.');
+      lines.push('allSettled never rejects — every slot is a {status, value|reason} object.');
+      shortLog = 'allSettled -> ' + v.length + ' results (' + good + ' fulfilled, ' +
+        (v.length - good) + ' rejected)';
+    } else if (kind === 'all') {
+      lines.push(fmt(v));
+      lines.push('');
+      lines.push('All ' + v.length + ' fulfilled. The array is in INPUT order, not settle order.');
+      shortLog = 'all -> fulfilled with ' + v.length + ' values';
+    } else if (kind === 'race') {
+      lines.push(fmt(v));
+      lines.push('');
+      lines.push('First settle won: ' + describeFirst() + '. race ignores everything after it.');
+      shortLog = 'race -> ' + describeFirst();
+    } else { // any
+      lines.push(fmt(v));
+      lines.push('');
+      lines.push('First SUCCESS won' +
+        (firstSettler && !firstSettler.ok
+          ? ' even though ' + firstSettler.name + ' rejected first — Promise.any skips rejections.'
+          : '.'));
+      shortLog = 'any -> first success: ' + describeFirst();
+    }
+  } else {
+    if (v && v.name === 'AggregateError') {
+      lines.push('AggregateError: ' + (v.message || 'All promises were rejected'));
+      lines.push('errors: [' + (v.errors || []).map(reasonText).join(' | ') + ']');
+      lines.push('');
+      lines.push('Every task rejected, so Promise.any had no success to hand back.');
+      shortLog = 'any -> AggregateError (' + ((v.errors || []).length) + ' errors)';
+    } else {
+      lines.push('reason: ' + reasonText(v));
+      lines.push('');
+      if (kind === 'all') {
+        lines.push('One rejection fails the WHOLE Promise.all — the successes are thrown away.');
+        lines.push('(all-or-nothing)');
+        if (settleOrder < TASKS.length) {
+          lines.push('It settled early: only ' + settleOrder + ' of ' + TASKS.length +
+            ' tasks had finished; the others keep running in the background.');
+        }
+        shortLog = 'all -> rejected: ' + reasonText(v);
+      } else if (kind === 'race') {
+        lines.push('First settle won: ' + describeFirst() + '.');
+        lines.push('race does not care whether the first settle was success or failure.');
+        shortLog = 'race -> rejected: ' + reasonText(v);
+      } else {
+        lines.push('First settle was a rejection, but Promise.any keeps waiting.');
+        shortLog = 'any -> rejected: ' + reasonText(v);
+      }
+    }
+  }
+
+  document.getElementById('raceOut').textContent = lines.join('\n');
+  logLine('Promise.' + kind + ' -> ' + (ok ? 'fulfilled' : 'rejected') + ' · ' + shortLog,
+    ok ? 'ok' : 'bad');
+}
+
+function runCombinator(kind) {
+  currentRun++;
+  var runId = currentRun;
+  resetTrack();
+  logLine('Promise.' + kind + '([...]) over 4 simulated tasks' +
+    (chaosOn ? ' — outage mode: every task rejects' : ''), 'ev');
+  var promises = TASKS.map(function (t) { return makeTask(t, runId); });
+  var p;
+  if (kind === 'all') p = Promise.all(promises);
+  else if (kind === 'allSettled') p = Promise.allSettled(promises);
+  else if (kind === 'race') p = Promise.race(promises);
+  else p = Promise.any(promises);
+  p.then(
+    function (val) { showRaceResult(kind, true, val, runId); },
+    function (err) { showRaceResult(kind, false, err, runId); }
+  );
+}
+
+Array.prototype.slice.call(document.querySelectorAll('[data-comb]')).forEach(function (btn) {
+  btn.onclick = function () { runCombinator(btn.getAttribute('data-comb')); };
+});
+
+document.getElementById('chaosBtn').onclick = function () {
+  chaosOn = !chaosOn;
+  currentRun++; // invalidate in-flight task timers from before the toggle
+  this.classList.toggle('on', chaosOn);
+  this.setAttribute('aria-pressed', chaosOn ? 'true' : 'false');
+  this.textContent = 'Outage mode: ' + (chaosOn ? 'on' : 'off');
+  resetTrack();
+  logLine('outage mode ' + (chaosOn
+    ? 'ON — every task will reject (use it to see Promise.any throw AggregateError)'
+    : 'OFF — tasks behave normally again'), chaosOn ? 'bad' : 'note');
+};
+
+document.getElementById('resetTrack').onclick = function () {
+  currentRun++; // invalidate anything still in flight
+  resetTrack();
+  document.getElementById('raceOut').textContent =
+    'Track reset. Press a combinator button to run it again.';
+  logLine('track reset — all 4 tasks back to pending', 'note');
+};
+
+/* ================================================================
+   HALF 2 - PREDICT FIRST
+   ================================================================ */
+function delaySettle(ms, ok, payload) {
+  return new Promise(function (resolve, reject) {
+    setTimeout(function () {
+      if (ok) resolve(payload);
+      else reject(new Error(payload));
+    }, ms);
+  });
+}
+
+function resetChips() {
+  ['c-fast', 'c-slow', 'c-mid', 'c-all'].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.className = 'chip';
+    el.textContent = el.getAttribute('data-label') + ' — pending';
+  });
+}
+function watchChip(id, p, verb) {
+  var el = document.getElementById(id);
+  el.classList.add('run');
+  p.then(
+    function (val) {
+      el.classList.remove('run');
+      el.classList.add('ok');
+      el.textContent = el.getAttribute('data-label') + ' — ' + verb + ' (' + JSON.stringify(val) + ')';
+      logLine('input settled: ' + el.getAttribute('data-label') + ' fulfilled with ' +
+        JSON.stringify(val), 'ok');
+    },
+    function (err) {
+      el.classList.remove('run');
+      el.classList.add('bad');
+      el.textContent = el.getAttribute('data-label') + ' — rejected (' + reasonText(err) + ')';
+      logLine('input settled: ' + el.getAttribute('data-label') + ' rejected with "' +
+        reasonText(err) + '"', 'bad');
+    }
+  );
+}
+
+var GUESS_TEXT = {
+  'reject-600': 'Rejects with "boom" at ~600ms, before the last task finishes',
+  'fulfill-900': 'Fulfills at ~900ms with ["fast","mid"] — the rejection is skipped',
+  'fulfill-300': 'Fulfills at ~300ms with just ["fast"]',
+  'reject-900': 'Rejects with "boom" at ~900ms, after every task settles'
+};
+
+document.getElementById('revealBtn').onclick = function () {
+  var guess = document.getElementById('predGuess').value;
+  var out = document.getElementById('predOut');
+  var verdict = document.getElementById('predVerdict');
+  if (!guess) {
+    out.textContent = 'Choose a prediction from the dropdown first, then press Reveal.';
+    return;
+  }
+  var btn = this;
+  btn.disabled = true;
+  verdict.className = 'verdict';
+  resetChips();
+  logLine('reveal: Promise.all([fastResolve(300), slowReject(600), midResolve(900)]) started', 'ev');
+
+  var pFast = delaySettle(300, true, 'fast');
+  var pSlow = delaySettle(600, false, 'boom');
+  var pMid = delaySettle(900, true, 'mid');
+  watchChip('c-fast', pFast, 'fulfilled');
+  watchChip('c-slow', pSlow, 'rejected');
+  watchChip('c-mid', pMid, 'fulfilled');
+
+  var started = Date.now();
+  var allChip = document.getElementById('c-all');
+  allChip.classList.add('run');
+  Promise.all([pFast, pSlow, pMid]).then(
+    function (val) { revealOutcome(guess, true, val, Date.now() - started); },
+    function (err) { revealOutcome(guess, false, err, Date.now() - started); }
+  ).then(function () { btn.disabled = false; });
+};
+
+function revealOutcome(guess, ok, v, elapsed) {
+  var allChip = document.getElementById('c-all');
+  allChip.classList.remove('run');
+  var actual = ok ? 'fulfill-900' : 'reject-600';
+  var correct = guess === actual;
+
+  allChip.classList.add(ok ? 'ok' : 'bad');
+  allChip.textContent = 'Promise.all([...]) — ' + (ok
+    ? 'fulfilled after ~' + elapsed + 'ms: ' + JSON.stringify(v)
+    : 'rejected after ~' + elapsed + 'ms (' + reasonText(v) + ')');
+
+  var verdict = document.getElementById('predVerdict');
+  verdict.className = 'verdict show ' + (correct ? 'ok' : 'bad');
+  verdict.textContent = correct
+    ? 'Correct — Promise.all rejected at ~600ms with "boom".'
+    : 'Not quite — the real outcome was: ' + (ok
+      ? 'fulfilled at ~900ms with ' + JSON.stringify(v)
+      : 'rejected at ~600ms with "boom"') + '.';
+
+  var lines = [];
+  lines.push('Your prediction: ' + GUESS_TEXT[guess]);
+  lines.push('Actual:          ' + (ok
+    ? 'fulfilled with ' + fmt(v) + ' at ~' + elapsed + 'ms'
+    : 'rejected with "' + reasonText(v) + '" at ~' + elapsed + 'ms'));
+  lines.push('');
+  lines.push('Why: Promise.all needs EVERY input to fulfill. fastResolve finished at');
+  lines.push('300ms and midResolve would have finished at 900ms, but slowReject threw');
+  lines.push('at 600ms — the combinator rejected right then, with midResolve still');
+  lines.push('running. The array ["fast","mid"] never exists, and no later success can');
+  lines.push('change the verdict. (Promise.allSettled is the combinator that would have');
+  lines.push('waited and reported all three.)');
+  document.getElementById('predOut').textContent = lines.join('\n');
+
+  logLine('Promise.all -> ' + (ok ? 'fulfilled' : 'rejected') + ' at ~' + elapsed + 'ms · prediction ' +
+    (correct ? 'CORRECT' : 'WRONG'), correct ? 'ok' : 'bad');
+}
+
+/* ================================================================
+   HALF 3 - DASHBOARD LOADER (allSettled)
+   ================================================================ */
+var WIDGETS = [
+  { id: 'profile', name: 'Profile card', base: 700,
+    data: 'Vin\nLearner · Level 12' },
+  { id: 'orders', name: 'Recent orders', base: 1150,
+    data: '#1024 · ES6 feature showcase\n#1025 · Async workbook' },
+  { id: 'notif', name: 'Notifications', base: 500,
+    data: '3 unread · 1 mention', reason: '500 Internal Server Error' }
+];
+var dashRun = 0;
+var dashRendered = 0;
+
+function setWidget(w, status, bodyText) {
+  var card = document.getElementById('w-' + w.id);
+  var pill = document.getElementById('ws-' + w.id);
+  var body = document.getElementById('wb-' + w.id);
+  pill.textContent = status;
+  pill.className = 'state ' + (status === 'fulfilled' ? 'st-ok'
+    : status === 'rejected' ? 'st-bad' : status === 'loading' ? 'st-load' : '');
+  body.textContent = bodyText;
+  body.className = 'wbody' + (status === 'rejected' ? ' werr' : status === 'idle' ? ' idle' : '');
+  card.classList.toggle('first', status === 'fulfilled');
+}
+
+function loadWidget(w, runId) {
+  return new Promise(function (resolve, reject) {
+    var ms = Math.max(200, w.base + Math.round((Math.random() * 2 - 1) * 250));
+    var fails = w.id === 'notif' && document.getElementById('notifFail').checked;
+    setWidget(w, 'loading', 'Loading… (' + ms + 'ms)');
+    setTimeout(function () {
+      if (runId !== dashRun) { resolve(undefined); return; } // a newer load replaced this one
+      if (fails) {
+        setWidget(w, 'rejected', 'Couldn\'t load — ' + w.reason);
+        logLine('widget ' + w.name + ' rejected after ' + ms + 'ms (' + w.reason + ')', 'bad');
+        reject(new Error(w.reason));
+      } else {
+        setWidget(w, 'fulfilled', w.data);
+        logLine('widget ' + w.name + ' fulfilled after ' + ms + 'ms', 'ok');
+        resolve(w.data);
+      }
+    }, ms);
+  });
+}
+
+function renderDashLine(results) {
+  var good = results.filter(function (r) { return r.status === 'fulfilled'; }).length;
+  dashRendered = good;
+  document.getElementById('dashLine').innerHTML =
+    '<b>' + good + '</b> of 3 widgets rendered · allSettled returned ' + results.length +
+    ' results (' + good + ' fulfilled, ' + (results.length - good) + ' rejected)';
+}
+
+document.getElementById('loadDash').onclick = function () {
+  dashRun++;
+  var runId = dashRun;
+  dashRendered = 0;
+  logLine('dashboard: Promise.allSettled([profile, orders, notifications]) started', 'ev');
+  var promises = WIDGETS.map(function (w) { return loadWidget(w, runId); });
+  Promise.allSettled(promises).then(function (results) {
+    if (runId !== dashRun) return;
+    renderDashLine(results);
+    logLine('allSettled fulfilled: all 3 settled — ' +
+      results.filter(function (r) { return r.status === 'fulfilled'; }).length + ' fulfilled, ' +
+      results.filter(function (r) { return r.status === 'rejected'; }).length +
+      ' rejected (the combinator itself never rejects)', 'ok');
+  });
+};
+
+document.getElementById('clearDash').onclick = function () {
+  dashRun++; // cancels anything still loading
+  WIDGETS.forEach(function (w) { setWidget(w, 'idle', 'Not loaded yet.'); });
+  document.getElementById('dashLine').innerHTML =
+    '<b>0</b> of 3 widgets rendered · press "Load dashboard" to start';
+  logLine('dashboard cleared — widgets back to idle', 'note');
+};
+
+/* ---------- first paint ---------- */
+resetTrack();
+logLine('race track ready: 4 simulated tasks, durations jitter ±250ms per run', 'note');
+logLine('pick a prediction above, or run a combinator — every action lands in this log', 'note');
+</script>
+</body>
+</html>

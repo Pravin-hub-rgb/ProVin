@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Module 4 — The three-step API call lab</title>
+<meta name="claude:search" content="Interactive Module 4 4.5 lab: run three real browser API calls (Web Storage, Clipboard, Geolocation) and watch each one go through the same three steps - find the object, call the method, handle the answer - including permission denial and the async delay.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.panel{display:none}.panel.on{display:block}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+pre{margin:0 0 12px;padding:12px 14px;background:var(--code);border-left:4px solid var(--hl);border-radius:4px;overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13.5px}
+.step b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
+.step code{font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;word-break:break-all}
+.step.lit{border-color:var(--ok);background:var(--okbg)}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px}
+.readout.good{border-color:var(--ok);background:var(--okbg)}
+.readout.bad{border-color:var(--bad);background:var(--badbg)}
+.foot{color:var(--mute);font-size:13.5px;margin-top:12px;max-width:64ch}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:140px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}
+@media (max-width:560px){.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>The three-step API call lab</h1>
+<p class="sub">Every browser API follows the same ritual: find the object, call the method, handle the answer. Run three real calls below and watch the same three steps light up each time — including what happens when the browser says no.</p>
+
+<div class="bar"><div class="chips" id="chips">
+<button class="chip" aria-pressed="true" data-panel="storage">1 · Web Storage</button>
+<button class="chip" aria-pressed="false" data-panel="clipboard">2 · Clipboard</button>
+<button class="chip" aria-pressed="false" data-panel="geo">3 · Geolocation</button>
+</div></div>
+
+<!-- 1 · WEB STORAGE -->
+<section class="panel on" data-panel="storage">
+<h2>Step 1: the drawer that answers instantly</h2>
+<p class="hint">Storage lives on the <code>localStorage</code> object. The answer is right there on the device, so step 3 comes back the same millisecond — no waiting, no handler gymnastics.</p>
+<pre>// find the object, call the method, handle the answer
+localStorage.setItem("lab-note", "hello from 4.5");
+const answer = localStorage.getItem("lab-note");</pre>
+<div class="steps" id="storageSteps">
+<div class="step"><b>1 · Find the object</b><code>localStorage</code></div>
+<div class="step"><b>2 · Call the method</b><code>setItem / getItem</code></div>
+<div class="step"><b>3 · Handle the answer</b><code>value or null</code></div>
+</div>
+<div class="btnrow">
+<button class="btn" id="storageWrite">Write a pair</button>
+<button class="btn" id="storageRead">Read it back</button>
+<button class="btn" id="storageMissing">Read a key that isn't there</button>
+</div>
+<div class="readout" id="storageOut">— press a button —</div>
+<p class="foot">The missing-key read is the gotcha from 4.6: no error, no <code>undefined</code> — <code>null</code>, the drawer-is-empty answer. <code>Number(null)</code> is <code>0</code>, which is exactly why the counter could start itself at zero.</p>
+</section>
+
+<!-- 2 · CLIPBOARD -->
+<section class="panel" data-panel="clipboard">
+<h2>Step 1: the device, behind a permission</h2>
+<p class="hint">Clipboard power lives on the <code>navigator</code> object — device things do. Call it, and step 3 arrives as a <em>promise</em>: a success handler and a failure handler, because the browser may say no.</p>
+<pre>// find the object, call the method, handle both answers
+navigator.clipboard.writeText("copied by 4.5")
+  .then(() => console.log("clipped"))
+  .catch((err) => console.log("denied:", err.name));</pre>
+<div class="steps" id="clipboardSteps">
+<div class="step"><b>1 · Find the object</b><code>navigator.clipboard</code></div>
+<div class="step"><b>2 · Call the method</b><code>writeText(text)</code></div>
+<div class="step"><b>3 · Handle the answer</b><code>.then / .catch</code></div>
+</div>
+<div class="btnrow">
+<button class="btn" id="clipRun">Copy a test string</button>
+</div>
+<div class="readout" id="clipOut">— press the button —</div>
+<p class="foot">If the browser denies it (permission refused, insecure origin, or an old browser), the <code>.catch</code> fires instead — that's the "handle the permission denial" half of step 3. Either way, the answer came back <em>later</em>, not on the same line you wrote the call on.</p>
+</section>
+
+<!-- 3 · GEOLOCATION -->
+<section class="panel" data-panel="geo">
+<h2>Step 1: the radio that takes its time</h2>
+<p class="hint">Location also lives on <code>navigator</code>, but the work is real — the device has to actually find itself. Press the button and watch the timestamp gap between "call made" and "answer handled": that gap is the whole reason APIs need handlers.</p>
+<pre>// find the object, call the method, handle the answer (or the denial)
+navigator.geolocation.getCurrentPosition(
+  (pos) => show(pos.coords.latitude),
+  (err) => show(err.message)
+);</pre>
+<div class="steps" id="geoSteps">
+<div class="step"><b>1 · Find the object</b><code>navigator.geolocation</code></div>
+<div class="step"><b>2 · Call the method</b><code>getCurrentPosition</code></div>
+<div class="step"><b>3 · Handle the answer</b><code>success / failure handler</code></div>
+</div>
+<div class="btnrow">
+<button class="btn" id="geoRun">Find me</button>
+</div>
+<div class="readout" id="geoOut">— press the button —</div>
+<p class="foot">Expect one of two step-3 answers: coordinates (permission granted) or an error code (denied, unavailable, timeout). The page never froze while waiting — that's the async contract from 4.5 in one button.</p>
+</section>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+var logBox = document.getElementById('log');
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 60) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+var t0 = Date.now();
+function stamp() { return '+' + String(Date.now() - t0).padStart(5, ' ') + 'ms'; }
+
+/* ---------- panel switching ---------- */
+var chips = Array.prototype.slice.call(document.querySelectorAll('#chips .chip'));
+var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+chips.forEach(function (c) {
+  c.onclick = function () {
+    chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+    panels.forEach(function (p) {
+      p.classList.toggle('on', p.getAttribute('data-panel') === c.getAttribute('data-panel'));
+    });
+  };
+});
+
+/* ---------- three-step highlighter ---------- */
+function litSteps(rowId) {
+  var steps = Array.prototype.slice.call(document.querySelectorAll('#' + rowId + ' .step'));
+  steps.forEach(function (s) { s.classList.remove('lit'); });
+  steps.forEach(function (s, i) {
+    setTimeout(function () { s.classList.add('lit'); }, i * 350);
+  });
+}
+
+/* ---------- 1 · storage ---------- */
+document.getElementById('storageWrite').onclick = function () {
+  litSteps('storageSteps');
+  localStorage.setItem('lab-note', 'hello from 4.5');
+  var out = document.getElementById('storageOut');
+  out.className = 'readout good';
+  out.textContent = stamp() + '  localStorage.setItem("lab-note", "hello from 4.5")\n' +
+    'stored: string "hello from 4.5" (storage only holds text)';
+  logLine('storage: setItem done, same millisecond', 'ok');
+};
+document.getElementById('storageRead').onclick = function () {
+  litSteps('storageSteps');
+  var v = localStorage.getItem('lab-note');
+  var out = document.getElementById('storageOut');
+  out.className = v === null ? 'readout bad' : 'readout good';
+  out.textContent = stamp() + '  localStorage.getItem("lab-note")\n' +
+    'answer: ' + (v === null ? 'null  (nothing saved yet - press Write first)' : JSON.stringify(v) + '  (typeof ' + typeof v + ')');
+  logLine('storage: getItem -> ' + (v === null ? 'null' : JSON.stringify(v)), v === null ? 'bad' : 'ok');
+};
+document.getElementById('storageMissing').onclick = function () {
+  litSteps('storageSteps');
+  var v = localStorage.getItem('no-such-key');
+  var out = document.getElementById('storageOut');
+  out.className = 'readout good';
+  out.textContent = stamp() + '  localStorage.getItem("no-such-key")\n' +
+    'answer: ' + String(v) + '  -- no crash, no undefined. Number(' + String(v) + ') would be 0.';
+  logLine('storage: missing key -> null, the drawer-empty answer', 'ok');
+};
+
+/* ---------- 2 · clipboard ---------- */
+document.getElementById('clipRun').onclick = function () {
+  litSteps('clipboardSteps');
+  var out = document.getElementById('clipOut');
+  out.className = 'readout';
+  out.textContent = stamp() + '  navigator.clipboard.writeText(...) called\nwaiting for the browser\'s answer...';
+  logLine('clipboard: call made, answer pending', 'note');
+  var tCall = Date.now();
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+      throw Object.assign(new Error('Clipboard API not available here'), { name: 'NotSupportedError' });
+    }
+    navigator.clipboard.writeText('copied by 4.5').then(function () {
+      out.className = 'readout good';
+      out.textContent = stamp() + '  .then fired after ' + (Date.now() - tCall) + 'ms\n' +
+        'answer: OK -- the string is on the clipboard. Try pasting it somewhere.';
+      logLine('clipboard: resolved after ' + (Date.now() - tCall) + 'ms', 'ok');
+    }, function (err) {
+      out.className = 'readout bad';
+      out.textContent = stamp() + '  .catch fired after ' + (Date.now() - tCall) + 'ms\n' +
+        'answer: DENIED -- ' + (err && err.name ? err.name : 'Error') +
+        '\nStep 3 handled the refusal instead of the result. That is the permission-denial path.';
+      logLine('clipboard: rejected -> ' + (err && err.name ? err.name : 'Error'), 'bad');
+    });
+  } catch (e) {
+    out.className = 'readout bad';
+    out.textContent = stamp() + '  call failed immediately\nanswer: ' + (e && e.name ? e.name : 'Error') +
+      '\nNo promise, no permission - this environment has no clipboard to offer.';
+    logLine('clipboard: unavailable -> ' + (e && e.name ? e.name : 'Error'), 'bad');
+  }
+};
+
+/* ---------- 3 · geolocation ---------- */
+document.getElementById('geoRun').onclick = function () {
+  litSteps('geoSteps');
+  var out = document.getElementById('geoOut');
+  out.className = 'readout';
+  out.textContent = stamp() + '  navigator.geolocation.getCurrentPosition(...) called\n' +
+    'waiting for the device radio... (permission prompt may appear)';
+  logLine('geo: call made, radio working - page still responsive', 'note');
+  var tCall = Date.now();
+  if (!navigator.geolocation) {
+    out.className = 'readout bad';
+    out.textContent = stamp() + '  no geolocation object in this browser\nanswer: step 1 failed - the object doesn\'t exist here.';
+    logLine('geo: navigator.geolocation missing', 'bad');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    out.className = 'readout good';
+    out.textContent = stamp() + '  success handler fired after ' + (Date.now() - tCall) + 'ms\n' +
+      'answer: ' + pos.coords.latitude.toFixed(4) + ', ' + pos.coords.longitude.toFixed(4) +
+      '  (accuracy ~' + Math.round(pos.coords.accuracy) + 'm)';
+    logLine('geo: resolved after ' + (Date.now() - tCall) + 'ms', 'ok');
+  }, function (err) {
+    out.className = 'readout bad';
+    out.textContent = stamp() + '  failure handler fired after ' + (Date.now() - tCall) + 'ms\n' +
+      'answer: code ' + err.code + ' - ' + err.message +
+      '\nStep 3 handled the denial. The page never froze either way.';
+    logLine('geo: rejected code ' + err.code + ' after ' + (Date.now() - tCall) + 'ms', 'bad');
+  }, { timeout: 10000, maximumAge: 60000 });
+};
+</script>
+</body>
+</html>

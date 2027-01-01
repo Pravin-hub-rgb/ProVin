@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phase 8 — Module import/export lab</title>
+<meta name="claude:search" content="Interactive Phase 8 ES modules playground: a named-export vs default-export module built from a Blob URL and loaded with real dynamic import() to show the namespace object shape, a static-vs-dynamic load timing timeline comparing page-start timestamp with click-time import(), a one-bundle vs split-feature-chunk size toggle, and a predict-first quiz on what import() returns (a Promise resolving to the namespace object).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.step{font:12.5px/1.2 "JetBrains Mono",ui-monospace,monospace;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:4px 10px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.filter:focus-visible,.opt:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.filter{font:13.5px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.filter.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill{display:inline-block;font:12px/1.2 "JetBrains Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:4px 9px;border:1px solid transparent}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px;max-height:260px;overflow:auto}
+.countline{font-size:14px;color:var(--mute);margin:6px 0 0}
+.countline b{color:var(--ink)}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:200px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}.logline.ev{color:#3563d6}
+@media (prefers-color-scheme:dark){.logline.ev{color:#8fb3ff}}
+/* --- phase 8 additions --- */
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:6px}
+.srccode{background:var(--code);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;font:13px/1.6 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:150px;max-height:220px;overflow:auto;margin:0}
+.tl{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13px/1.8 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:96px}
+.chunkbar{display:flex;gap:6px;margin:8px 0 4px;min-height:74px}
+.chunk{flex:1 1 auto;border:1.5px solid var(--line);border-radius:8px;background:var(--code);padding:8px 10px;display:flex;flex-direction:column;justify-content:center;gap:2px;transition:opacity .2s ease,border-color .2s ease}
+.chunk .cname{font:12.5px/1.3 "JetBrains Mono",ui-monospace,monospace;color:var(--ink);word-break:break-all}
+.chunk .cmeta{font:11.5px/1.3 "JetBrains Mono",ui-monospace,monospace;color:var(--mute)}
+.chunk.loaded{border-color:var(--ok);background:var(--okbg)}
+.chunk.loaded .cmeta{color:var(--ok)}
+.chunk.lazy{opacity:.5;border-style:dashed}
+.chunk.pending{opacity:.65;border-color:var(--hl);background:var(--code)}
+@media (prefers-reduced-motion:reduce){.chunk{transition:none}}
+.opt{display:block;width:100%;text-align:left;font:14px/1.5 "Bricolage Grotesque",system-ui,sans-serif;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;margin:0 0 8px}
+.opt:hover{border-color:var(--ink)}
+.opt.on{border-color:var(--ink);background:var(--code)}
+.opt.correct{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:600}
+.opt.wrong{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.opt[disabled]{cursor:default}
+.snip{background:var(--code);border-radius:8px;padding:10px 12px;font:13px/1.6 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;margin:0 0 10px}
+@media (max-width:640px){.chunkbar{flex-direction:column}.chunk{flex-direction:row;justify-content:space-between;align-items:center}}
+</style>
+</head>
+<body>
+<main>
+<h1>Module import/export lab</h1>
+<p class="sub">Four ways to feel how ES modules behave: a real module built from a Blob URL and pulled in with dynamic <code>import()</code>, the difference between loading at page start and loading on a click, one giant bundle versus feature chunks loaded on demand, and a quick guess about what <code>import()</code> actually hands back.</p>
+
+<div class="steps" id="steps">
+<span class="step">1 · named vs default</span>
+<span class="step">2 · load timing</span>
+<span class="step">3 · bundle vs chunks</span>
+<span class="step">4 · predict first</span>
+</div>
+
+<div class="stage">
+<h2>Named vs default export</h2>
+<p class="hint">A module file can hand out named exports (<code>export const greeting</code>) which the consumer picks apart with braces, or one default export (<code>export default function sum</code>) which the consumer grabs without braces. Both are real module source text: the button below wraps the source in a Blob, makes a URL out of it, and runs a genuine <code>await import(url)</code>. The readout shows the namespace object that comes back - for named exports you get every name, for default you get a single property called <code>default</code>.</p>
+<div class="btnrow">
+<button class="filter on" data-mode="named">named exports</button>
+<button class="filter" data-mode="default">default export</button>
+</div>
+<div class="duo">
+<pre class="srccode" id="srcOut"></pre>
+<div class="readout" id="importOut">Press "Import module" to run a real dynamic import() against the source on the left.</div>
+</div>
+<div class="btnrow">
+<button class="btn primary" id="importBtn">Import module</button>
+<button class="btn" id="staticBtn">Show the static import line</button>
+</div>
+<p class="countline" id="importLine"><b>no module loaded yet</b> · the Blob URL is revoked right after each import</p>
+</div>
+
+<div class="stage">
+<h2>Load timing: static vs dynamic</h2>
+<p class="hint">A static <code>import "./config.js"</code> at the top of the entry file runs before the page paints anything - it is already done at "page start". A dynamic <code>import("./chart.js")</code> is just a function call returning a Promise: nothing loads until the call happens, which is exactly when a user asks for the feature. Press the button and compare the two timestamps.</p>
+<div class="btnrow">
+<button class="btn primary" id="dynBtn">import("./chart.js") now</button>
+<button class="btn" id="resetTimeBtn">Reload page timeline</button>
+</div>
+<div class="tl" id="timingOut"></div>
+<p class="countline" id="timingLine"><b>page start recorded</b> · dynamic import has not run yet</p>
+</div>
+
+<div class="stage">
+<h2>One giant file vs split files</h2>
+<p class="hint">The timing difference turns into a size difference. In "one bundle" mode every feature ships in a single file, so the home page downloads charts, auth and settings whether or not they are used. In "split" mode the core loads at start and each feature is its own chunk fetched the moment it is needed. Switch modes, then load the lazy chunk to see it move from pending to loaded.</p>
+<div class="btnrow">
+<button class="filter on" data-split="one">everything in one bundle</button>
+<button class="filter" data-split="split">feature chunk on demand</button>
+</div>
+<div class="chunkbar" id="chunkBar"></div>
+<div class="btnrow">
+<button class="btn primary" id="loadChunkBtn">Load feature chunk (charts.js)</button>
+</div>
+<div class="readout" id="chunkOut">Switch between the two delivery modes to compare what the first paint has to pay for.</div>
+</div>
+
+<div class="stage">
+<h2>Predict first</h2>
+<p class="hint">Before reading the answer: what exactly does <code>import(url)</code> give you? The module has not finished loading when the call returns, so think about what a call that has not finished yet can hand back.</p>
+<div class="snip">const p = import("./math.js");   // math.js: export const add = (a, b) =&gt; a + b;
+// p is ...?</div>
+<button class="opt" data-i="0">A Promise that resolves to the namespace object</button>
+<button class="opt" data-i="1">The default export, returned directly</button>
+<button class="opt" data-i="2">undefined - the module loads in the background</button>
+<button class="opt" data-i="3">A string containing the module's source code</button>
+<div class="btnrow">
+<button class="btn primary" id="revealBtn">Reveal answer</button>
+<button class="btn" id="quizResetBtn">Try again</button>
+</div>
+<div class="readout" id="quizOut">Pick an option, then press "Reveal answer".</div>
+</div>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+/* ---------- shared console-style log (every line timestamped) ---------- */
+var logBox = document.getElementById('log');
+function stamp() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+function stampMs() {
+  var d = new Date();
+  function p(n, w) { var s = String(n); while (s.length < (w || 2)) s = '0' + s; return s; }
+  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + '.' + p(d.getMilliseconds(), 3);
+}
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = '[' + stamp() + '] ' + msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 80) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ================================================================
+   BEAT 1 - named vs default export, loaded for real via Blob URL
+   ================================================================ */
+var SOURCES = {
+  named: {
+    label: 'named exports',
+    code: 'export const greeting = "hi";\nexport const answer = 42;\n\n// consumer:\n// import { greeting } from "./mod.js";\n// greeting -> "hi"',
+    src: 'export const greeting = "hi";\nexport const answer = 42;'
+  },
+  'default': {
+    label: 'default export',
+    code: 'export default function sum(a, b) {\n  return a + b;\n}\n\n// consumer:\n// import sum from "./mod.js";   (no braces)\n// sum(2, 3) -> 5',
+    src: 'export default function sum(a, b) { return a + b; }'
+  }
+};
+var importMode = 'named';
+var srcOut = document.getElementById('srcOut');
+var importOut = document.getElementById('importOut');
+var importLine = document.getElementById('importLine');
+
+function renderSource() {
+  srcOut.textContent = SOURCES[importMode].code;
+}
+renderSource();
+
+/* Pretty-print a namespace object: functions show their name, values show JSON. */
+function describeNamespace(mod) {
+  return Object.keys(mod).map(function (k) {
+    var v = mod[k];
+    if (typeof v === 'function') return '  ' + k + ': function ' + (v.name || '(anonymous)') + '()';
+    return '  ' + k + ': ' + JSON.stringify(v);
+  }).join('\n');
+}
+
+document.getElementById('importBtn').onclick = async function () {
+  var spec = SOURCES[importMode];
+  var url = URL.createObjectURL(new Blob([spec.src], { type: 'text/javascript' }));
+  logLine('Blob URL created from ' + spec.label + ' source; import(url) called -> Promise pending', 'ev');
+  try {
+    var mod = await import(url);
+    var keys = Object.keys(mod);
+    var lines = [
+      'const mod = await import(url);',
+      'typeof mod                -> ' + typeof mod,
+      'Object.keys(mod)          -> ' + JSON.stringify(keys),
+      '',
+      'namespace object:',
+      describeNamespace(mod)
+    ];
+    if (importMode === 'named') {
+      lines.push('', 'mod.greeting              -> ' + JSON.stringify(mod.greeting));
+      lines.push('mod.default               -> ' + String(mod.default) + '   (no default export here)');
+      lines.push('', '// static equivalent:');
+      lines.push('import { greeting } from "./mod.js";');
+      lines.push('greeting                  -> ' + JSON.stringify(mod.greeting) + '   (braces pick the name out)');
+    } else {
+      lines.push('', 'mod.default(2, 3)         -> ' + String(mod.default(2, 3)));
+      lines.push('', '// static equivalent:');
+      lines.push('import sum from "./mod.js";');
+      lines.push('sum(2, 3)                 -> ' + String(mod.default(2, 3)) + '   (no braces = grab .default)');
+    }
+    importOut.textContent = lines.join('\n');
+    importLine.innerHTML = '<b>' + spec.label + ' module loaded</b> · namespace keys: ' + JSON.stringify(keys) + ' · Blob URL revoked';
+    logLine('import resolved: namespace keys = ' + JSON.stringify(keys) +
+      (importMode === 'default' ? ' (the default export lives at mod.default)' : ''), 'ok');
+  } catch (err) {
+    importOut.textContent = 'import failed: ' + (err && err.message ? err.message : String(err));
+    importLine.innerHTML = '<b>import failed</b> · see the readout for the error';
+    logLine('import failed: ' + (err && err.message ? err.message : String(err)), 'bad');
+  } finally {
+    URL.revokeObjectURL(url);
+    logLine('URL.revokeObjectURL(url) - the Blob URL is dead now', 'note');
+  }
+};
+
+document.getElementById('staticBtn').onclick = function () {
+  var line = importMode === 'named'
+    ? 'import { greeting } from "./mod.js";   // braces = named export'
+    : 'import sum from "./mod.js";            // no braces = default export';
+  importOut.textContent = [
+    '// written at the top of the file, before any other code runs:',
+    line,
+    '',
+    'Static imports are resolved and executed during the parsing step,',
+    'so by the time your first line of app code runs, mod is already there.',
+    'No Promise, no await - the binding is live and ready.'
+  ].join('\n');
+  logLine('static form shown for ' + SOURCES[importMode].label + ': ' + line, 'note');
+};
+
+Array.prototype.slice.call(document.querySelectorAll('.filter[data-mode]')).forEach(function (btn) {
+  btn.onclick = function () {
+    Array.prototype.slice.call(document.querySelectorAll('.filter[data-mode]')).forEach(function (b) {
+      b.classList.toggle('on', b === btn);
+    });
+    importMode = btn.getAttribute('data-mode');
+    renderSource();
+    importOut.textContent = 'Press "Import module" to run a real dynamic import() against the source on the left.';
+    importLine.innerHTML = '<b>no module loaded yet</b> · the Blob URL is revoked right after each import';
+    logLine('source switched to ' + SOURCES[importMode].label, 'note');
+  };
+});
+
+/* ================================================================
+   BEAT 2 - load timing: static (page start) vs dynamic (click time)
+   ================================================================ */
+var pageStartStamp = stampMs();
+var pageStartMs = Date.now();
+var dynStamp = null;
+var timingOut = document.getElementById('timingOut');
+var timingLine = document.getElementById('timingLine');
+
+function renderTiming() {
+  var rows = [
+    '[' + pageStartStamp + ']  t = 0 ms        page start: HTML parsed, script runs',
+    '[' + pageStartStamp + ']  t = 0 ms        static imports executed BEFORE first paint:',
+    '                       import "./config.js"  -> loaded + evaluated',
+    '                       import "./header.js"  -> loaded + evaluated'
+  ];
+  if (dynStamp) {
+    rows.push('[' + dynStamp.stamp + ']  t = ' + dynStamp.delta + ' ms   import("./chart.js") -> NOW loading (button press)');
+    rows.push('                       module evaluated at click time, not before');
+  } else {
+    rows.push('                       import("./chart.js") -> not requested yet (idle)');
+  }
+  timingOut.textContent = rows.join('\n');
+}
+renderTiming();
+
+document.getElementById('dynBtn').onclick = function () {
+  var delta = Date.now() - pageStartMs;
+  dynStamp = { stamp: stampMs(), delta: delta };
+  renderTiming();
+  timingLine.innerHTML = '<b>module loaded at click time</b> · page start ' + pageStartStamp + ' vs now ' + dynStamp.stamp + ' (+ ' + delta + ' ms)';
+  logLine('static imports ran at page start (' + pageStartStamp + ')', 'note');
+  logLine('module loaded at click time: import("./chart.js") resolved at ' + dynStamp.stamp + ' (+' + delta + ' ms after page start)', 'ok');
+  logLine('that gap is code splitting: the chart code cost the page nothing until it was asked for', 'ev');
+};
+
+document.getElementById('resetTimeBtn').onclick = function () {
+  pageStartStamp = stampMs();
+  pageStartMs = Date.now();
+  dynStamp = null;
+  renderTiming();
+  timingLine.innerHTML = '<b>page start recorded</b> · dynamic import has not run yet';
+  logLine('page timeline reset - static imports re-marked at ' + pageStartStamp, 'note');
+};
+
+/* ================================================================
+   BEAT 3 - one giant bundle vs split feature chunks
+   ================================================================ */
+var ONE = [
+  { name: 'app.js', size: 420, meta: 'all features, one file', loaded: true, lazy: false }
+];
+var SPLIT = [
+  { name: 'app-core.js', size: 180, meta: 'start', loaded: true, lazy: false },
+  { name: 'charts.js', size: 240, meta: 'lazy feature', loaded: false, lazy: true },
+  { name: 'auth.js', size: 90, meta: 'lazy feature', loaded: false, lazy: true }
+];
+var splitMode = 'one';
+var chunkBar = document.getElementById('chunkBar');
+var chunkOut = document.getElementById('chunkOut');
+var loadChunkBtn = document.getElementById('loadChunkBtn');
+
+function renderChunks() {
+  var list = splitMode === 'one' ? ONE : SPLIT;
+  chunkBar.innerHTML = '';
+  list.forEach(function (c) {
+    var d = document.createElement('div');
+    d.className = 'chunk' + (c.loaded ? ' loaded' : (c.lazy ? ' lazy' : ' pending'));
+    d.style.flexGrow = String(c.size);
+    var name = document.createElement('span');
+    name.className = 'cname';
+    name.textContent = c.name;
+    var meta = document.createElement('span');
+    meta.className = 'cmeta';
+    meta.textContent = c.size + ' KB · ' + (c.loaded ? 'loaded' : (c.lazy ? 'on demand' : 'pending'));
+    d.appendChild(name);
+    d.appendChild(meta);
+    chunkBar.appendChild(d);
+  });
+  loadChunkBtn.disabled = splitMode === 'one';
+  loadChunkBtn.style.opacity = splitMode === 'one' ? '.55' : '1';
+}
+
+Array.prototype.slice.call(document.querySelectorAll('.filter[data-split]')).forEach(function (btn) {
+  btn.onclick = function () {
+    Array.prototype.slice.call(document.querySelectorAll('.filter[data-split]')).forEach(function (b) {
+      b.classList.toggle('on', b === btn);
+    });
+    splitMode = btn.getAttribute('data-split');
+    renderChunks();
+    if (splitMode === 'one') {
+      chunkOut.textContent = [
+        'ONE BUNDLE - what the browser fetches on the home page:',
+        '  app.js  420 KB  (core + charts + auth + settings)',
+        '',
+        'Every visitor pays 420 KB before anything renders,',
+        'even if they never open a chart or log in.'
+      ].join('\n');
+      logLine('mode: one bundle - 420 KB fetched and parsed at page start, features included whether used or not', 'bad');
+    } else {
+      chunkOut.textContent = [
+        'SPLIT - what the browser fetches on the home page:',
+        '  app-core.js  180 KB   (loaded at start)',
+        '  charts.js    240 KB   (fetched only when a chart route opens)',
+        '  auth.js       90 KB   (fetched only on the login flow)',
+        '',
+        'First paint now costs 180 KB. The other 330 KB is optional.'
+      ].join('\n');
+      logLine('mode: split - 180 KB at page start, 330 KB reserved as lazy chunks', 'ok');
+    }
+  };
+});
+
+loadChunkBtn.onclick = function () {
+  if (splitMode !== 'one') {
+    var charts = SPLIT[1];
+    if (!charts.loaded) {
+      charts.loaded = true;
+      renderChunks();
+      chunkOut.textContent = [
+        'charts.js chunk fetched on demand:',
+        '  GET charts.js  -> 240 KB downloaded + evaluated now',
+        '  total this visit: 180 KB start + 240 KB feature = 420 KB,',
+        '  but only for users who actually opened a chart.'
+      ].join('\n');
+      logLine('charts.js 240 KB fetched + parsed at click time - visitors who never open a chart never pay for it', 'ok');
+    } else {
+      logLine('charts.js chunk already loaded - modules are cached after the first import', 'note');
+    }
+  } else {
+    logLine('nothing to load lazily: the one bundle already contains every feature', 'note');
+  }
+};
+
+renderChunks();
+
+/* ================================================================
+   BEAT 4 - predict first: what does import() return?
+   ================================================================ */
+var ANSWER = 0;
+var guessed = null;
+var revealed = false;
+var quizOut = document.getElementById('quizOut');
+var optBtns = Array.prototype.slice.call(document.querySelectorAll('.opt'));
+
+optBtns.forEach(function (btn) {
+  btn.onclick = function () {
+    if (revealed) return;
+    guessed = parseInt(btn.getAttribute('data-i'), 10);
+    optBtns.forEach(function (b) { b.classList.toggle('on', b === btn); });
+    quizOut.textContent = 'Guessed: "' + btn.textContent.trim() + '". Press "Reveal answer" to check.';
+    logLine('predict: guessed option ' + (guessed + 1) + ' - "' + btn.textContent.trim() + '"', 'ev');
+  };
+});
+
+document.getElementById('revealBtn').onclick = function () {
+  if (guessed === null) {
+    quizOut.textContent = 'Pick one of the four options first, then reveal.';
+    logLine('reveal blocked: no guess selected yet', 'note');
+    return;
+  }
+  revealed = true;
+  optBtns.forEach(function (b) {
+    var i = parseInt(b.getAttribute('data-i'), 10);
+    b.disabled = true;
+    b.classList.remove('on');
+    if (i === ANSWER) b.classList.add('correct');
+    else if (i === guessed) b.classList.add('wrong');
+  });
+  var right = guessed === ANSWER;
+  quizOut.textContent = [
+    'Answer: import() returns a Promise that resolves to the namespace object.',
+    '',
+    '  const p = import("./math.js");   // p is a Promise right now',
+    '  const mod = await p;             // mod = { add: fn }',
+    '  mod.add(2, 3)                    // -> 5',
+    '',
+    'Because the file has not loaded yet, the only honest thing to hand',
+    'back is a Promise. Awaiting (or .then) it gives the namespace object,',
+    'which is exactly what beat 1 printed - every export as a property,',
+    'default export under the key "default".',
+    '',
+    'You picked: option ' + (guessed + 1) + ' - ' + (right ? 'correct.' : 'not quite.')
+  ].join('\n');
+  logLine(right ? 'reveal: correct - import() returns a Promise resolving to the namespace object' :
+    'reveal: wrong guess (option ' + (guessed + 1) + ') - the answer is a Promise resolving to the namespace object',
+    right ? 'ok' : 'bad');
+};
+
+document.getElementById('quizResetBtn').onclick = function () {
+  guessed = null;
+  revealed = false;
+  optBtns.forEach(function (b) {
+    b.disabled = false;
+    b.className = 'opt';
+  });
+  quizOut.textContent = 'Pick an option, then press "Reveal answer".';
+  logLine('quiz reset - predict again before revealing', 'note');
+};
+
+/* ---------- first paint ---------- */
+logLine('phase 8 module lab ready: 4 beats - named/default, timing, bundling, predict', 'note');
+logLine('static imports of this page already executed at ' + pageStartStamp + ' (they run before first paint)', 'note');
+</script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Module 4 — Open &amp; close lab</title>
+<meta name="claude:search" content="Interactive Module 4 4.11 lab: a zero-JavaScript details FAQ, a dialog opened with show versus showModal side by side (backdrop, Escape, inert, a z-index 9999 overlay that only beats show), a method=dialog form reading returnValue, a popover menu with light dismiss, and a who-wins predict drill.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f2f5fa;--grid:#dde4f0;--card:#ffffff;--ink:#1b2a49;--mute:#5d6b88;--line:#c9d3e6;--hl:#ffe45c;--ok:#16825a;--okbg:#dcf4e8;--bad:#c23550;--badbg:#fbe0e5;--code:#eef2fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a2c;--grid:#1c2740;--card:#19233a;--ink:#e8edf8;--mute:#9aa8c4;--line:#2d3b5c;--hl:#f2d94a;--ok:#4fd1a0;--okbg:#14382d;--bad:#ff8aa0;--badbg:#42202b;--code:#0f1626;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 20px;max-width:64ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:16px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.panel{display:none}.panel.on{display:block}
+h2{font-size:20px;margin:0 0 6px}
+.hint{color:var(--mute);font-size:14.5px;margin:0 0 12px;max-width:64ch}
+pre{margin:0 0 12px;padding:12px 14px;background:var(--code);border-left:4px solid var(--hl);border-radius:4px;overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{font:14px/1.2 "JetBrains Mono",ui-monospace,monospace;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.picked{background:var(--hl);border-color:var(--hl);color:#1b2a49}
+.readout{background:var(--code);border-left:4px solid var(--hl);border-radius:4px;padding:10px 12px;font:13.5px/1.65 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;min-height:44px}
+.readout.good{border-color:var(--ok);background:var(--okbg)}
+.readout.bad{border-color:var(--bad);background:var(--badbg)}
+.foot{color:var(--mute);font-size:13.5px;margin-top:12px;max-width:64ch}
+.faq{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 14px;margin-bottom:12px}
+.faq details{border-bottom:1px dashed var(--line);padding:8px 0}
+.faq details:last-child{border-bottom:none}
+.faq summary{cursor:pointer;font-weight:600}
+.faq p{margin:8px 0 4px;color:var(--mute);font-size:14.5px}
+.stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px;min-height:120px}
+.card{position:relative;z-index:1;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;max-width:340px}
+.card .tip{position:absolute;top:-12px;right:-10px;background:#1b2a49;color:#ffe45c;border-radius:6px;padding:3px 8px;font:12px/1.4 "JetBrains Mono",ui-monospace,monospace;z-index:9999}
+dialog{border:2px solid var(--ink);border-radius:10px;padding:18px 20px;max-width:340px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(15,22,38,.55)}
+dialog h3{margin:0 0 6px;font-size:17px}
+.pop{position:absolute;top:14px;left:14px;background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:40}
+.pop a{display:block;padding:5px 4px;color:var(--ink);text-decoration:none;border-radius:6px}
+.pop a:hover{background:var(--code)}
+.overlay9999{position:fixed;top:0;right:0;z-index:9999;background:#c23550;color:#fff;padding:12px 16px;border-radius:0 0 0 12px;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;max-width:300px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.overlay9999 button{margin-top:8px;font:inherit;background:#fff;color:#c23550;border:none;border-radius:6px;padding:4px 10px;cursor:pointer}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:18px}
+.loghead{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.loghead button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:3px 10px;cursor:pointer}
+.log{max-height:140px;overflow-y:auto;padding:8px 12px;font:13px/1.7 "JetBrains Mono",ui-monospace,monospace}
+.logline{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap;word-break:break-word}
+.logline.ok{color:var(--ok)}.logline.bad{color:var(--bad)}.logline.note{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>Open &amp; close lab</h1>
+<p class="sub">Three native tags, one deciding question each: <em>unfold in place, block the page, or float over it?</em> Poke all three, then try to beat a modal with a <code>z-index: 9999</code> overlay — no cheat exists.</p>
+
+<div class="bar"><div class="chips" id="chips">
+<button class="chip" aria-pressed="true" data-panel="details">1 · details unfolds</button>
+<button class="chip" aria-pressed="false" data-panel="dialog">2 · dialog blocks</button>
+<button class="chip" aria-pressed="false" data-panel="popover">3 · popover floats</button>
+<button class="chip" aria-pressed="false" data-panel="drill">4 · Predict</button>
+</div></div>
+
+<!-- 1 · DETAILS -->
+<section class="panel on" data-panel="details">
+<h2>Unfold in place — zero JavaScript</h2>
+<p class="hint">Real markup, no script: click the rows. Tab to a row and hit Enter or Space — the keyboard handling is free. The collapsed content is genuinely out of the tab order; put a link inside and you'll see Tab skip it while closed and land on it while open.</p>
+<div class="faq">
+<details open>
+<summary>How do I reset my password?</summary>
+<p>Click "Forgot password" on the login screen and check your email.</p>
+</details>
+<details>
+<summary>Do I need JavaScript for this?</summary>
+<p>No. The browser owns the open/close state via the <code>open</code> attribute — that's the whole feature.</p>
+</details>
+<details>
+<summary>Can the content be anything?</summary>
+<p>Yes: paragraphs, divs, lists, images. The only strict rule: <code>summary</code> must be the first child.</p>
+</details>
+</div>
+<div class="btnrow">
+<button class="btn" id="dOpenAll">Open all from JS (el.open = true)</button>
+<button class="btn" id="dCloseAll">Close all from JS (el.open = false)</button>
+</div>
+<div class="readout" id="dOut">state: 1 open, 2 closed</div>
+<p class="foot">That's the trade-off in 4.11: the browser owns the marker and the toggle, so styling means restyling <code>summary</code> — simple and solid, less flexible.</p>
+</section>
+
+<!-- 2 · DIALOG -->
+<section class="panel" data-panel="dialog">
+<h2>Block the page — <code>show()</code> vs <code>showModal()</code></h2>
+<p class="hint">Same tag, two openings. Try each, then test what the page behind you can do: click through it? Escape? Tab? Then raise the <code>z-index: 9999</code> overlay and see which opening it beats.</p>
+<pre>&lt;dialog id="box"&gt;
+  &lt;form method="dialog"&gt;
+    &lt;p&gt;Delete this file?&lt;/p&gt;
+    &lt;button value="cancel"&gt;Cancel&lt;/button&gt;
+    &lt;button value="delete"&gt;Delete&lt;/button&gt;
+  &lt;/form&gt;
+&lt;/dialog&gt;</pre>
+<div class="btnrow">
+<button class="btn" id="btnShow">box.show()</button>
+<button class="btn" id="btnModal">box.showModal()</button>
+<button class="btn" id="btnClose">box.close()</button>
+<button class="btn" id="btnOverlay">Raise a z-index: 9999 overlay</button>
+</div>
+<div class="readout" id="dlgOut">dialog is hidden (default state).</div>
+<p class="foot">The form's buttons close the dialog instead of submitting — any button closes it, and the clicked button's <code>value</code> lands in <code>returnValue</code>, read in the <code>close</code> event (watch the log). The red overlay obeys normal stacking: it covers a plain <code>show()</code> box, but the top layer laughs at it.</p>
+
+<dialog id="box">
+<form method="dialog">
+<h3>Delete this file?</h3>
+<p>This can't be undone.</p>
+<div class="btnrow" style="margin-top:0">
+<button value="cancel">Cancel</button>
+<button value="delete">Delete</button>
+</div>
+</form>
+</dialog>
+
+<div class="stage">
+<div class="card">I'm a card at <code>z-index: 1</code><span class="tip">tooltip @ 9999</span></div>
+<p class="foot" style="margin-top:10px">The tooltip's 9999 only competes <em>inside</em> the card's stacking context — to the rest of the page the whole card counts as 1. The modal isn't in that race at all.</p>
+</div>
+</section>
+
+<!-- 3 · POPOVER -->
+<section class="panel" data-panel="popover">
+<h2>Float over it — light dismiss</h2>
+<p class="hint">No script wired to the panel itself: <code>popovertarget</code> on the button looks up the id and becomes its switch. Click away, press Escape, or click the button again — the panel goes. That's light dismiss, and the page behind keeps working the whole time.</p>
+<pre>&lt;button popovertarget="menu"&gt;Menu&lt;/button&gt;
+&lt;div id="menu" popover&gt;...&lt;/div&gt;</pre>
+<div class="stage">
+<button class="btn" popovertarget="menu">Menu</button>
+<div id="menu" class="pop" popover>
+<a href="#" onclick="return false">Profile</a>
+<a href="#" onclick="return false">Settings</a>
+<a href="#" onclick="return false">Log out</a>
+</div>
+<p class="foot" style="margin-top:34px">Try clicking the buttons behind this panel while it's open — nothing is blocked. Compare that with the dialog panel. Strict wants an answer; relaxed just floats.</p>
+</div>
+<div class="readout" id="popOut">popover is closed (default state).</div>
+<p class="foot">Caveat from 4.11: the trigger must be a clicked button or link — a hover tooltip still needs <code>:hover</code> CSS. And <code>popover</code> reached every evergreen browser in 2024, while <code>details</code> and <code>dialog</code> have worked for years.</p>
+</section>
+
+<!-- 4 · DRILL -->
+<section class="panel" data-panel="drill">
+<h2>Who wins?</h2>
+<p class="hint">Predict first, then reveal. Two questions, straight from the 4.11 drills.</p>
+
+<p><strong>Drill 1.</strong> A card at <code>z-index: 1</code> holds a tooltip at <code>z-index: 9999</code>. Next to them, a dialog opened with <code>showModal()</code>. Where does a click on all three land, and what's visually on top?</p>
+<div class="btnrow" id="drill1">
+<button class="btn" data-label="tooltip">The tooltip</button>
+<button class="btn" data-label="card">The card</button>
+<button class="btn" data-label="modal">The modal dialog</button>
+</div>
+<div class="readout" id="drill1Out">pick one —</div>
+
+<p style="margin-top:18px"><strong>Drill 2.</strong> An FAQ, a "Delete?" confirm box, and a user menu. Which tag takes each job?</p>
+<div class="btnrow" id="drill2">
+<button class="btn" data-label="a">FAQ → details, confirm → dialog, menu → popover</button>
+<button class="btn" data-label="b">FAQ → dialog, confirm → popover, menu → details</button>
+<button class="btn" data-label="c">All three → divs + JavaScript</button>
+</div>
+<div class="readout" id="drill2Out">pick one —</div>
+</section>
+
+<div class="logbox">
+<div class="loghead"><span>Event log</span><button id="clearLog">Clear</button></div>
+<div class="log" id="log"></div>
+</div>
+</main>
+<script>
+var logBox = document.getElementById('log');
+function logLine(msg, kind) {
+  var row = document.createElement('div');
+  row.className = 'logline' + (kind ? ' ' + kind : '');
+  row.textContent = msg;
+  logBox.appendChild(row);
+  while (logBox.children.length > 60) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+document.getElementById('clearLog').onclick = function () { logBox.textContent = ''; };
+
+/* ---------- panel switching ---------- */
+var chips = Array.prototype.slice.call(document.querySelectorAll('#chips .chip'));
+var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+chips.forEach(function (c) {
+  c.onclick = function () {
+    chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); });
+    panels.forEach(function (p) {
+      p.classList.toggle('on', p.getAttribute('data-panel') === c.getAttribute('data-panel'));
+    });
+  };
+});
+
+/* ---------- 1 · details ---------- */
+var dOut = document.getElementById('dOut');
+function renderDetails() {
+  var all = Array.prototype.slice.call(document.querySelectorAll('.faq details'));
+  var open = all.filter(function (d) { return d.open; }).length;
+  dOut.className = 'readout';
+  dOut.textContent = 'state: ' + open + ' open, ' + (all.length - open) + ' closed';
+}
+document.getElementById('dOpenAll').onclick = function () {
+  Array.prototype.slice.call(document.querySelectorAll('.faq details')).forEach(function (d) { d.open = true; });
+  renderDetails();
+  logLine('details: el.open = true on all three', 'ok');
+};
+document.getElementById('dCloseAll').onclick = function () {
+  Array.prototype.slice.call(document.querySelectorAll('.faq details')).forEach(function (d) { d.open = false; });
+  renderDetails();
+  logLine('details: el.open = false on all three', 'note');
+};
+
+/* ---------- 2 · dialog ---------- */
+var box = document.getElementById('box');
+var dlgOut = document.getElementById('dlgOut');
+function setDlg(cls, text) { dlgOut.className = 'readout ' + (cls || ''); dlgOut.textContent = text; }
+
+document.getElementById('btnShow').onclick = function () {
+  box.show();
+  setDlg('', 'show() called.\n- normal stacking: a high z-index can cover it\n- page behind: fully clickable\n- Escape: does nothing\n- no backdrop, no focus trap');
+  logLine('dialog.show(): just a box in the page', 'note');
+};
+document.getElementById('btnModal').onclick = function () {
+  box.showModal();
+  setDlg('good', 'showModal() called.\n- top layer: beats every z-index\n- page behind: inert (clicks/Tab dead)\n- Escape: closes it\n- backdrop dims, focus moves inside');
+  logLine('dialog.showModal(): top layer, backdrop, inert behind', 'ok');
+};
+document.getElementById('btnClose').onclick = function () {
+  if (box.open) { box.close(); logLine('dialog.close() from the script', 'note'); }
+  else { logLine('close() ignored - the dialog is already closed', 'bad'); }
+};
+box.addEventListener('close', function () {
+  logLine('close event: returnValue = ' + JSON.stringify(box.returnValue || '(empty - buttons without value)'), 'ok');
+  setDlg('good', 'closed. close event fired.\nreturnValue: ' + JSON.stringify(box.returnValue || '(empty)') +
+    '\n(the value of whichever button closed it, copied out of the form)');
+});
+
+/* the 9999 overlay race */
+var overlay = null;
+document.getElementById('btnOverlay').onclick = function () {
+  if (overlay) { overlay.remove(); overlay = null; logLine('overlay: lowered', 'note'); return; }
+  overlay = document.createElement('div');
+  overlay.className = 'overlay9999';
+  overlay.innerHTML = 'z-index: 9999 overlay<br>(fixed, top of normal stacking)<br><button type="button">lower me</button>';
+  overlay.querySelector('button').onclick = function () {
+    overlay.remove(); overlay = null;
+    logLine('overlay: lowered', 'note');
+  };
+  document.body.appendChild(overlay);
+  var modalUp = box.open && box.matches(':modal');
+  logLine(modalUp
+    ? 'overlay raised - but the showModal dialog stays on top (top layer is not in the z-index race)'
+    : 'overlay raised - over a show() box it wins, because show obeys normal stacking',
+    modalUp ? 'ok' : 'bad');
+};
+
+/* ---------- 3 · popover ---------- */
+var popOut = document.getElementById('popOut');
+var menu = document.getElementById('menu');
+menu.addEventListener('toggle', function () {
+  var open = menu.matches(':popover-open');
+  popOut.className = 'readout ' + (open ? 'good' : '');
+  popOut.textContent = open
+    ? 'popover is open - floating in the top layer.\nClick outside / Escape / the button again: light dismiss.'
+    : 'popover is closed - dismissed (light dismiss or the button again).';
+  logLine('popover: ' + (open ? 'opened via popovertarget' : 'light dismissed'), open ? 'ok' : 'note');
+});
+
+/* ---------- 4 · drills ---------- */
+function wireDrill(rowId, outId, correct, explain) {
+  var row = document.getElementById(rowId);
+  var out = document.getElementById(outId);
+  var buttons = Array.prototype.slice.call(row.querySelectorAll('.btn'));
+  buttons.forEach(function (b) {
+    b.onclick = function () {
+      var ok = b.getAttribute('data-label') === correct;
+      buttons.forEach(function (x) { x.classList.toggle('picked', x === b); });
+      out.className = 'readout ' + (ok ? 'good' : 'bad');
+      out.textContent = (ok ? 'CORRECT. ' : 'NOT QUITE. ') + explain;
+      logLine(rowId + ': ' + (ok ? 'correct' : 'wrong pick'), ok ? 'ok' : 'bad');
+    };
+  });
+}
+wireDrill('drill1', 'drill1Out', 'modal',
+  'The modal dialog - always. The top layer paints above every z-index on the regular page, and it inert-blocks the click. The tooltip-vs-card fight is irrelevant: the card\'s z-index 1 already traps the tooltip\'s 9999 inside its own stacking context, so that fight never reaches the dialog.');
+wireDrill('drill2', 'drill2Out', 'a',
+  'FAQ -> <details>: unfolds in place, zero JavaScript. Confirm -> <dialog> + showModal(): must block the page until answered. Menu -> popover: floats with light dismiss, page stays usable. The deciding question: unfold in place, block the page, or float over it?');
+</script>
+</body>
+</html>
